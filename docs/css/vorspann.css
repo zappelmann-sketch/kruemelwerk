@@ -1,0 +1,30 @@
+/* Vorspann: Der Zimtstern fällt ins Bild, ein goldener Ring schließt sich, jemand beißt ab – dann öffnet sich die
+   Werkstatt. Läuft höchstens gut drei Sekunden, einmal je Sitzung, und gar nicht bei reduzierter Bewegung.
+   Die Farben sind fest (Tannengrün, Gold, Zuckerguss) und hängen nicht vom Thema ab. */
+.vs { display: none; }
+html.vs-an .vs { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; overflow: hidden; background: radial-gradient(120% 90% at 50% 36%, #1f7059 0%, #14503f 40%, #0a2c23 100%); color: #fdf8ee; animation: vs-weg .5s 2.75s cubic-bezier(.4, 0, .2, 1) forwards; }
+html.vs-an .vs.vs--weg { animation: vs-weg .35s cubic-bezier(.4, 0, .2, 1) forwards; }
+.vs-mitte { position: relative; display: grid; justify-items: center; padding: 1.5rem; text-align: center; }
+.vs-zeichen { position: relative; width: clamp(8rem, 32vw, 11.5rem); aspect-ratio: 1; margin-bottom: 1.4rem; }
+.vs-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.vs-ring circle { fill: none; stroke: #e7c56f; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: vs-ring 1.25s .25s cubic-bezier(.6, 0, .2, 1) forwards; }
+.vs-stern { position: absolute; inset: 5%; width: 90%; height: 90%; overflow: visible; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .4)); animation: vs-stern .85s cubic-bezier(.2, 1.35, .4, 1) both; }
+.vs-biss { transform-box: fill-box; transform-origin: 50% 50%; transform: scale(0); animation: vs-biss .22s 1.45s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+.vs-broesel circle { opacity: 0; transform-box: fill-box; animation: vs-broesel .5s 1.5s ease-out forwards; }
+.vs-name { margin: 0; font-family: var(--schrift-titel); font-size: clamp(2.4rem, 9vw, 4.2rem); font-weight: 600; letter-spacing: -.015em; line-height: 1.05; font-variation-settings: "opsz" 120; animation: vs-hoch .7s .7s cubic-bezier(.2, .8, .2, 1) both; }
+.vs-unter { margin: .6rem 0 0; padding-top: .7rem; font-size: clamp(.72rem, 2.3vw, .95rem); font-weight: 650; letter-spacing: .3em; text-transform: uppercase; color: #e7c56f; border-top: 1px solid rgba(231, 197, 111, .55); animation: vs-hoch .7s 1s cubic-bezier(.2, .8, .2, 1) both; }
+.vs-staub i { position: absolute; top: -2%; left: calc(var(--x) * 1%); width: calc(var(--g) * 1px); height: calc(var(--g) * 1px); border-radius: 50%; background: #fffaf0; opacity: 0; animation: vs-staub calc(var(--t) * 1s) calc(var(--v) * 1s) linear forwards; }
+
+@keyframes vs-stern { from { opacity: 0; transform: translateY(-40%) scale(.55) rotate(-50deg); } to { opacity: 1; transform: none; } }
+@keyframes vs-ring { to { stroke-dashoffset: 0; } }
+@keyframes vs-biss { to { transform: scale(1); } }
+@keyframes vs-broesel { 0% { opacity: 0; transform: translate(-5px, -3px) scale(.4); } 40% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes vs-hoch { from { opacity: 0; transform: translateY(.55em); } to { opacity: 1; transform: none; } }
+@keyframes vs-staub { 0% { opacity: 0; transform: translate(0, 0); } 12% { opacity: .8; } 85% { opacity: .5; } 100% { opacity: 0; transform: translate(calc(var(--w) * 1px), 104vh); } }
+@keyframes vs-weg { to { opacity: 0; transform: scale(1.07); visibility: hidden; } }
+
+@media print { .vs { display: none !important; } }
+
+/* Puderzucker (kleine Überraschung, teile/extras.js) */
+.zuckerschnee { position: fixed; inset: 0; z-index: 2500; pointer-events: none; overflow: hidden; }
+.zuckerschnee i { position: absolute; top: -2%; left: calc(var(--x) * 1%); width: calc(var(--g) * 1px); height: calc(var(--g) * 1px); border-radius: 50%; background: #fffaf0; box-shadow: 0 0 2px rgba(120, 90, 50, .6); opacity: 0; animation: vs-staub calc(var(--t) * 1s) calc(var(--v) * 1s) linear forwards; }

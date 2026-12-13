@@ -1,0 +1,244 @@
+# Krümelwerk – Handbuch
+
+Verbindliche Regeln für alle, die an der App bauen (Leitung und Agenten). Erst lesen, dann schreiben.
+
+## 1. Was Krümelwerk ist
+
+Eine Web-App rund ums Plätzchenbacken: 36 Rezepte aus 13 Ländern, auf jede Stückzahl umrechenbar, mit Nährwerten, Gesundheitsprofilen, Einkaufsliste mit Preisen, Backplan, Backwecker, Ofenkamera, Vorlesen, Schritt-für-Schritt-Backmodus mit dem Maskottchen Krümel und einem Bestellservice für die Familie. Sie läuft ohne Installation, ohne Konto und ohne eigenen Server im Browser (Rechner, Android, iOS) und wird über GitHub Pages aus `docs/` ausgeliefert. Es gibt keinen Build-Schritt.
+
+Leitlinien: professionell statt kitschig, barrierefrei (WCAG 2.2 AA als Ziel), datensparsam (alles bleibt im Browser; Dienste außerhalb nur nach ausdrücklicher Zustimmung), ehrlich (Richtpreise heißen Richtpreise, Gesundheitsangaben ersetzen keinen ärztlichen Rat).
+
+## 2. Aufbau
+
+```
+docs/
+  index.html            Gerüst der App (ein Dokument, Ansichten über #/pfad)
+  css/basis.css         Farben, Schriften, Maße (alle als CSS-Variablen; drei Themen: hell, dunkel, kontrast)
+  css/bausteine.css     Knöpfe, Karten, Chips, Formulare, Dialoge, Hinweise …
+  css/ansichten.css     Kopf, Navigation, einzelne Ansichten
+  js/main.js            Start
+  js/kern/              speicher.js (Zustand im Browser), dom.js (html``, Dialoge, Meldungen), router.js, …
+  js/daten/             zutaten.js, begriffe.js, rezepte/<id>.js, profile.js, preise.js, bildnachweise.js
+  js/rechnen/           mengen.js, naehrwerte.js, … (ohne DOM, laufen auch in Node)
+  js/ansichten/         je Ansicht ein Modul
+  js/teile/             Bausteine mit eigenem Verhalten (Wecker, Krümel, Vorspann …)
+tools/                  server.mjs (lokaler Webserver), cdp.mjs (Prüfung im kopflosen Edge), pruefe-daten.mjs, bilder.py, protokoll.mjs
+```
+
+Regeln für Code:
+- Reines JavaScript als ES-Module, keine Abhängigkeiten zur Laufzeit außer den Dateien in `docs/vendor/`. Kommentare und Texte auf Deutsch mit echten Umlauten.
+- HTML entsteht mit `html\`…\`` aus `kern/dom.js` (maskiert eingesetzte Werte). Nie Nutzereingaben ungeprüft in `innerHTML`.
+- Farben, Abstände, Radien nur über die Variablen aus `basis.css`; vorhandene Bausteine aus `bausteine.css` benutzen, bevor neue entstehen.
+- Barrierefreiheit ist Pflicht: echte Knöpfe und Links, Beschriftungen, sichtbarer Fokus, Bedienung nur mit Tastatur, Zielgröße mindestens 44 px, keine Information nur über Farbe, Bewegung respektiert „weniger Bewegung“.
+- Zustand nur über `kern/speicher.js` (`lesen`, `setzen`, `aendern`, `abonnieren`).
+
+## 3. Rezepte
+
+Jedes Rezept ist eine Datei `docs/js/daten/rezepte/<id>.js` mit `export default { … }`. Muster: `vanillekipferl.js` und `zimtsterne.js`. Geprüft wird mit
+
+```
+node tools/pruefe-daten.mjs            alle Rezepte
+node tools/pruefe-daten.mjs <id> …     einzelne
+```
+
+Am Ende muss dort „0 Fehler“ stehen; Hinweise bitte ansehen und beheben, wo sie berechtigt sind.
+
+### Felder
+
+| Feld | Inhalt |
+|---|---|
+| `id` | wie der Dateiname |
+| `name`, `untertitel` | Name des Gebäcks; ein Satzteil, der Appetit macht (ohne Punkt) |
+| `aussprache` | nur bei fremdsprachigen Namen: Lautschrift für Deutsche, z. B. `'ku-ra-BJÄ-des'` |
+| `land`, `region` | Kürzel aus `LAENDER` in `begriffe.js`; Region frei |
+| `kategorie` | Kürzel aus `KATEGORIEN` |
+| `schwierigkeit` | 1 einfach · 2 mittel · 3 anspruchsvoll |
+| `kinder` | `true`, wenn Kinder gut mithelfen können |
+| `geschichte` | 2–3 Sätze Herkunft, sachlich richtig, kein Märchen |
+| `ergibt` | `{ stueck, gewicht }` – Stückzahl des Grundrezepts und Gewicht eines fertigen Stücks in Gramm |
+| `backverlust` | nur wenn abweichend von 0.10: Anteil, der im Ofen verdampft (Baiser 0.08, Sirupgebäck 0.03) |
+| `zeiten` | `{ arbeit, ruhe }` in Minuten fürs Grundrezept: reine Handarbeit ohne Backen; Kühlen/Ruhen/Trocknen zusammen. Zusätzlich `reife` in `lagerung` |
+| `ofen` | `{ ober, umluft, gas, schiene, minuten: [von, bis], proBlech, mehrereBleche, braeunung: { stufe 1–5, text } }` – Temperaturen in °C; `gas` als Text (`'2–3'`); `proBlech` = Stück je Blech; `mehrereBleche` = dürfen bei Umluft mehrere Bleche zugleich in den Ofen; Bräunungsstufe 1 = weiß/kaum Farbe, 3 = goldgelb, 5 = dunkelbraun |
+| `zutaten` | Gruppen `{ gruppe, posten: [ { z, m, e?, k?, hinweis?, haftet?, optional? } ] }` |
+| `geraete` | Kennungen aus `GERAETE` – alles, was man braucht |
+| `schritte` | siehe unten |
+| `omasTipps` | 2–4 handfeste Kniffe, wie eine erfahrene Großmutter sie weitergibt (Ich-Form erlaubt) |
+| `pannen` | 2–4 `{ problem, loesung }` – was schiefgehen kann und wie man es rettet |
+| `lagerung` | `{ ort, tage, reife?, einfrieren }` – `tage` = Haltbarkeit; `reife` = Tage, nach denen es am besten schmeckt (Lebkuchen!) |
+| `anpassung` | welche Tausche küchentechnisch funktionieren, je `{ ok: true/false, hinweis }`: `glutenfrei` (Mehl → glutenfreie Mischung, Oblaten → glutenfreie), `milchfrei` (Butter → Backmargarine, Milch → Haferdrink), `zuckerarm` (Zucker/Puderzucker → Erythrit 1:1), `alkoholfrei` (Spirituose → Saft/Wasser), `eifrei`. Nur aufführen, was wirklich geprüft gelingt; im Zweifel `ok: false` mit Begründung. Laktosefreie Butter geht immer und braucht keinen Eintrag |
+| `hinweise` | optionale Sicherheits- oder Gesundheitshinweise (rohes Ei in ungebackener Glasur, Alkohol, viel Zimt …) |
+| `tags` | nur aus: klassiker, ausstecher, ohne-ausstecher, verschenken, schnell, ohne-backen, kinderleicht, festlich, lange-haltbar, resteverwertung, vollkorn |
+
+### Zutatenzeilen
+
+- `z` ist eine Kennung aus `ZUTATEN` (`docs/js/daten/zutaten.js`). **Die Zutatenliste nicht verändern.** Fehlt eine Zutat wirklich, das Rezept mit vorhandenen Zutaten schreiben und die Lücke im Abschlussbericht nennen.
+- `m` ist die Menge in der Grundeinheit der Zutat (g, ml oder Stück) – oder, wenn `e` gesetzt ist, in diesem Küchenmaß: `tl`, `el`, `prise`, `msp`, `pck`, `tr`. Küchenmaße nur für kleine Mengen (Gewürze, Triebmittel, Aromen) und nur, wenn die Zutat das Maß kennt (`mass` in `zutaten.js`).
+- Eier immer als `ei`, `eigelb` oder `eiweiss` in Stück (Größe M). Zitronen-/Orangenschale und -saft als `zitronenschale` (g; 1 Zitrone ≈ 5 g), `zitronensaft` (ml; 1 Zitrone ≈ 45 ml), `orangenschale` (1 Orange ≈ 8 g), `orangensaft`.
+- Kommt dieselbe Zutat zweimal vor (Teig und Glasur), bekommt jede Zeile ein eigenes `k`, z. B. `puderzucker-teig`.
+- `haftet`: Anteil, der wirklich im Gebäck landet (Zucker zum Wälzen 0.6, Mehl zum Ausrollen 0.3, Sirup zum Tränken 0.9). Sonst weglassen.
+- `hinweis`: Zustand oder Sorte („zimmerwarm“, „kalt, in Würfeln“, „blanchiert“).
+- Die Teigbilanz muss stimmen: Summe aller Zutaten (mal `haftet`) abzüglich Backverlust ≈ `stueck × gewicht` (±10 %).
+
+### Schritte
+
+`{ art, titel, text, nimm?, geraete?, minuten?, timer?, backen?, tipp?, warnung? }`
+
+- `art` aus `SCHRITTE` in `begriffe.js` (bestimmt das Symbol).
+- `text`: ganze Sätze in der Du-Form, so genau, dass ein Anfänger danach backen kann: woran erkenne ich, dass es richtig ist (Farbe, Konsistenz, Geräusch)? Ein Schritt = ein Arbeitsgang, höchstens rund 500 Zeichen.
+- **Keine festen Mengen im Text**, sondern Platzhalter – sonst stimmt der Text nach dem Umrechnen nicht:
+  `{butter}` → „210 g Butter“ (Akkusativ: „100 g braunen Zucker“) · `{mandeln:d}` → Dativ, immer hinter mit/aus/zu/von/nach/bei („mit 50 g gemahlenen Mandeln“, „mit 2 Esslöffeln Wasser“) · `{butter:n}` → Nominativ · `{butter:m}` → nur „210 g“ · `{zucker*0.5}` → die Hälfte · `{stueck}` → Stückzahl · `{n:4}` → eine Anzahl, die mit der Menge wächst · `{n:2|Rolle|Rollen}` → „1 Rolle“/„4 Rollen“ · `{temp}` → Backtemperatur passend zum Ofen des Nutzers · `{temp:160}` → andere Temperatur (als Ober-/Unterhitze angeben) · `{backzeit}` → „10 bis 12 Minuten“ · `{bleche}` → „2 Backbleche“.
+  Feste Maße wie „3 cm dick“ oder „60 Minuten kühlen“ bleiben als Zahl stehen.
+- `nimm`: Schlüssel der Zutatenzeilen, die in diesem Schritt gebraucht werden (für die Anzeige „Das brauchst du jetzt“).
+- `geraete`: was man in diesem Schritt in der Hand hat (muss in der Geräteliste des Rezepts stehen).
+- `minuten`: ungefähre Arbeitszeit des Schritts. `timer: { name, minuten }`: wenn hier ein Wecker sinnvoll ist (kühlen, ruhen, rühren). Der Backschritt bekommt `backen: true` statt eines Timers – genau einer je Rezept.
+- `tipp`: ein Kniff zu genau diesem Schritt. `warnung`: nur für echte Stolperstellen oder Sicherheit.
+
+### Fachliche Leitplanken
+
+- Rezepte müssen in einer Haushaltsküche sicher gelingen: bewährte Mengenverhältnisse, keine Experimente. Temperaturen möglichst nicht über 190 °C Ober-/Unterhitze bzw. 170 °C Umluft (Acrylamid: „vergolden statt verkohlen“).
+- Roher Teig mit Mehl oder Ei wird nicht genascht; ungebackene Glasur möglichst ohne rohes Eiweiß (Puderzucker mit Zitronensaft), sonst `hinweise` setzen.
+- Keine Heilsversprechen, kein „für Diabetiker geeignet“. Fakten zu Gesundheitsthemen stehen in `konzept/recherche/gesundheit.md`.
+- Ton: warm, klar, ohne Kitsch und ohne Ausrufezeichen-Gewitter. Keine Emojis in Daten.
+
+## 4. Bauen an der App: Schnittstellen
+
+Wer eine Ansicht oder einen Baustein baut, liest zuerst die beiden Muster `docs/js/ansichten/start.js` und
+`docs/js/ansichten/rezept.js` sowie `docs/css/bausteine.css`. So sieht der Rest der App aus, so soll es weitergehen.
+
+### 4.1 Eine Ansicht
+
+Jede Route gehört zu einem Modul in `docs/js/ansichten/`. Die Routen stehen in `kern/router.js` (Liste `ROUTEN`) und sind
+bereits eingetragen – ein fehlendes Modul zeigt „Noch im Ofen“.
+
+```js
+export async function zeigen(ort, { teile, frage }) {   // ort = <main>, teile = { id } aus #/rezept/:id, frage = { stueck: '100' } aus ?stueck=100
+  ort.innerHTML = html`<div class="huelle abschnitt"><h1 tabindex="-1">Titel</h1>…</div>`;
+  const ab = [ an(ort, 'click', '[data-tun]', (ereignis, knopf) => { … }), abonnieren('plan', neuZeichnen) ];
+  return { titel: 'Titel für den Browser-Tab', aufraeumen: () => ab.forEach((f) => f()) };
+}
+```
+
+- Genau **eine `<h1 tabindex="-1">`** je Ansicht (der Router setzt nach dem Wechsel den Fokus darauf), darunter `h2`, `h3` ohne Sprünge.
+- `aufraeumen` beendet alles, was die Ansicht gestartet hat: Ereignisse am `ort` oder `document`, Intervalle, Kamera-Streams,
+  Abos beim Speicher. `an()` und `abonnieren()` geben dafür jeweils eine Abmelde-Funktion zurück.
+- Wechsel zu einer anderen Ansicht: normaler Link `<a href="#/einkauf">` oder `gehe('einkauf')` aus `kern/router.js`.
+- Keine Inline-Skripte, keine `onclick`-Attribute, kein `eval` (die Seite bekommt eine strenge Content-Security-Policy).
+  `style="…"`-Attribute nur für Einzelwerte (Abstand, Breite), nicht für Gestaltung.
+
+### 4.2 `kern/dom.js`
+
+| Funktion | Wozu |
+|---|---|
+| ``html`<p>${wert}</p>` `` | Vorlage; maskiert jeden eingesetzten Wert, Listen werden aneinandergehängt, `false/null` ergeben nichts. Ergebnis direkt an `innerHTML` zuweisen oder in ein anderes `html` einsetzen. |
+| `roh(text)` | fertiges HTML ausnahmsweise unmaskiert einsetzen (nur für selbst erzeugtes HTML) |
+| `icon(name, klasse?)` | `<svg class="icon">` aus dem Symbol-Satz; Namen stehen in `kern/icons.js` (`ICON_NAMEN`) |
+| `an(wurzel, typ, selektor, fn)` | Ereignis-Delegation, `fn(ereignis, treffer)`; gibt Abmelde-Funktion zurück |
+| `$(sel, wurzel?)`, `$$(sel, wurzel?)` | `querySelector` / `querySelectorAll` als Liste |
+| `melden(text, { aktion: { text, fn }, dauer })` | Kurzmeldung unten im Bild (wird vorgelesen) |
+| `ansagen(text, dringend?)` | nur für Screenreader, ohne sichtbare Meldung |
+| `dialog({ titel, inhalt, fuss, breit, beiSchliessen })` | modales Fenster (natives `<dialog>`); Knöpfe mit `data-schliessen="wert"` schließen; gibt `{ el, inhalt, schliessen }` zurück |
+| `fragen({ titel, text, ja, nein, gefahr })` | Rückfrage, löst mit `true/false` auf – vor jedem Löschen benutzen |
+| `bewegungErlaubt()` | `false`, wenn System oder Einstellung Bewegung reduziert – dann keine Animationen starten |
+| `entprellen(fn, ms)` | für Eingabefelder |
+| `stil(name)` | lädt `docs/css/<name>.css` einmalig nach; als Erstes in `zeigen()`: `await stil('einkauf')` |
+
+### 4.3 `kern/speicher.js` – der Zustand
+
+Alles liegt in einem Baum in `localStorage['kruemelwerk.v1']`. Zugriff **nur** über `lesen('pfad.zum.wert')`, `setzen(pfad, wert)`,
+`aendern(pfad, (alt) => neu)`, `abonnieren(pfad, fn)`; neue Kennungen mit `neueId('x')`. Der Baum (Standardwerte in `STANDARD`):
+
+- `einstellungen` – `thema`, `schrift`, `schriftgroesse`, `grosseKnoepfe`, `bewegung`, `ton`, `lautstaerke`, `weckton`, `ticken`, `haptik`,
+  `vorlesen { auto, stimme, tempo, hoehe }`, `sprachbefehle`, `wachhalten`, `ofen` (`ober|umluft|gas`), `grad`, `blecheGleichzeitig`,
+  `knetMenge`, `strompreis`, `loeffel`, `kruemel`, `tipps`, `vorspann`, `extern { karte, produkte, sprache }`
+- `profil { aktiv: ['glutenfrei', …], nurPassende, anpassen }` · `favoriten: ['<rezept>']` · `mengen: { '<rezept>': stueck }`
+- `plan: [{ id, rezept, stueck }]` – der Backplan. **Die Einkaufsliste wird aus dem Backplan berechnet**, dazu kommen
+  `liste { eigene: [{ id, text, menge }], abgehakt: { '<zutat>': true }, vorrat: { '<zutat>': mengeInGrundeinheit }, markt, preisquelle }`
+- `preise: { '<zutat>': { preis, menge, markt, datum, ean, name } }` – eigene oder gescannte Preise
+- `ort: { lat, lon, text }` · `wecker: [...]` (nur über `teile/wecker.js` ändern) · `tagebuch: [...]` · `orden: { '<id>': datum }` · `gesehen: { '<schluessel>': true }`
+- `familie { name, theke, eingang: [...], ausgang: [...] }`
+
+Neue Felder kommen mit Standardwert in `STANDARD` (sonst fehlen sie bei Leuten, die die App schon benutzt haben).
+
+### 4.4 Rechnen (`docs/js/rechnen/`, ohne DOM)
+
+- `mengen.js`: `posten(rezept, { stueck, tausch })` → Zutatenzeilen `{ k, z, menge (Grundeinheit g/ml/Stück), gramm, mass, hinweis, optional, getauscht }` ·
+  `mengeTeile(zutat, menge, { mass, loeffel, lang, kurz })` → `{ zahl: '2½ TL', name: 'Zimt', zusatz: '≈ 6,5 g' }` · `mengeText` ·
+  `textFuellen(text, rezept, { zeilen, stueck, einstellungen })` · `bleche(rezept, stueck, { ofen, gleichzeitig })` → `{ bleche, durchgaenge, minuten }` ·
+  `temperatur(rezept, { ofen, grad })` · `backzeitText(rezept)` · `dauer(minuten)` → „1 Std. 20 Min.“ · `geld(1.5)` → „1,50 €“ · `gewicht(g)` · `zahl(n, stellen)`
+- `naehrwerte.js`: `naehrwerte(rezept, zeilen, stueck)` → `{ gesamt, jeStueck, je100, teiggewicht, fertiggewicht, stueckgewicht, be, ke, zusatzzucker, laktose }` ·
+  `allergene(zeilen)` → `{ enthalten: [{ id, name, durch }], spuren }` · `merkmale(zeilen)`
+- `kennzahlen.js`: `kennzahlen(rezept)` → Zahlen der Grundmenge für Listen und Filter (`kcal`, `kh`, `be`, `aktiv`, `ruhe`, `backen`, `gesamt`, `allergene`, `zutaten`)
+- `eignung.js`: `bewerten(rezept, profil)` → `{ stufe: 'ok'|'tausch'|'achtung'|'nein', tausch: { '<zutat>': { zu, faktor, grund } }, hinweise: [{ profil, stufe, titel, text }] }`
+- `ansichten/rezept.js` exportiert `rechnen(rezept, stueck)` (alles für eine Stückzahl inklusive Profil-Tausch), `schrittHtml(text, rezept, kontext)`, `gewaehlteMenge(rezept)`
+- Rezepte: `import { REZEPTE, REZEPT } from '../daten/rezepte/index.js'` (Liste und Nachschlagen per Kennung)
+
+### 4.5 Bausteine mit festem Vertrag
+
+- **Wecker** (`teile/wecker.js`): `stellen({ name, minuten, rezept?, art? })` → Kennung; `liste()` → `[{ id, name, ende (ms), dauer (ms), status: 'laeuft'|'pause'|'klingelt', rest (ms) }]`;
+  `pausieren(id)`, `fortsetzen(id)`, `verlaengern(id, minuten)`, `loeschen(id)`, `beiAenderung(fn)` → Abmelde-Funktion. Die Wecker laufen über alle Ansichten
+  weiter, überleben das Neuladen und klingeln mit Ton, Vibration und Mitteilung.
+- **Vorlesen** (`teile/vorlesen.js`): `sprechen(text | [texte], { sprache, beiEnde })`, `stopp()`, `spricht()`, `umschalten(texte, { knopf })` (Knopf bekommt `aria-pressed`),
+  `verfuegbar()`. Stimme, Tempo und Tonhöhe kommen aus den Einstellungen.
+- **Dienste außerhalb** (`kern/extern.js`): vor jeder Anfrage `if (!(await einwilligen('karte'))) return;` und Daten nur über `holen('karte', url, { zeit })`.
+  Gruppen: `karte` (Photon, Overpass), `produkte` (Open Food Facts, Open Prices), `sprache` (Spracherkennung). Kein anderes `fetch` zu fremden Servern,
+  keine fremden Skripte, Schriften, Bilder oder Kartenkacheln ohne Zustimmung.
+- **Krümel** (`teile/kruemel.js`): `sagen(text, { stimmung: 'ruhig'|'jubelt'|'alarm'|'schlaeft', aktion: { text, fn } })` – das Maskottchen meldet sich mit einer Sprechblase.
+
+### 4.6 Gestaltung
+
+- Farben, Abstände, Radien, Schatten **nur** über die Variablen aus `basis.css` (`--tinte`, `--flaeche`, `--tanne`, `--gold-tief`, `--s1…--s8`, `--r-s…--r-xl`, `--ziel` …).
+  Jede Ansicht muss in allen drei Themen stimmen (`data-thema="hell|dunkel|kontrast"` am `<html>`): Im dunklen Thema ist `--tanne` Gold – also nie
+  `--tanne` als Hintergrund mit fester heller Schrift, sondern `background: var(--tanne); color: var(--auf-tanne)`.
+- Erst die Bausteine benutzen: `.huelle`, `.abschnitt`, `.abschnitt-kopf`, `.stapel`, `.reihe`, `.raster`, `.knopf` (`--haupt --gold --leise --gefahr --gross --klein --block --rund`),
+  `.karte` (`--polster --tief --gold`), `.marke` (`--ok --achtung --nein --info --gold`), `.chips`/`.chip` (`aria-pressed`), `.feld` + `.eingabe`/`.auswahl`/`.textfeld`,
+  `.suche`, `.schalter`, `.kasten`, `.zaehler`, `.regler`, `.hinweis` (`--ok --achtung --nein`), `.zettel`, `.reiter`, `details.klappe`, `.fortschritt`,
+  `.tabelle-huelle` + `.tabelle`, `.kennzahlen`/`.kennzahl`, `.leer`, `.nur-vorlesen`, `.leise`, `.klein`, `.vorzeile`, `.zahl`, `.nicht-drucken`.
+- Eigene Styles einer Ansicht stehen in **einer eigenen Datei** `docs/css/<bereich>.css` (z. B. `einkauf.css`), mit einem Präfix je Bereich (`.ek-…`),
+  mobil zuerst, Umbrüche mit `min-width` in `rem`. Die Ansicht lädt sie selbst mit `await stil('<bereich>')` – nichts in `index.html` eintragen. `basis.css`, `bausteine.css` und `ansichten.css` ändert nur die Leitung.
+- Mobil ab 320 px Breite ohne waagerechtes Scrollen; unten liegt die Navigationsleiste (`--leiste-h`), oben der Kopf (`--kopf-h`).
+- Animationen kurz und ruhig (`var(--dauer)`, `var(--kurve)`); alles Bewegte hinter `@media (prefers-reduced-motion: no-preference)` **und** nicht bei
+  `[data-bewegung="aus"]` (siehe `basis.css`), in JavaScript vorher `bewegungErlaubt()` fragen.
+- Tonfall: du, freundlich, knapp, konkret. Keine Emojis in der Oberfläche (sie sehen je Gerät anders aus) – dafür `icon()`.
+- Zahlen deutsch formatieren (`zahl()`, `geld()`, `dauer()`), Einheiten mit Leerzeichen („250 g“).
+
+### 4.7 Barrierefreiheit – Prüfliste für jede Ansicht
+
+1. Alles mit Tab erreichbar, Reihenfolge wie im Bild, Fokus immer sichtbar; Enter/Leertaste lösen aus; Esc schließt Dialoge.
+2. Echte Elemente: `<button type="button">` für Aktionen, `<a href>` für Wege, `<label>` für jedes Feld, `<fieldset><legend>` für Gruppen.
+3. Symbol-Knöpfe haben `aria-label`; Zustände über `aria-pressed`, `aria-expanded`, `aria-current`, `aria-invalid` + Fehlermeldung als Text.
+4. Änderungen ohne Seitenwechsel werden angesagt (`ansagen()` oder `role="status"`), dringende wie ein klingelnder Wecker mit `ansagen(text, true)`.
+5. Antippbare Flächen mindestens 44 × 44 px (`min-height: var(--ziel)`), Abstand dazwischen.
+6. Nichts nur über Farbe: immer zusätzlich Text oder Symbol. Kontrast Text ≥ 4,5 : 1, Bedienelemente ≥ 3 : 1 – in allen drei Themen.
+7. Bilder: `alt` beschreibt, was zu sehen ist; rein schmückende bekommen `alt=""`. Keine Texte in Bildern.
+8. Zeitbegrenzungen vermeiden; Kamera, Mikrofon und Standort erst nach einem Klick anfragen und erklären, wozu.
+9. Funktioniert bei 200 % Zoom und mit der Einstellung „Große Schrift“ (`--skala` bis 1.4) ohne abgeschnittene Texte.
+
+### 4.8 Prüfen
+
+```
+node tools/cdp.mjs --name <deinname> --port <eigener Port 9340–9399> --size 1280x900 --url "index.html#/einkauf" --do sleep=800 --do shot=<scratchpad>/einkauf.png
+node tools/cdp.mjs --name <deinname> --port <port> --size 390x844 --mobile --url "index.html#/einkauf" --do "eval=document.querySelector('[data-tun=neu]').click()" --do sleep=300 --do shot=<datei>
+```
+
+`cdp.mjs` liefert `docs/` selbst aus, startet Edge kopflos mit eigenem Profil, meldet Konsolenfehler und fehlende Dateien und zählt am Ende die
+Edge-Prozesse nach. Nur Microsoft Edge verwenden – **kein Firefox**, keinen anderen Browser. Bildschirmfotos und Hilfsdateien gehören in den Scratchpad,
+nicht ins Projekt. Jede Ansicht in Desktop (1280 × 900) und Handy (390 × 844, `--mobile`) ansehen, dazu einmal dunkel
+(`--do "eval=document.documentElement.dataset.thema='dunkel'"`). Zustand für einen Test vorbereiten: `--do "eval=localStorage.setItem('kruemelwerk.v1', JSON.stringify({ plan: [{ id: 'p1', rezept: 'zimtsterne', stueck: 100 }] }))" --do "goto=index.html#/einkauf"`.
+
+### 4.9 Arbeitsregeln für Agenten
+
+1. **Nur die eigenen Dateien** aus dem Auftrag anlegen und ändern. Tabu sind: `docs/index.html`, `docs/js/main.js`, `docs/js/kern/*`, `basis.css`,
+   `bausteine.css`, `ansichten.css`, `docs/js/daten/zutaten.js`, `begriffe.js`, `preise.js`, die Rezeptdateien und alles, was einem anderen Auftrag gehört.
+   Was dort fehlt (ein Symbol, ein Feld im Zustand, ein Baustein, eine Zutat), **nicht selbst nachtragen**, sondern im Abschlussbericht nennen und bis dahin
+   mit dem Vorhandenen auskommen (Symbol: ein vorhandenes aus `ICON_NAMEN` nehmen).
+2. Kein `git commit`, kein `git add`, keine Installation von Paketen, keine neuen Abhängigkeiten. Keine Dateien außerhalb des Projekts außer im
+   eigenen Scratchpad-Unterordner (steht im Auftrag) – dorthin gehören Bildschirmfotos, Probeskripte, Notizen.
+3. Rechenlogik ohne DOM gehört nach `docs/js/rechnen/` und bekommt Tests in `tools/tests/<name>.test.mjs` (Muster: `mengen.test.mjs`;
+   Aufruf `node --test "tools/tests/*.test.mjs"`). Vor dem Abschluss müssen alle Tests und `node tools/pruefe-daten.mjs` grün sein.
+4. Jede Ansicht im kopflosen Edge ansehen (Abschnitt 4.8): Desktop, Handy, dunkles Thema, einmal nur mit der Tastatur gedacht. Es darf **kein
+   Konsolenfehler** aus dem eigenen Code kommen. Meldet `cdp.mjs` fehlende Dateien anderer Bereiche (noch nicht gebaute Bausteine), ist das in Ordnung.
+5. Datenschutz: keine echten Namen, Adressen, Benutzernamen oder Pfade des Rechners in Dateien. Anfragen an fremde Dienste nur über `kern/extern.js`,
+   in Tests gar nicht (Antworten nachbilden).
+6. Ehrlich bleiben: Demo heißt Demo, Richtpreis heißt Richtpreis; nichts behaupten, was die App nicht tut.
+7. **Abschlussbericht** (kurz, als Antwort): angelegte/geänderte Dateien · was geprüft wurde und mit welchem Ergebnis · was die Leitung nachtragen muss
+   (Symbole, Felder in `STANDARD`, Verknüpfungen aus anderen Ansichten) · bekannte Schwächen und offene Punkte.

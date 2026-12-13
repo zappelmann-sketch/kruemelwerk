@@ -1,0 +1,60 @@
+/* Krümel, das Maskottchen: Figur unten rechts mit Sprechblase. Die Farben des Gebäcks sind fest – ein Zimtstern
+   bleibt in jedem Thema ein Zimtstern. Alle Bewegungen schaltet basis.css ab, wenn weniger Bewegung gewünscht ist. */
+#kruemel-ort { position: fixed; z-index: 38; right: max(var(--s3), env(safe-area-inset-right, 0px)); bottom: calc(var(--leiste-h) + env(safe-area-inset-bottom, 0px) + var(--s3)); pointer-events: none; transition: bottom var(--dauer) var(--kurve); }
+body.hat-wecker #kruemel-ort { bottom: calc(var(--leiste-h) + env(safe-area-inset-bottom, 0px) + 4.2rem); }
+body.im-backmodus #kruemel-ort { display: none; }
+.kr { position: relative; }
+.kr-figur { pointer-events: auto; display: block; width: 4rem; height: 4rem; padding: 0; border: 0; border-radius: 50%; background: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.kr-figur:focus-visible { border-radius: 50%; }
+.kr-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 5px rgba(40, 24, 8, .3)); }
+.kr-schatten { fill: rgba(40, 24, 8, .2); }
+[data-thema="dunkel"] .kr-schatten, [data-thema="kontrast"] .kr-schatten { fill: rgba(0, 0, 0, .5); }
+.kr-koerper { transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* Gesicht je Stimmung */
+.kr-teil { display: none; }
+[data-stimmung="ruhig"] .kr-a-offen, [data-stimmung="ruhig"] .kr-m-laecheln,
+[data-stimmung="jubelt"] .kr-a-froh, [data-stimmung="jubelt"] .kr-m-offen, [data-stimmung="jubelt"] .kr-x-funken,
+[data-stimmung="alarm"] .kr-a-gross, [data-stimmung="alarm"] .kr-m-oh,
+[data-stimmung="schlaeft"] .kr-a-zu, [data-stimmung="schlaeft"] .kr-m-klein, [data-stimmung="schlaeft"] .kr-x-zzz { display: block; }
+
+/* Sprechblase */
+.kr-blase { pointer-events: auto; position: absolute; right: 0; bottom: calc(100% + .7rem); width: min(19.5rem, calc(100vw - 1.5rem)); padding: var(--s3) 2.9rem var(--s3) var(--s4); background: var(--flaeche); color: var(--tinte); border: 1.5px solid var(--linie-stark); border-radius: var(--r-l) var(--r-l) var(--r-s) var(--r-l); box-shadow: var(--schatten-2); transform-origin: 88% 100%; animation: kr-blase .3s var(--kurve); }
+.kr-blase::after { content: ""; position: absolute; right: 1.45rem; bottom: -.52rem; width: .9rem; height: .9rem; background: inherit; border: solid var(--linie-stark); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.kr-text { margin: 0; font-size: .95rem; line-height: 1.45; }
+.kr-aktionen { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+.kr-aktionen:empty { display: none; }
+.kr-zu { position: absolute; top: .1rem; right: .1rem; width: var(--ziel); height: var(--ziel); display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--tinte-2); }
+.kr-zu:hover { color: var(--tinte); background: var(--flaeche-2); }
+.kr-zu .icon { width: 1.15rem; height: 1.15rem; }
+
+@media (min-width: 62rem) {
+  #kruemel-ort { right: var(--s5); bottom: var(--s4); }
+  body.hat-wecker #kruemel-ort { bottom: 4.6rem; }
+  .kr-figur { width: 4.75rem; height: 4.75rem; }
+}
+
+/* Bewegung */
+.kr-koerper { animation: kr-atmen 3.8s ease-in-out infinite; }
+[data-stimmung="ruhig"] .kr-a-offen { transform-box: fill-box; transform-origin: 50% 50%; animation: kr-blinzeln 5.2s infinite; }
+[data-stimmung="jubelt"] .kr-koerper { animation: kr-huepfen .75s var(--kurve) infinite; }
+[data-stimmung="jubelt"] .kr-x-funken path { transform-box: fill-box; transform-origin: 50% 50%; animation: kr-funkeln .9s ease-in-out infinite alternate; }
+[data-stimmung="jubelt"] .kr-x-funken path:nth-child(2) { animation-delay: .3s; }
+[data-stimmung="jubelt"] .kr-x-funken path:nth-child(3) { animation-delay: .55s; }
+[data-stimmung="alarm"] .kr-koerper { transform-origin: 50% 70%; animation: kr-zittern .32s linear infinite; }
+[data-stimmung="schlaeft"] .kr-koerper { animation-duration: 6s; }
+[data-stimmung="schlaeft"] .kr-x-zzz text { animation: kr-zzz 3s ease-in-out infinite; }
+[data-stimmung="schlaeft"] .kr-x-zzz text:nth-child(2) { animation-delay: 1.2s; }
+.kr--kitzel .kr-svg { animation: kr-kitzel .9s var(--kurve); }
+.kr-figur:active .kr-svg { transform: scale(.94); }
+
+@keyframes kr-atmen { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.035) translateY(-1px); } }
+@keyframes kr-blinzeln { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+@keyframes kr-huepfen { 0%, 100% { transform: translateY(0) scale(1.04, .96); } 45% { transform: translateY(-11px) scale(.97, 1.04); } }
+@keyframes kr-funkeln { from { transform: scale(.4); opacity: .3; } to { transform: scale(1.1); opacity: 1; } }
+@keyframes kr-zittern { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes kr-zzz { 0% { opacity: 0; transform: translate(-3px, 5px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(4px, -7px); } }
+@keyframes kr-kitzel { 0% { transform: rotate(0); } 30% { transform: rotate(-22deg) scale(1.08); } 65% { transform: rotate(380deg) scale(1.08); } 100% { transform: rotate(360deg); } }
+@keyframes kr-blase { from { opacity: 0; transform: scale(.85) translateY(6px); } to { opacity: 1; transform: none; } }
+
+@media (forced-colors: active) { .kr-blase { border-color: CanvasText; } }

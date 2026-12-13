@@ -1,0 +1,91 @@
+/* Backmodus: ein Schritt je Bildschirm, große Schrift, zwei große Knöpfe. Auf dem Handy liegt die Knopfleiste fest
+   am unteren Rand und ersetzt die Navigation; Wecker-Leiste und Meldungen rücken über --leiste-h darüber. */
+body.im-backmodus .fuss { display: none; }
+@media (max-width: 61.99rem) {
+  body.im-backmodus { --leiste-h: 4.9rem; }
+  body.im-backmodus .hauptnav { display: none; }
+}
+
+.bm { max-width: 54rem; margin: 0 auto; padding: var(--s2) var(--s3) calc(var(--leiste-h) + var(--s5)); }
+.bm-kopf { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) 0 var(--s3); }
+.bm-wo { flex: 1; min-width: 0; }
+.bm-rezept { margin: 0 0 .4rem; font-size: .85rem; color: var(--tinte-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bm-rezept b { color: var(--tinte); }
+.bm-balken { height: .55rem; border-radius: var(--r-voll); background: var(--linie); overflow: hidden; }
+.bm-balken i { display: block; height: 100%; min-width: .55rem; border-radius: inherit; background: var(--tanne); transition: width .45s var(--kurve); }
+.bm-werkzeug { display: flex; gap: var(--s2); }
+.bm-werkzeug .knopf[aria-pressed="true"] { --k-grund: var(--tanne); --k-tinte: var(--auf-tanne); --k-rand: var(--tanne); }
+
+.bm-buehne { position: relative; background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--r-l); box-shadow: var(--schatten-1); padding: var(--s5) var(--s4); animation: bm-auf .35s var(--kurve); }
+.bm-art { display: flex; align-items: center; gap: .5em; margin: 0 0 var(--s3); font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-tief); }
+.bm-art .icon { width: 1.2rem; height: 1.2rem; }
+.bm-buehne h1 { font-size: clamp(1.65rem, 1.25rem + 2vw, 2.5rem); margin-bottom: var(--s4); }
+.bm-buehne h2 { font-size: 1.05rem; font-family: var(--schrift); font-weight: 700; letter-spacing: 0; margin-bottom: var(--s2); }
+.bm-text { font-size: clamp(1.12rem, 1.03rem + .5vw, 1.34rem); line-height: 1.62; max-width: 38em; }
+
+.bm-zwei { display: grid; gap: var(--s5); margin-top: var(--s5); }
+.bm-gruppe { font-family: var(--schrift); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--tinte-2); margin: var(--s4) 0 var(--s1); }
+.bm-liste li { border-bottom: 1px solid var(--linie); }
+.bm-liste li:last-child { border-bottom: 0; }
+.bm-liste label { display: flex; align-items: flex-start; gap: var(--s3); min-height: var(--ziel); padding: .55rem 0; cursor: pointer; }
+.bm-liste small { display: block; color: var(--tinte-2); font-size: .85rem; }
+.bm-liste label:has(input:checked) > span:last-child { color: var(--tinte-3); text-decoration: line-through; text-decoration-thickness: 1px; }
+.bm-chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.bm-chips .marke { font-size: .92rem; padding: .3em .85em; }
+.bm-zeiten li { display: flex; align-items: center; gap: .6em; padding: .3rem 0; }
+.bm-zeiten b { white-space: nowrap; }
+.bm-zeiten .icon { width: 1.2rem; height: 1.2rem; color: var(--gold-tief); flex: none; }
+
+.bm-nimm { margin-top: var(--s5); }
+.bm-ofen { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); margin-top: var(--s4); padding: var(--s4); border-radius: var(--r-m); background: var(--flaeche-2); border: 1px solid var(--linie); }
+.bm-ofen > div { display: flex; align-items: center; gap: var(--s3); }
+.bm-ofen .icon { width: 1.7rem; height: 1.7rem; color: var(--zimt); flex: none; }
+.bm-ofen b { display: block; font-size: 1.08rem; line-height: 1.25; }
+.bm-ofen small { color: var(--tinte-2); font-size: .85rem; }
+.bm-link { padding: 0; border: 0; background: none; color: var(--tanne); font-weight: 650; text-decoration: underline; text-underline-offset: .18em; min-height: 1.75rem; }
+.bm-fertigwenn { display: flex; gap: var(--s3); margin: var(--s4) 0 0; }
+.bm-fertigwenn .icon { flex: none; width: 1.35rem; height: 1.35rem; margin-top: .15rem; color: var(--gold-tief); }
+
+.bm-wecker:empty { display: none; }
+.bm-wecker { margin-top: var(--s5); }
+.bm-lauf { display: flex; align-items: center; gap: var(--s4); width: 100%; padding: var(--s3) var(--s4); text-align: left; border: 1.5px solid var(--gold); border-radius: var(--r-m); background: var(--gold-hauch); color: var(--tinte); }
+.bm-lauf .uhr { width: 4.4rem; height: 4.4rem; flex: none; }
+.bm-lauf b { display: block; font-size: 1.9rem; line-height: 1.1; font-family: var(--schrift-titel); }
+.bm-lauf small { color: var(--tinte-2); font-size: .85rem; }
+.bm .merk { margin-top: var(--s4); }
+
+/* Krümel begleitet jeden Schritt; Antippen heißt „erledigt, weiter“ */
+.bm-kruemel { display: flex; align-items: flex-end; gap: var(--s3); margin-top: var(--s5); }
+.bm-figur { flex: none; width: 5rem; height: 5rem; padding: 0; border: 0; border-radius: 50%; background: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.bm-figur:active .kr-svg { transform: scale(.94); }
+.bm-blase { position: relative; flex: 1; margin-bottom: var(--s3); padding: var(--s3) var(--s4); background: var(--gold-hauch); border: 1.5px solid var(--gold); border-radius: var(--r-l) var(--r-l) var(--r-l) var(--r-s); }
+.bm-blase p { margin: 0; line-height: 1.5; }
+
+.bm-fuss { position: fixed; z-index: 36; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: auto 1fr; gap: var(--s3); padding: var(--s3) var(--s3) calc(var(--s3) + env(safe-area-inset-bottom, 0px)); background: var(--grund); border-top: 1px solid var(--linie); }
+.bm-fuss .knopf { min-height: 3.4rem; }
+
+/* Geschafft */
+.bm-geschafft { position: relative; text-align: center; padding: var(--s5) 0; overflow: hidden; }
+.bm-geschafft .bm-art { justify-content: center; }
+.bm-geschafft .bm-text { margin-inline: auto; }
+.bm-gross { width: 9rem; height: 9rem; margin: 0 auto var(--s4); }
+.bm-konfetti { position: absolute; inset: 0; pointer-events: none; }
+.bm-konfetti i { position: absolute; top: -1rem; left: calc(4% + var(--i) * 6.8%); width: .55rem; height: .9rem; border-radius: 2px; background: var(--gold); opacity: 0; animation: bm-konfetti 2.6s calc(var(--i) * .11s) ease-in 2 both; }
+.bm-konfetti i:nth-child(3n) { background: var(--preisel); width: .5rem; height: .5rem; border-radius: 50%; }
+.bm-konfetti i:nth-child(3n + 1) { background: var(--tanne); }
+
+@media (min-width: 48rem) {
+  .bm-zwei { grid-template-columns: 1.2fr 1fr; }
+  .bm-buehne { padding: var(--s6); }
+  .bm-figur { width: 6rem; height: 6rem; }
+}
+@media (min-width: 62rem) {
+  .bm { padding-bottom: var(--s7); }
+  .bm-fuss { position: static; padding: var(--s4) 0 0; border: 0; background: none; grid-template-columns: auto auto; justify-content: space-between; }
+  .bm-fuss .knopf--haupt { min-width: 16rem; }
+}
+
+@keyframes bm-auf { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes bm-konfetti { 0% { opacity: 0; transform: translateY(0) rotate(0); } 10% { opacity: 1; } 100% { opacity: 0; transform: translateY(26rem) rotate(540deg); } }
+
+@media print { .bm-kopf, .bm-fuss, .bm-kruemel { display: none; } }

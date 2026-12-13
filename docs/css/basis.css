@@ -1,0 +1,157 @@
+/* Krümelwerk – Grundlage: Schriften, Farben, Maße, Typografie.
+   Alle Farben und Abstände kommen aus den Variablen hier; Bausteine und Ansichten rechnen nie mit festen Farbwerten. */
+
+@font-face { font-family: "Fraunces"; src: url("../fonts/fraunces-latin-opsz-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("../fonts/fraunces-latin-wght-italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../fonts/atkinson-latin-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../fonts/atkinson-latin-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  /* Tag: Puderzucker auf Pergament */
+  --grund: #faf5ea;
+  --grund-2: #f2e9d6;
+  --flaeche: #fffdf8;
+  --flaeche-2: #f8f0e1;
+  --tinte: #23180f;
+  --tinte-2: #5a4838;
+  --tinte-3: #76644f;
+  --linie: #e4d7bf;
+  --linie-stark: #cdbb9a;
+  --rand-eingabe: #806a52;
+  --tanne: #14503f;
+  --tanne-tief: #0c3329;
+  --tanne-hauch: #e2efe7;
+  --auf-tanne: #fdf8ee;
+  --preisel: #a3202f;
+  --preisel-hauch: #fbe7e6;
+  --gold: #b8892b;
+  --gold-tief: #7d5a0c;
+  --gold-hauch: #f8ecc9;
+  --zimt: #96461f;
+  --ok: #1b6546; --ok-hauch: #e0f1e7;
+  --achtung: #815300; --achtung-hauch: #fbedc8;
+  --nein: #a3202f; --nein-hauch: #fbe7e6;
+  --info: #1d5179; --info-hauch: #e2eef7;
+  --fokus: #0c3329;
+  --fokus-hof: #f3c95f;
+  --schatten-1: 0 1px 2px rgba(64, 42, 18, .07), 0 4px 14px -6px rgba(64, 42, 18, .16);
+  --schatten-2: 0 2px 4px rgba(64, 42, 18, .08), 0 18px 40px -16px rgba(64, 42, 18, .30);
+  --schatten-3: 0 4px 10px rgba(40, 24, 8, .12), 0 32px 70px -24px rgba(40, 24, 8, .45);
+  --glanz: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 55%);
+  --goldfolie: linear-gradient(135deg, #f6dc8f 0%, #d9ad45 38%, #f3d98a 62%, #b98a25 100%);
+  --schleier: rgba(18, 12, 6, .56);
+
+  --schrift: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --schrift-titel: "Fraunces", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --skala: 1;                       /* Schriftgröße aus den Einstellungen (1 = 100 %) */
+  --zeile: 1.6;
+  --r-s: 8px; --r-m: 14px; --r-l: 22px; --r-xl: 32px; --r-voll: 999px;
+  --s1: .25rem; --s2: .5rem; --s3: .75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem; --s7: 3rem; --s8: 4.5rem;
+  --ziel: 2.75rem;                  /* Mindestgröße für alles, was man antippt (44 px) */
+  --breite: 76rem;
+  --kopf-h: 3.75rem;
+  --leiste-h: 4.25rem;
+  --dauer: .24s;
+  --kurve: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* Abend: Kerzenschein im Tannengrün */
+:root[data-thema="dunkel"] {
+  color-scheme: dark;
+  --grund: #0b1b17; --grund-2: #0f241e; --flaeche: #142c26; --flaeche-2: #1a372f;
+  --tinte: #f6eedd; --tinte-2: #cfc4ad; --tinte-3: #a99f8b;
+  --linie: #284439; --linie-stark: #3b5f51; --rand-eingabe: #8aa698;
+  --tanne: #e7c56f; --tanne-tief: #f3d88f; --tanne-hauch: #20413a; --auf-tanne: #1a1406;
+  --preisel: #ff9aa1; --preisel-hauch: #3d1c20;
+  --gold: #e7c56f; --gold-tief: #f0d48c; --gold-hauch: #3a3115;
+  --zimt: #f0a878;
+  --ok: #86dbb0; --ok-hauch: #173a2c;
+  --achtung: #f3c95f; --achtung-hauch: #3a3115;
+  --nein: #ff9aa1; --nein-hauch: #3d1c20;
+  --info: #9fcdf0; --info-hauch: #16303f;
+  --fokus: #f3c95f; --fokus-hof: #0b1b17;
+  --schatten-1: 0 1px 2px rgba(0, 0, 0, .35), 0 4px 14px -6px rgba(0, 0, 0, .5);
+  --schatten-2: 0 2px 4px rgba(0, 0, 0, .4), 0 18px 40px -16px rgba(0, 0, 0, .7);
+  --schatten-3: 0 4px 10px rgba(0, 0, 0, .5), 0 32px 70px -24px rgba(0, 0, 0, .85);
+  --glanz: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 55%);
+  --schleier: rgba(0, 0, 0, .68);
+}
+
+/* Starker Kontrast: Schwarz, Weiß, Gelb – ohne Schatten und Verläufe */
+:root[data-thema="kontrast"] {
+  color-scheme: dark;
+  --grund: #000; --grund-2: #000; --flaeche: #000; --flaeche-2: #0d0d0d;
+  --tinte: #fff; --tinte-2: #fff; --tinte-3: #e6e6e6;
+  --linie: #fff; --linie-stark: #fff; --rand-eingabe: #fff;
+  --tanne: #ffe600; --tanne-tief: #fff27a; --tanne-hauch: #1a1a00; --auf-tanne: #000;
+  --preisel: #ff8c94; --preisel-hauch: #000;
+  --gold: #ffe600; --gold-tief: #ffe600; --gold-hauch: #000;
+  --zimt: #ffb37a;
+  --ok: #7dff9e; --ok-hauch: #000; --achtung: #ffe600; --achtung-hauch: #000; --nein: #ff8c94; --nein-hauch: #000; --info: #9bd3ff; --info-hauch: #000;
+  --fokus: #00e5ff; --fokus-hof: #000;
+  --schatten-1: none; --schatten-2: none; --schatten-3: none; --glanz: none;
+  --goldfolie: #ffe600;
+  --schleier: rgba(0, 0, 0, .85);
+}
+
+:root[data-schrift="lesbar"] { --schrift: "Atkinson Hyperlegible", Verdana, system-ui, sans-serif; --schrift-titel: "Atkinson Hyperlegible", Verdana, system-ui, sans-serif; --zeile: 1.75; }
+:root[data-knoepfe="gross"] { --ziel: 3.5rem; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: calc(100% * var(--skala)); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(var(--kopf-h) + 1rem); }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh;
+  background: var(--grund); color: var(--tinte);
+  font-family: var(--schrift); font-size: 1rem; line-height: var(--zeile); font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  overflow-wrap: break-word;
+}
+img, svg, video, canvas { display: block; max-width: 100%; }
+img { height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:where(ul, ol)[role="list"] { list-style: none; margin: 0; padding: 0; }
+p { margin: 0 0 var(--s4); }
+a { color: var(--tanne); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { text-decoration-thickness: .14em; }
+hr { border: 0; border-top: 1px solid var(--linie); margin: var(--s5) 0; }
+::selection { background: var(--gold-hauch); color: var(--tinte); }
+
+h1, h2, h3, h4 { font-family: var(--schrift-titel); font-weight: 600; line-height: 1.14; letter-spacing: -.012em; margin: 0 0 var(--s3); text-wrap: balance; }
+h1 { font-size: clamp(1.9rem, 1.35rem + 2.4vw, 3.1rem); font-variation-settings: "opsz" 120; }
+h2 { font-size: clamp(1.45rem, 1.2rem + 1vw, 2rem); font-variation-settings: "opsz" 72; }
+h3 { font-size: 1.22rem; font-variation-settings: "opsz" 36; }
+h4 { font-size: 1.05rem; font-family: var(--schrift); font-weight: 700; letter-spacing: 0; }
+.vorzeile { font-family: var(--schrift); font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-tief); margin: 0 0 var(--s2); }
+.leise { color: var(--tinte-2); }
+.klein { font-size: .875rem; }
+.zahl { font-variant-numeric: tabular-nums lining-nums; }
+.kursiv { font-family: var(--schrift-titel); font-style: italic; }
+
+/* Sichtbarer Fokus, überall gleich: dunkler Ring mit hellem Hof (bzw. umgekehrt im Abendmodus) */
+:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; box-shadow: 0 0 0 6px var(--fokus-hof); border-radius: var(--r-s); }
+main:focus-visible, h1:focus-visible, h2:focus-visible, [tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
+
+.nur-vorlesen { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+.sprunglink { position: absolute; left: var(--s3); top: -6rem; z-index: 1000; padding: .8rem 1.2rem; background: var(--tanne); color: var(--auf-tanne); border-radius: var(--r-m); font-weight: 700; text-decoration: none; transition: top var(--dauer) var(--kurve); }
+.sprunglink:focus-visible { top: var(--s3); }
+
+/* Bewegung: Wer im System oder in den Einstellungen „weniger Bewegung“ wählt, bekommt keine Animationen. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-bewegung="an"]) *, :root:not([data-bewegung="an"]) *::before, :root:not([data-bewegung="an"]) *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+:root[data-bewegung="aus"] *, :root[data-bewegung="aus"] *::before, :root[data-bewegung="aus"] *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid Highlight; box-shadow: none; }
+}
+
+@media print {
+  :root { --grund: #fff; --flaeche: #fff; --flaeche-2: #fff; --tinte: #000; --tinte-2: #222; --linie: #999; --schatten-1: none; --schatten-2: none; }
+  body { font-size: 11pt; }
+  .nicht-drucken { display: none !important; }
+}

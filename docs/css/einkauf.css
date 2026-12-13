@@ -1,0 +1,292 @@
+/* Krümelwerk – Einkaufsliste (#/einkauf) und Liefer-Demo (#/einkauf/lieferung). Präfix .ek-, mobil zuerst. */
+
+/* ───────── Kopf ───────── */
+.ek { padding-block: var(--s5) var(--s7); }
+.ek-kopf { display: grid; gap: var(--s3); margin-bottom: var(--s5); }
+.ek-kopf h1 { margin: 0; }
+.ek-kopf .vorzeile { margin: 0; }
+.ek-fuer { margin: 0; font-size: 1.05rem; color: var(--tinte-2); }
+.ek-fuer a { font-weight: 650; }
+.ek-plan-link { display: inline-flex; align-items: center; gap: .3em; margin-left: .4em; font-size: .9rem; white-space: nowrap; }
+.ek-plan-link .icon { width: 1.05em; height: 1.05em; }
+.ek-stand-zeile { display: grid; gap: var(--s2); max-width: 34rem; }
+.ek-stand-zeile:empty { display: none; }
+.ek-balken-gross { height: .75rem; }
+.ek-zaehler { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .8rem; margin: 0; font-size: .95rem; color: var(--tinte-2); }
+.ek-zaehler b { color: var(--tinte); font-variant-numeric: tabular-nums; }
+.ek-zaehler .icon { width: 1.1em; height: 1.1em; color: var(--ok); vertical-align: -.2em; }
+.ek-werkzeug { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; margin-top: var(--s2); }
+.ek-weitergeben { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.ek-weitergeben .knopf { min-height: var(--ziel); flex: none; }
+@media (max-width: 40rem) {
+  .ek-werkzeug { display: grid; gap: var(--s3); }
+  .ek-werkzeug > .knopf--haupt { justify-self: start; }
+  .ek-weitergeben { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * clamp(1rem, .5rem + 2.5vw, 2.5rem)); padding: 4px clamp(1rem, .5rem + 2.5vw, 2.5rem); scroll-snap-type: x proximity; }
+  .ek-weitergeben::-webkit-scrollbar { display: none; }
+  .ek-weitergeben .knopf { scroll-snap-align: start; }
+}
+
+.ek-angebot { margin-bottom: var(--s5); }
+.ek-angebot > .icon { width: 1.6rem; height: 1.6rem; }
+.ek-angebot-titel { font-size: 1.25rem; margin: 0 0 var(--s2); }
+.ek-angebot p { margin: 0 0 var(--s3); }
+
+/* ───────── Spalten ───────── */
+.ek-spalten { display: grid; gap: var(--s6); align-items: start; }
+.ek-haupt { min-width: 0; }
+.ek-seite { display: grid; gap: var(--s5); min-width: 0; }
+@media (min-width: 62rem) {
+  .ek-spalten { grid-template-columns: minmax(0, 1fr) minmax(20rem, 23rem); gap: var(--s7); }
+  .ek-seite { position: sticky; top: calc(var(--kopf-h) + var(--s4)); }
+}
+
+/* ───────── Gruppen und Artikel ───────── */
+.ek-gruppe + .ek-gruppe { margin-top: var(--s5); }
+.ek-regal { display: flex; align-items: center; gap: .5rem; margin: 0 0 var(--s2); font-family: var(--schrift); font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-tief); }
+.ek-anzahl { display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem; padding: 0 .4rem; border-radius: var(--r-voll); background: var(--gold-hauch); color: var(--gold-tief); font-size: .75rem; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.ek-artikel-liste { margin: 0; padding: 0; list-style: none; background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--r-l); box-shadow: var(--schatten-1); }
+.ek-artikel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.ek-artikel + .ek-artikel { border-top: 1px solid var(--linie); }
+.ek-artikel:first-child .ek-zeile { border-top-left-radius: var(--r-l); }
+.ek-artikel:last-child .ek-zeile { border-bottom-left-radius: var(--r-l); }
+
+.ek-zeile { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .2rem var(--s3); min-height: 4rem; padding: .65rem var(--s2) .65rem var(--s4); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--dauer); }
+.ek-zeile:hover { background: var(--flaeche-2); }
+.ek-zeile:has(.ek-haken:focus-visible) { outline: 3px solid var(--fokus); outline-offset: -3px; box-shadow: inset 0 0 0 6px var(--fokus-hof); border-radius: var(--r-m); }
+.ek-haken { appearance: none; -webkit-appearance: none; flex: none; width: 1.75rem; height: 1.75rem; margin: 0; border: 2px solid var(--rand-eingabe); border-radius: 8px; background: var(--flaeche); display: grid; place-content: center; cursor: pointer; transition: background-color var(--dauer), border-color var(--dauer); }
+.ek-haken::after { content: ""; width: .85rem; height: .48rem; border: solid var(--auf-tanne); border-width: 0 0 3px 3px; transform: rotate(-45deg) translateY(-1px) scale(0); transition: transform .18s var(--kurve); }
+.ek-haken:checked { background: var(--tanne); border-color: var(--tanne); }
+.ek-haken:checked::after { transform: rotate(-45deg) translateY(-1px) scale(1); }
+.ek-haken:focus-visible { outline: none; box-shadow: none; }
+
+.ek-name { display: grid; gap: .1rem; min-width: 0; }
+.ek-titel { font-weight: 650; line-height: 1.3; }
+.ek-titel .marke { margin-left: .3rem; vertical-align: 1px; }
+.ek-bedarf { font-size: .92rem; color: var(--tinte-2); line-height: 1.35; }
+.ek-bedarf b { color: var(--tinte); font-variant-numeric: tabular-nums; }
+.ek-preis { display: grid; justify-items: end; gap: .1rem; text-align: right; }
+.ek-summe-artikel { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ek-pack { font-size: .8rem; color: var(--tinte-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ek-pack:empty { display: none; }
+.ek-guete { font-size: .7rem; padding: 0 .5em; margin-left: .25rem; vertical-align: 1px; line-height: 1.45; }
+
+.ek-mehr { display: grid; place-items: center; width: var(--ziel); height: var(--ziel); margin-right: var(--s2); border: 0; border-radius: 50%; background: none; color: var(--tinte-2); }
+.ek-mehr:hover { background: var(--tanne-hauch); color: var(--tanne); }
+.ek-mehr .icon { transition: transform var(--dauer) var(--kurve); }
+.ek-mehr[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.ek-loeschen:hover { background: var(--preisel-hauch); color: var(--preisel); }
+
+.ist-im-wagen .ek-name, .ist-im-wagen .ek-preis { opacity: .55; }
+.ist-im-wagen .ek-titel { text-decoration: line-through; text-decoration-thickness: 2px; }
+
+/* Aufgeklappte Einzelheiten */
+.ek-detail { grid-column: 1 / -1; display: grid; gap: var(--s4); padding: var(--s3) var(--s4) var(--s4); margin: 0 var(--s2) var(--s2); border-radius: var(--r-m); background: var(--flaeche-2); }
+.ek-fakten { display: grid; gap: var(--s3); margin: 0; }
+.ek-fakten dt { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--tinte-2); }
+.ek-fakten dd { margin: .1rem 0 0; font-size: .95rem; }
+.ek-rezepte { margin: 0; padding-left: 1.1rem; }
+.ek-formen { display: grid; gap: var(--s4); padding-top: var(--s3); border-top: 1px dashed var(--linie-stark); }
+@media (min-width: 40rem) { .ek-formen { grid-template-columns: 1fr 1fr; } }
+.ek-form { display: grid; gap: var(--s2); align-content: start; }
+.ek-form fieldset { display: grid; gap: var(--s2); margin: 0; padding: 0; border: 0; min-width: 0; }
+.ek-form legend { padding: 0; margin-bottom: var(--s2); }
+.ek-form .knopf--leise { justify-self: start; }
+.ek-eingabe-reihe { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: end; }
+.ek-eingabe-reihe .feld { gap: .2rem; }
+.ek-mit-einheit { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; color: var(--tinte-2); }
+.ek-mit-einheit .eingabe { width: 7.5rem; font-variant-numeric: tabular-nums; }
+
+/* Schon zu Hause */
+.ek-artikel--da .ek-zeile { cursor: default; }
+.ek-artikel--da .ek-zeile:hover { background: none; }
+.ek-artikel--da .knopf { margin-right: var(--s2); }
+.ek-da-icon { color: var(--ok); width: 1.6rem; height: 1.6rem; }
+
+/* Eigene Posten */
+.ek-neu { display: grid; gap: var(--s3); margin-top: var(--s3); align-items: end; }
+@media (min-width: 40rem) { .ek-neu { grid-template-columns: minmax(0, 1fr) 10rem auto; } .ek-neu .feld-fehler { grid-column: 1 / -1; } }
+.ek-vorschlaege { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+.ek-vorschlaege .chip { min-height: var(--ziel); }
+
+.ek-leer { padding-block: var(--s6); background: var(--flaeche); border: 1px dashed var(--linie-stark); border-radius: var(--r-l); margin-bottom: var(--s5); }
+
+/* ───────── Summenleiste ───────── */
+.ek-summe { position: sticky; z-index: 15; bottom: calc(var(--leiste-h) + env(safe-area-inset-bottom, 0px) + var(--s2)); display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2) var(--s4); align-items: center; margin-top: var(--s5); padding: var(--s3) var(--s4); border-radius: var(--r-l); background: var(--tanne); background-image: var(--glanz); color: var(--auf-tanne); box-shadow: var(--schatten-2); }
+.ek-summe-feld { display: grid; min-width: 0; }
+.ek-summe-feld--zwei { padding-left: var(--s4); border-left: 1px solid color-mix(in srgb, var(--auf-tanne) 30%, transparent); }
+.ek-summe-titel { font-size: .78rem; font-weight: 650; line-height: 1.25; }
+.ek-summe-betrag { font-family: var(--schrift-titel); font-size: 1.6rem; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums lining-nums; }
+.ek-summe-klein { font-size: .75rem; line-height: 1.3; opacity: .9; }
+.ek-summe-markt { display: none; --k-grund: transparent; --k-tinte: var(--auf-tanne); --k-rand: currentColor; }
+.ek-summe-markt:hover { --k-grund: color-mix(in srgb, var(--auf-tanne) 14%, transparent); border-color: currentColor; }
+.ek-summe :focus-visible { outline-color: var(--auf-tanne); box-shadow: 0 0 0 6px var(--tanne); }
+@media (max-width: 40rem) { .ek-summe { padding: .55rem .9rem; gap: var(--s1) var(--s3); } .ek-summe-feld--zwei { padding-left: var(--s3); } .ek-summe-titel { font-size: .72rem; } .ek-summe-betrag { font-size: 1.35rem; } .ek-summe-klein { font-size: .7rem; } }
+@media (min-width: 40rem) { .ek-summe { grid-template-columns: 1fr 1fr auto; } .ek-summe-markt { display: inline-flex; } }
+@media (min-width: 62rem) { .ek-summe { bottom: var(--s3); } }
+
+/* ───────── Seitenspalte: Markt und Wege ───────── */
+.ek-seite-titel { display: flex; align-items: center; gap: .55rem; font-size: 1.3rem; margin-bottom: var(--s3); }
+.ek-seite-titel .icon { color: var(--gold-tief); }
+.ek-stand { margin: 0 0 var(--s3); }
+.ek-stand .marke { white-space: normal; }
+.ek-ketten { display: grid; gap: 2px; margin: 0 0 var(--s3); padding: 0; border: 0; min-width: 0; }
+.ek-kette { display: grid; grid-template-columns: auto 7.4rem minmax(1.5rem, 1fr) auto; align-items: center; gap: var(--s3); min-height: var(--ziel); padding: .4rem .65rem; border: 1.5px solid transparent; border-radius: var(--r-m); cursor: pointer; }
+.ek-kette:hover { background: var(--flaeche-2); }
+.ek-kette:has(input:checked) { border-color: var(--tanne); background: var(--tanne-hauch); }
+.ek-kette:has(input:focus-visible) { outline: 3px solid var(--fokus); outline-offset: 2px; box-shadow: 0 0 0 6px var(--fokus-hof); }
+.ek-kette input { appearance: none; -webkit-appearance: none; width: 1.3rem; height: 1.3rem; margin: 0; border: 2px solid var(--rand-eingabe); border-radius: 50%; background: var(--flaeche); display: grid; place-content: center; cursor: pointer; }
+.ek-kette input::after { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--auf-tanne); transform: scale(0); transition: transform .18s var(--kurve); }
+.ek-kette input:checked { background: var(--tanne); border-color: var(--tanne); }
+.ek-kette input:checked::after { transform: scale(1); }
+.ek-kette input:focus-visible { outline: none; box-shadow: none; }
+.ek-kette-name { font-weight: 650; line-height: 1.2; }
+.ek-kette-name small { display: block; font-size: .74rem; font-weight: 500; color: var(--tinte-2); }
+.ek-balken { height: .55rem; border-radius: var(--r-voll); background: var(--grund-2); border: 1px solid var(--linie); overflow: hidden; }
+.ek-balken i { display: block; height: 100%; width: var(--wert, 0%); border-radius: inherit; background: var(--gold); }
+.ek-kette:has(input:checked) .ek-balken i { background: var(--tanne); }
+.ek-kette-betrag { display: grid; justify-items: end; line-height: 1.2; }
+.ek-kette-betrag b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ek-kette-betrag small { font-size: .72rem; color: var(--tinte-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ek-ketten-hilfe { margin: 0 0 var(--s2); }
+.ek-klappe summary { font-size: .95rem; }
+.ek-klappe p { font-size: .92rem; }
+
+.ek-wege-liste { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.ek-weg { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s3); min-height: 3.5rem; padding: var(--s3); border: 1px solid var(--linie); border-radius: var(--r-m); color: var(--tinte); text-decoration: none; transition: border-color var(--dauer), background-color var(--dauer); }
+.ek-weg:hover { border-color: var(--tanne); background: var(--flaeche-2); }
+.ek-weg > .icon:first-child { width: 1.6rem; height: 1.6rem; color: var(--zimt); }
+.ek-weg b { display: block; line-height: 1.25; }
+.ek-weg small { display: block; font-size: .82rem; color: var(--tinte-2); line-height: 1.35; }
+.ek-weg-pfeil { color: var(--tinte-3); }
+
+/* QR-Code: bewusst Schwarz auf Weiß in jedem Thema – nur so lesen Handykameras ihn zuverlässig. */
+.ek-qr { display: grid; place-items: center; margin-bottom: var(--s4); }
+.ek-qr svg, .ek-qr-bild { width: min(15rem, 70vw); height: auto; padding: .75rem; background: #fff; color: #000; border-radius: var(--r-m); border: 1px solid var(--linie); }
+.ek-kopie { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .85rem; }
+
+/* ───────── Einkaufsmodus: große Schrift, nur die Liste ───────── */
+.ek--modus .ek-seite, .ek--modus .ek-weitergeben, .ek--modus .ek-mehr, .ek--modus .ek-detail, .ek--modus .ek-neu, .ek--modus .ek-vorschlaege,
+.ek--modus .ek-zuhause, .ek--modus .ek-guete, .ek--modus .ek-summe-artikel, .ek--modus .ek-plan-link, .ek--modus #ek-angebot, .ek--modus .ek-summe-feld--zwei, .ek--modus .ek-summe-markt { display: none !important; }
+.ek--modus .ek-spalten { grid-template-columns: minmax(0, 1fr); max-width: 46rem; }
+.ek--modus .ek-artikel { grid-template-columns: minmax(0, 1fr); }
+.ek--modus .ek-zeile { min-height: 4.75rem; padding-right: var(--s4); font-size: 1.22rem; }
+.ek--modus .ek-haken { width: 2.3rem; height: 2.3rem; border-radius: 10px; }
+.ek--modus .ek-haken::after { width: 1.1rem; height: .6rem; border-width: 0 0 4px 4px; }
+.ek--modus .ek-bedarf { font-size: 1.05rem; }
+.ek--modus .ek-pack { font-size: 1rem; font-weight: 650; color: var(--tinte); }
+.ek--modus .ek-regal { font-size: .95rem; }
+.ek--modus .ek-summe { grid-template-columns: 1fr; }
+
+/* ───────── Liefer-Demo ───────── */
+.ek-lf { padding-block: var(--s5) var(--s7); }
+.ek-lf-kopf { display: grid; gap: var(--s3); margin-bottom: var(--s5); }
+.ek-lf-kopf h1 { margin: 0; }
+.ek-lf-kopf .vorzeile { margin: 0; }
+.ek-lf-demo { margin-bottom: var(--s4); }
+.ek-lf-demo p { margin: 0; }
+.ek-lf-schritte { display: flex; gap: var(--s1); margin: 0 0 var(--s5); padding: 0; list-style: none; counter-reset: lfschritt; overflow-x: auto; scrollbar-width: none; }
+.ek-lf-schritte::-webkit-scrollbar { display: none; }
+.ek-lf-schritte li { flex: 1 0 auto; display: flex; align-items: center; gap: .45rem; min-height: var(--ziel); padding: .35rem .75rem .35rem .4rem; border-radius: var(--r-voll); font-size: .85rem; font-weight: 650; color: var(--tinte-2); background: var(--flaeche-2); border: 1px solid var(--linie); white-space: nowrap; }
+.ek-lf-schritte li::before { counter-increment: lfschritt; content: counter(lfschritt); display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--flaeche); border: 1.5px solid var(--linie-stark); font-variant-numeric: tabular-nums; }
+.ek-lf-schritte li.ist-fertig::before { content: "✓"; background: var(--ok-hauch); border-color: var(--ok); color: var(--ok); }
+.ek-lf-schritte li[aria-current="step"] { background: var(--tanne); border-color: var(--tanne); color: var(--auf-tanne); }
+.ek-lf-schritte li[aria-current="step"]::before { background: var(--auf-tanne); border-color: var(--auf-tanne); color: var(--tanne); }
+@media (max-width: 40rem) { .ek-lf-schritte li:not([aria-current="step"]) .ek-lf-schritt-name { display: none; } .ek-lf-schritte li { flex: none; } }
+
+.ek-lf-spalten { display: grid; gap: var(--s6); align-items: start; }
+@media (min-width: 62rem) { .ek-lf-spalten { grid-template-columns: minmax(0, 1fr) 21rem; gap: var(--s7); } .ek-lf-korb-seite { position: sticky; top: calc(var(--kopf-h) + var(--s4)); } }
+.ek-lf-schritt > h2 { margin-bottom: var(--s4); }
+.ek-lf-knoepfe { display: flex; flex-wrap: wrap; gap: var(--s3); justify-content: space-between; margin-top: var(--s5); }
+.ek-lf-knoepfe .knopf--haupt { margin-left: auto; }
+
+.ek-lf-posten { margin: 0; padding: 0; list-style: none; background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--r-l); }
+.ek-lf-posten li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2) var(--s3); align-items: center; padding: var(--s3) var(--s4); }
+.ek-lf-posten li + li { border-top: 1px solid var(--linie); }
+.ek-lf-posten .ek-lf-name { font-weight: 650; line-height: 1.3; }
+.ek-lf-posten small { display: block; font-size: .82rem; font-weight: 400; color: var(--tinte-2); }
+.ek-lf-posten .zaehler input { width: 3.2rem; min-width: 0; font-size: 1rem; }
+.ek-lf-posten .ist-null .ek-lf-name { color: var(--tinte-3); text-decoration: line-through; }
+.ek-lf-zeilenpreis { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: .9rem; color: var(--tinte-2); font-variant-numeric: tabular-nums; }
+@media (min-width: 40rem) { .ek-lf-posten li { grid-template-columns: minmax(0, 1fr) auto 6rem; } .ek-lf-zeilenpreis { grid-column: auto; justify-content: end; font-weight: 700; color: var(--tinte); } .ek-lf-zeilenpreis span:first-child { display: none; } }
+
+.ek-lf-rechnung { display: grid; gap: var(--s2); margin: 0; }
+.ek-lf-rechnung div { display: flex; justify-content: space-between; gap: var(--s3); }
+.ek-lf-rechnung dt { color: var(--tinte-2); }
+.ek-lf-rechnung dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 650; }
+.ek-lf-rechnung .ek-lf-gesamt { padding-top: var(--s2); border-top: 1px solid var(--linie); font-size: 1.15rem; }
+.ek-lf-rechnung .ek-lf-gesamt dt { color: var(--tinte); font-weight: 700; }
+.ek-lf-ziel { display: grid; gap: var(--s1); margin-top: var(--s3); font-size: .88rem; color: var(--tinte-2); }
+
+.ek-lf-felder { display: grid; gap: var(--s4); }
+@media (min-width: 40rem) { .ek-lf-felder { grid-template-columns: 8rem minmax(0, 1fr); } .ek-lf-felder .ek-lf-breit { grid-column: 1 / -1; } }
+.ek-lf-wahl { display: grid; gap: var(--s2); margin: 0; padding: 0; border: 0; min-width: 0; }
+.ek-lf-wahl legend { font-weight: 650; margin-bottom: var(--s2); padding: 0; }
+.ek-lf-wahl-liste { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
+.ek-lf-option { display: flex; align-items: flex-start; gap: var(--s3); min-height: var(--ziel); padding: var(--s3); border: 1.5px solid var(--linie-stark); border-radius: var(--r-m); background: var(--flaeche); cursor: pointer; }
+.ek-lf-option:hover { border-color: var(--tanne); }
+.ek-lf-option:has(input:checked) { border-color: var(--tanne); background: var(--tanne-hauch); }
+.ek-lf-option:has(input:focus-visible) { outline: 3px solid var(--fokus); outline-offset: 2px; box-shadow: 0 0 0 6px var(--fokus-hof); }
+.ek-lf-option input { appearance: none; -webkit-appearance: none; flex: none; width: 1.3rem; height: 1.3rem; margin: .1rem 0 0; border: 2px solid var(--rand-eingabe); border-radius: 50%; background: var(--flaeche); display: grid; place-content: center; }
+.ek-lf-option input::after { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--auf-tanne); transform: scale(0); transition: transform .18s var(--kurve); }
+.ek-lf-option input:checked { background: var(--tanne); border-color: var(--tanne); }
+.ek-lf-option input:checked::after { transform: scale(1); }
+.ek-lf-option input:focus-visible { outline: none; box-shadow: none; }
+.ek-lf-option b { display: block; line-height: 1.3; }
+.ek-lf-option small { display: block; font-size: .84rem; color: var(--tinte-2); line-height: 1.4; }
+.ek-lf-wahl[aria-invalid="true"] .ek-lf-option { border-color: var(--nein); }
+
+.ek-lf-uebersicht { display: grid; gap: var(--s4); }
+@media (min-width: 40rem) { .ek-lf-uebersicht { grid-template-columns: 1fr 1fr; } }
+.ek-lf-uebersicht h3 { font-size: 1.05rem; font-family: var(--schrift); font-weight: 700; margin-bottom: var(--s2); display: flex; align-items: center; gap: .45rem; }
+.ek-lf-uebersicht h3 .icon { color: var(--gold-tief); }
+.ek-lf-uebersicht p { margin: 0; }
+
+/* Sendungsverfolgung */
+.ek-lf-nummer { font-family: var(--schrift-titel); font-size: 1.6rem; font-weight: 600; letter-spacing: .02em; font-variant-numeric: tabular-nums lining-nums; }
+.ek-lf-weg { position: relative; margin: var(--s5) 0 var(--s4); }
+.ek-lf-weg .fortschritt { height: .8rem; }
+.ek-lf-wagen { position: absolute; top: -1.15rem; left: clamp(0%, var(--wert, 0%), 100%); transform: translateX(-50%); display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--flaeche); border: 2px solid var(--tanne); color: var(--tanne); box-shadow: var(--schatten-1); transition: left .9s linear; }
+.ek-lf-wagen .icon { width: 1.3rem; height: 1.3rem; }
+.ek-lf-stufen { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.ek-lf-stufen li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s3); align-items: center; padding: var(--s2) var(--s3); border-radius: var(--r-m); color: var(--tinte-3); }
+.ek-lf-stufen li .icon { width: 1.4rem; height: 1.4rem; }
+.ek-lf-stufen li b { display: block; }
+.ek-lf-stufen li small { display: block; font-size: .85rem; line-height: 1.35; }
+.ek-lf-stufen li time { font-size: .85rem; font-variant-numeric: tabular-nums; }
+.ek-lf-stufen li.ist-fertig { color: var(--tinte); }
+.ek-lf-stufen li.ist-fertig .icon { color: var(--ok); }
+.ek-lf-stufen li[aria-current="step"] { color: var(--tinte); background: var(--tanne-hauch); border: 1px solid var(--tanne); }
+.ek-lf-stufen li[aria-current="step"] .icon { color: var(--tanne); }
+
+/* Echte Lieferdienste */
+.ek-lf-echt { margin-top: var(--s7); }
+.ek-lf-dienste { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); margin: 0; padding: 0; list-style: none; }
+.ek-lf-dienst { display: grid; gap: var(--s2); align-content: start; }
+.ek-lf-dienst h3 { margin: 0; font-size: 1.15rem; }
+.ek-lf-dienst p { margin: 0; font-size: .92rem; }
+.ek-lf-dienst dl { display: grid; gap: .3rem; margin: 0; font-size: .9rem; }
+.ek-lf-dienst dl div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--s2); }
+.ek-lf-dienst dt { color: var(--tinte-2); }
+.ek-lf-dienst dd { margin: 0; }
+.ek-lf-dienst a { display: inline-flex; align-items: center; gap: .35rem; min-height: var(--ziel); font-weight: 650; }
+.ek-lf-dienst a .icon { width: 1.05em; height: 1.05em; }
+.ek-lf-quellen { margin-top: var(--s4); }
+
+.ek-lf-beleg-kopf { display: none; }
+
+/* ───────── Druck ───────── */
+@media print {
+  .ek, .ek-lf { padding: 0; }
+  .ek-seite, .ek-werkzeug, .ek-mehr, .ek-detail, .ek-neu, .ek-vorschlaege, #ek-angebot, .ek-plan-link, .ek-stand-zeile .fortschritt { display: none !important; }
+  .ek-spalten { display: block; }
+  .ek-artikel-liste { box-shadow: none; border-color: #999; }
+  .ek-artikel { break-inside: avoid; grid-template-columns: 1fr; }
+  .ek-zeile { min-height: 0; padding: .3rem .5rem; }
+  .ek-haken { width: 1.1rem; height: 1.1rem; border-radius: 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ek-gruppe + .ek-gruppe { margin-top: .8rem; }
+  .ek-summe { position: static; display: flex; gap: 2rem; background: none; color: var(--tinte); border: 1px solid #999; box-shadow: none; }
+  .ek-summe-feld--zwei { border-left-color: #999; }
+  .ek-lf-spalten, .ek-lf-schritte, .ek-lf-echt, .ek-lf-knoepfe, .ek-lf-weg, .ek-lf-stufen { display: none !important; }
+  .ek-lf-beleg-kopf { display: block; }
+  .ek-lf-beleg { border: 1px solid #999; padding: 1rem; }
+}

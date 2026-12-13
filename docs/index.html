@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de" data-thema="hell">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Krümelwerk – Die Plätzchen-Werkstatt</title>
+<meta name="description" content="36 Weihnachtsplätzchen aus 13 Ländern: auf jede Stückzahl umgerechnet, mit Einkaufsliste, Preisen, Backwecker, Vorlesen, Gesundheitsfiltern und Schritt-für-Schritt-Backmodus. Läuft direkt im Browser.">
+<meta name="theme-color" content="#14503f">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Krümelwerk – Die Plätzchen-Werkstatt">
+<meta property="og:description" content="36 Weihnachtsplätzchen aus 13 Ländern – umgerechnet auf jede Stückzahl, mit Einkaufsliste, Preisen, Backwecker und Schritt-für-Schritt-Backmodus.">
+<meta property="og:image" content="https://zappelmann-sketch.github.io/kruemelwerk/bilder/vorschau.jpg">
+<meta property="og:locale" content="de_DE">
+<link rel="icon" href="bilder/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/basis.css">
+<link rel="stylesheet" href="css/bausteine.css">
+<link rel="stylesheet" href="css/ansichten.css">
+<link rel="stylesheet" href="css/wecker.css">
+<link rel="stylesheet" href="css/vorspann.css">
+<script src="js/frueh.js"></script>
+</head>
+<body>
+<div class="vs" id="vorspann" aria-hidden="true">
+  <div class="vs-staub"><i style="--x:6;--g:3;--t:3.4;--v:0;--w:30"></i><i style="--x:14;--g:5;--t:2.9;--v:0.5;--w:-20"></i><i style="--x:22;--g:2;--t:3.8;--v:0.2;--w:14"></i><i style="--x:31;--g:4;--t:3.1;--v:0.9;--w:26"></i><i style="--x:39;--g:3;--t:3.6;--v:0.1;--w:-16"></i><i style="--x:47;--g:6;--t:2.7;--v:0.7;--w:10"></i><i style="--x:55;--g:2;--t:3.9;--v:0.4;--w:-28"></i><i style="--x:63;--g:4;--t:3;--v:1.1;--w:18"></i><i style="--x:70;--g:3;--t:3.5;--v:0.3;--w:-12"></i><i style="--x:78;--g:5;--t:2.8;--v:0.8;--w:24"></i><i style="--x:85;--g:2;--t:3.7;--v:0;--w:-22"></i><i style="--x:92;--g:4;--t:3.2;--v:0.6;--w:12"></i><i style="--x:27;--g:3;--t:3.3;--v:1.3;--w:-8"></i><i style="--x:74;--g:2;--t:3.6;--v:1.2;--w:16"></i></div>
+  <div class="vs-mitte">
+    <div class="vs-zeichen">
+      <svg class="vs-ring" viewBox="0 0 120 120" focusable="false"><circle cx="60" cy="60" r="54" pathLength="100"/></svg>
+      <svg class="vs-stern" viewBox="0 0 64 64" focusable="false">
+        <mask id="vs-biss"><rect width="64" height="64" fill="#fff"/><circle class="vs-biss" cx="54.5" cy="15.5" r="9.2" fill="#000"/></mask>
+        <g mask="url(#vs-biss)">
+          <polygon points="32,9 38.65,20.5 51.9,20.5 45.3,32 51.9,43.5 38.65,43.5 32,55 25.35,43.5 12.1,43.5 18.7,32 12.1,20.5 25.35,20.5" fill="#b5733a" stroke="#b5733a" stroke-width="7" stroke-linejoin="round"/>
+          <polygon points="32,16.5 36.5,24.2 45.4,24.2 40.9,32 45.4,39.8 36.5,39.8 32,47.5 27.5,39.8 18.6,39.8 23.1,32 18.6,24.2 27.5,24.2" fill="#fffaf0" stroke="#fffaf0" stroke-width="4" stroke-linejoin="round"/>
+        </g>
+        <g class="vs-broesel" fill="#b5733a"><circle cx="58.5" cy="27" r="1.7"/><circle cx="61" cy="20.5" r="1.1"/><circle cx="47.5" cy="4.5" r="1.3"/></g>
+      </svg>
+    </div>
+    <p class="vs-name">Krümelwerk</p>
+    <p class="vs-unter">Die Plätzchen-Werkstatt</p>
+  </div>
+</div>
+<a class="sprunglink" href="#inhalt">Zum Inhalt springen</a>
+
+<header class="kopf nicht-drucken" id="kopf">
+  <div class="kopf-innen">
+    <a class="logo" href="#/" aria-label="Krümelwerk – zur Startseite">
+      <svg class="logo-zeichen" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#kw-zeichen"/></svg>
+      <span class="logo-schrift">Krümelwerk</span>
+    </a>
+    <nav class="hauptnav" aria-label="Hauptnavigation">
+      <ul role="list">
+        <li><a href="#/" data-nav="rezepte"><svg class="icon" aria-hidden="true"><use href="#i-plaetzchen"/></svg><span>Rezepte</span></a></li>
+        <li><a href="#/plan" data-nav="plan"><svg class="icon" aria-hidden="true"><use href="#i-plan"/></svg><span>Backplan</span><b class="nav-zahl" id="nav-plan" hidden></b></a></li>
+        <li><a href="#/einkauf" data-nav="einkauf"><svg class="icon" aria-hidden="true"><use href="#i-korb"/></svg><span>Einkauf</span><b class="nav-zahl" id="nav-einkauf" hidden></b></a></li>
+        <li><a href="#/ofen" data-nav="ofen"><svg class="icon" aria-hidden="true"><use href="#i-wecker"/></svg><span>Ofen<span class="nav-lang"> &amp; Wecker</span></span><b class="nav-zahl" id="nav-ofen" hidden></b></a></li>
+        <li><a href="#/familie" data-nav="familie"><svg class="icon" aria-hidden="true"><use href="#i-familie"/></svg><span>Familie</span><b class="nav-zahl" id="nav-familie" hidden></b></a></li>
+      </ul>
+    </nav>
+    <div class="kopf-werkzeug">
+      <a class="knopf knopf--rund knopf--leise" href="#/profil" id="kopf-profil" aria-label="Gesundheitsprofil"><svg class="icon" aria-hidden="true"><use href="#i-herzpuls"/></svg></a>
+      <a class="knopf knopf--rund knopf--leise" href="#/einstellungen" aria-label="Einstellungen"><svg class="icon" aria-hidden="true"><use href="#i-regler"/></svg></a>
+    </div>
+  </div>
+</header>
+
+<main id="inhalt" tabindex="-1">
+  <div class="huelle start-warten" aria-hidden="true"><div class="warte-stern"></div></div>
+</main>
+
+<footer class="fuss nicht-drucken">
+  <div class="huelle fuss-innen">
+    <div class="fuss-marke">
+      <svg class="logo-zeichen" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#kw-zeichen"/></svg>
+      <p><strong>Krümelwerk</strong> – die Plätzchen-Werkstatt.<br><span class="leise">Ein Beitrag zum Ship It Adventure 2026. Ohne Konto, ohne Werbung, ohne Tracking.</span></p>
+    </div>
+    <nav aria-label="Rechtliches und Hilfe">
+      <ul role="list" class="fuss-links">
+        <li><a href="#/hilfe">Hilfe &amp; Tastenkürzel</a></li>
+        <li><a href="#/barrierefreiheit">Barrierefreiheit</a></li>
+        <li><a href="#/datenschutz">Datenschutz</a></li>
+        <li><a href="#/impressum">Impressum</a></li>
+        <li><a href="#/bildnachweise">Bildnachweise</a></li>
+        <li><a href="projekt.html">Projektseite</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<div id="weckerleiste" class="nicht-drucken"></div>
+<div id="kruemel-ort" class="nicht-drucken"></div>
+<div class="meldungen nicht-drucken" id="meldungen" role="status" aria-live="polite"></div>
+<div class="nur-vorlesen" id="ansage-ruhig" aria-live="polite" aria-atomic="true"></div>
+<div class="nur-vorlesen" id="ansage-dringend" aria-live="assertive" aria-atomic="true"></div>
+
+<noscript>
+  <div class="huelle" style="padding:3rem 1rem"><h1>Krümelwerk braucht JavaScript</h1><p>Diese Web-App rechnet Rezepte um, stellt Wecker und führt Schritt für Schritt durchs Backen. Dafür muss JavaScript im Browser eingeschaltet sein.</p></div>
+</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

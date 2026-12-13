@@ -1,0 +1,227 @@
+/* Krümelwerk – Bausteine: alles, was in mehreren Ansichten vorkommt.
+   Namen sind deutsch und flach (.knopf, .karte, .chip …), Varianten mit doppeltem Bindestrich (.knopf--haupt). */
+
+/* ───────── Gerüst ───────── */
+.huelle { max-width: var(--breite); margin-inline: auto; padding-inline: clamp(1rem, .5rem + 2.5vw, 2.5rem); }
+.stapel > * + * { margin-top: var(--s4); }
+.stapel--eng > * + * { margin-top: var(--s2); }
+.stapel--weit > * + * { margin-top: var(--s6); }
+.reihe { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
+.reihe--eng { gap: var(--s2); }
+.reihe--zwischen { justify-content: space-between; }
+.raster { display: grid; gap: var(--s5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr)); }
+.raster--zwei { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.abschnitt { padding-block: var(--s6); }
+.abschnitt-kopf { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: end; justify-content: space-between; margin-bottom: var(--s4); }
+.abschnitt-kopf > :first-child { margin: 0; }
+
+.icon { width: 1.35em; height: 1.35em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.icon--gross { width: 2rem; height: 2rem; }
+.icon--riesig { width: 3rem; height: 3rem; stroke-width: 1.4; }
+.icon .f { fill: currentColor; stroke: none; }
+.icon .t { fill: currentColor; fill-opacity: .16; }
+
+/* ───────── Knöpfe ───────── */
+.knopf {
+  --k-grund: var(--flaeche); --k-tinte: var(--tinte); --k-rand: var(--linie-stark);
+  display: inline-flex; align-items: center; justify-content: center; gap: .55em;
+  min-height: var(--ziel); padding: .55em 1.15em; border: 1.5px solid var(--k-rand); border-radius: var(--r-voll);
+  background: var(--k-grund); color: var(--k-tinte); font-weight: 650; font-size: 1rem; line-height: 1.2; text-decoration: none; text-align: center;
+  transition: transform var(--dauer) var(--kurve), box-shadow var(--dauer) var(--kurve), background-color var(--dauer), border-color var(--dauer);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none;
+}
+.knopf:hover { border-color: var(--tanne); box-shadow: var(--schatten-1); }
+.knopf:active { transform: translateY(1px) scale(.985); }
+.knopf[disabled], .knopf[aria-disabled="true"] { opacity: .5; cursor: not-allowed; box-shadow: none; transform: none; }
+.knopf--haupt { --k-grund: var(--tanne); --k-tinte: var(--auf-tanne); --k-rand: var(--tanne); background-image: var(--glanz); box-shadow: var(--schatten-1); }
+.knopf--haupt:hover { --k-grund: var(--tanne-tief); border-color: var(--tanne-tief); box-shadow: var(--schatten-2); }
+.knopf--gold { --k-tinte: #2a1c04; --k-rand: #a87c1c; background: var(--goldfolie); background-size: 180% 180%; background-position: 20% 20%; box-shadow: var(--schatten-1), inset 0 1px 0 rgba(255, 255, 255, .6); transition: background-position .6s var(--kurve), transform var(--dauer) var(--kurve), box-shadow var(--dauer); }
+.knopf--gold:hover { background-position: 90% 90%; border-color: #8a6410; box-shadow: var(--schatten-2), inset 0 1px 0 rgba(255, 255, 255, .6); }
+.knopf--leise { --k-grund: transparent; --k-rand: transparent; --k-tinte: var(--tanne); }
+.knopf--leise:hover { --k-grund: var(--tanne-hauch); border-color: transparent; box-shadow: none; }
+.knopf--gefahr { --k-tinte: var(--preisel); --k-rand: var(--preisel); }
+.knopf--gefahr:hover { --k-grund: var(--preisel-hauch); border-color: var(--preisel); }
+.knopf--gross { min-height: 3.5rem; padding: .7em 1.6em; font-size: 1.1rem; }
+.knopf--klein { min-height: 2.25rem; padding: .3em .85em; font-size: .9rem; }
+.knopf--block { display: flex; width: 100%; }
+.knopf--rund { width: var(--ziel); height: var(--ziel); min-height: 0; padding: 0; border-radius: 50%; }
+.knopf--rund.knopf--klein { width: 2.25rem; height: 2.25rem; }
+.knopf[aria-pressed="true"] { --k-grund: var(--tanne); --k-tinte: var(--auf-tanne); --k-rand: var(--tanne); }
+
+/* ───────── Karten ───────── */
+.karte { background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--r-l); box-shadow: var(--schatten-1); }
+.karte--polster { padding: clamp(1rem, .7rem + 1.4vw, 1.75rem); }
+.karte--tief { background: var(--flaeche-2); box-shadow: none; }
+.karte--gold { border-color: var(--gold); box-shadow: var(--schatten-1), inset 0 0 0 4px var(--flaeche), inset 0 0 0 5px var(--gold-hauch); }
+.karte-titel { font-size: 1.15rem; margin: 0 0 var(--s2); }
+
+/* Rezeptkarte: die ganze Karte ist über den Titel-Link anklickbar */
+.rezeptkarte { position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--r-l); box-shadow: var(--schatten-1); transition: transform .35s var(--kurve), box-shadow .35s var(--kurve), border-color .35s; }
+.rezeptkarte:hover, .rezeptkarte:focus-within { transform: translateY(-4px); box-shadow: var(--schatten-2); border-color: var(--linie-stark); }
+.rezeptkarte-bild { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--grund-2); }
+.rezeptkarte-bild img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--kurve); }
+.rezeptkarte:hover .rezeptkarte-bild img { transform: scale(1.05); }
+.rezeptkarte-bild::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 255, 255, .14), transparent 30%, transparent 62%, rgba(20, 12, 4, .34)); pointer-events: none; }
+.rezeptkarte-inhalt { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s4) var(--s4) var(--s4); flex: 1; }
+.rezeptkarte-titel { font-size: 1.24rem; margin: 0; }
+.rezeptkarte-titel a { color: inherit; text-decoration: none; }
+.rezeptkarte-titel a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--r-l); }
+.rezeptkarte-titel a:focus-visible { outline: none; box-shadow: none; }
+.rezeptkarte-titel a:focus-visible::after { outline: 3px solid var(--fokus); outline-offset: -3px; box-shadow: inset 0 0 0 6px var(--fokus-hof); }
+.rezeptkarte-daten { display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin-top: auto; padding-top: var(--s2); font-size: .86rem; color: var(--tinte-2); }
+.rezeptkarte-daten span { display: inline-flex; align-items: center; gap: .3em; }
+.rezeptkarte-oben { position: absolute; z-index: 2; inset: var(--s3) var(--s3) auto var(--s3); display: flex; justify-content: space-between; align-items: start; gap: var(--s2); pointer-events: none; }
+.rezeptkarte-oben > * { pointer-events: auto; }
+.herz { width: var(--ziel); height: var(--ziel); display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255, 253, 248, .92); color: #7a2a33; box-shadow: var(--schatten-1); transition: transform var(--dauer) var(--kurve); }
+.herz:hover { transform: scale(1.1); }
+.herz[aria-pressed="true"] { background: #a3202f; color: #fff; }
+.herz[aria-pressed="true"] .icon { fill: currentColor; }
+
+/* ───────── Marken, Chips, Schildchen ───────── */
+.marke { display: inline-flex; align-items: center; gap: .4em; padding: .2em .7em; border-radius: var(--r-voll); font-size: .8rem; font-weight: 650; line-height: 1.5; background: var(--flaeche-2); color: var(--tinte-2); border: 1px solid var(--linie); white-space: nowrap; }
+.marke--ok { background: var(--ok-hauch); color: var(--ok); border-color: currentColor; }
+.marke--achtung { background: var(--achtung-hauch); color: var(--achtung); border-color: currentColor; }
+.marke--nein { background: var(--nein-hauch); color: var(--nein); border-color: currentColor; }
+.marke--info { background: var(--info-hauch); color: var(--info); border-color: currentColor; }
+.marke--gold { background: var(--gold-hauch); color: var(--gold-tief); border-color: var(--gold); }
+.marke--bild { background: rgba(255, 253, 248, .94); color: #23180f; border-color: transparent; box-shadow: var(--schatten-1); }
+.marke .icon { width: 1.05em; height: 1.05em; stroke-width: 2.2; }
+
+.chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.chips--rollen { flex-wrap: nowrap; overflow-x: auto; padding: 4px 4px 10px; margin: -4px; scrollbar-width: thin; scroll-snap-type: x proximity; }
+.chips--rollen > * { flex: none; scroll-snap-align: start; }
+.chip { display: inline-flex; align-items: center; gap: .45em; min-height: 2.5rem; padding: .35em .95em; border: 1.5px solid var(--linie-stark); border-radius: var(--r-voll); background: var(--flaeche); color: var(--tinte); font-size: .92rem; font-weight: 600; line-height: 1.2; transition: background-color var(--dauer), border-color var(--dauer), color var(--dauer); -webkit-tap-highlight-color: transparent; }
+.chip:hover { border-color: var(--tanne); }
+.chip[aria-pressed="true"], .chip[aria-checked="true"], .chip[aria-selected="true"] { background: var(--tanne); border-color: var(--tanne); color: var(--auf-tanne); }
+.chip[aria-pressed="true"]::before, .chip[aria-checked="true"]::before { content: ""; width: .8em; height: .45em; border: solid currentColor; border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg) translate(1px, -2px); }
+.chip .icon { width: 1.15em; height: 1.15em; }
+
+/* ───────── Formulare ───────── */
+.feld { display: grid; gap: .35rem; }
+.feld > label, .feld-name { font-weight: 650; font-size: .95rem; }
+.feld-hilfe { font-size: .86rem; color: var(--tinte-2); margin: 0; }
+.feld-fehler { font-size: .9rem; color: var(--nein); font-weight: 600; margin: 0; }
+.eingabe, .auswahl, .textfeld { width: 100%; min-height: var(--ziel); padding: .55em .9em; border: 1.5px solid var(--rand-eingabe); border-radius: var(--r-m); background: var(--flaeche); color: var(--tinte); }
+.textfeld { min-height: 6rem; resize: vertical; line-height: 1.5; }
+.eingabe::placeholder, .textfeld::placeholder { color: var(--tinte-3); opacity: 1; }
+.eingabe:hover, .auswahl:hover, .textfeld:hover { border-color: var(--tanne); }
+.eingabe[aria-invalid="true"], .textfeld[aria-invalid="true"] { border-color: var(--nein); border-width: 2.5px; }
+.auswahl { appearance: none; -webkit-appearance: none; padding-right: 2.4em; background-image: linear-gradient(45deg, transparent 50%, var(--tinte-2) 50%), linear-gradient(135deg, var(--tinte-2) 50%, transparent 50%); background-position: calc(100% - 1.15em) 50%, calc(100% - .8em) 50%; background-size: .36em .36em; background-repeat: no-repeat; }
+.suche { position: relative; }
+.suche .icon { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); color: var(--tinte-2); pointer-events: none; }
+.suche .eingabe { padding-left: 2.8rem; border-radius: var(--r-voll); }
+
+/* Schalter (Checkbox mit role="switch") */
+.schalter { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: var(--ziel); cursor: pointer; }
+.schalter-text { display: grid; gap: .1rem; }
+.schalter-text small { color: var(--tinte-2); font-size: .86rem; line-height: 1.4; }
+.schalter input { appearance: none; -webkit-appearance: none; flex: none; width: 3.25rem; height: 1.9rem; margin: 0; border-radius: var(--r-voll); border: 1.5px solid var(--rand-eingabe); background: var(--flaeche-2); position: relative; cursor: pointer; transition: background-color var(--dauer), border-color var(--dauer); }
+.schalter input::after { content: ""; position: absolute; top: 50%; left: .2rem; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--rand-eingabe); transform: translateY(-50%); transition: left var(--dauer) var(--kurve), background-color var(--dauer); }
+.schalter input:checked { background: var(--tanne); border-color: var(--tanne); }
+.schalter input:checked::after { left: calc(100% - 1.55rem); background: var(--auf-tanne); }
+
+/* Kästchen und Auswahlpunkte in eigener Größe */
+.kasten { display: flex; align-items: flex-start; gap: var(--s3); min-height: var(--ziel); padding-block: .35rem; cursor: pointer; }
+.kasten input { appearance: none; -webkit-appearance: none; flex: none; width: 1.6rem; height: 1.6rem; margin: .1rem 0 0; border: 2px solid var(--rand-eingabe); border-radius: 7px; background: var(--flaeche); display: grid; place-content: center; cursor: pointer; transition: background-color var(--dauer), border-color var(--dauer); }
+.kasten input[type="radio"] { border-radius: 50%; }
+.kasten input::after { content: ""; width: .8rem; height: .45rem; border: solid var(--auf-tanne); border-width: 0 0 3px 3px; transform: rotate(-45deg) translateY(-1px) scale(0); transition: transform .18s var(--kurve); }
+.kasten input[type="radio"]::after { width: .7rem; height: .7rem; border: 0; border-radius: 50%; background: var(--auf-tanne); transform: scale(0); }
+.kasten input:checked { background: var(--tanne); border-color: var(--tanne); }
+.kasten input:checked::after { transform: rotate(-45deg) translateY(-1px) scale(1); }
+.kasten input[type="radio"]:checked::after { transform: scale(1); }
+.kasten--durch input:checked + span { text-decoration: line-through; color: var(--tinte-3); }
+
+/* Zähler: − Zahl + */
+.zaehler { display: inline-flex; align-items: center; border: 1.5px solid var(--rand-eingabe); border-radius: var(--r-voll); background: var(--flaeche); }
+.zaehler button { width: var(--ziel); height: var(--ziel); border: 0; background: none; border-radius: 50%; display: grid; place-items: center; color: var(--tanne); }
+.zaehler button:hover { background: var(--tanne-hauch); }
+.zaehler input { width: 5.2ch; min-width: 4rem; border: 0; background: none; text-align: center; font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; padding: 0; }
+.zaehler input::-webkit-outer-spin-button, .zaehler input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.regler { width: 100%; accent-color: var(--tanne); min-height: var(--ziel); }
+
+/* ───────── Hinweise ───────── */
+.hinweis { --h-farbe: var(--info); --h-grund: var(--info-hauch); display: grid; grid-template-columns: auto 1fr; gap: var(--s3); align-items: start; padding: var(--s3) var(--s4); border-radius: var(--r-m); background: var(--h-grund); border: 1px solid var(--h-farbe); border-left-width: 5px; color: var(--tinte); }
+.hinweis > .icon { color: var(--h-farbe); margin-top: .15em; }
+.hinweis p:last-child { margin-bottom: 0; }
+.hinweis strong:first-child { color: var(--h-farbe); }
+.hinweis--ok { --h-farbe: var(--ok); --h-grund: var(--ok-hauch); }
+.hinweis--achtung { --h-farbe: var(--achtung); --h-grund: var(--achtung-hauch); }
+.hinweis--nein { --h-farbe: var(--nein); --h-grund: var(--nein-hauch); }
+/* Omas Zettel: ein angepinnter Notizzettel */
+.zettel { position: relative; padding: var(--s4) var(--s4) var(--s4) calc(var(--s4) + .4rem); background: var(--gold-hauch); border-radius: 4px var(--r-m) var(--r-m) 4px; border-left: 4px solid var(--gold); box-shadow: var(--schatten-1); font-family: var(--schrift-titel); font-style: italic; font-size: 1.05rem; line-height: 1.5; }
+.zettel-kopf { display: flex; align-items: center; gap: .5em; font-family: var(--schrift); font-style: normal; font-weight: 700; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-tief); margin-bottom: .3rem; }
+.zettel p:last-child { margin: 0; }
+
+/* ───────── Dialoge ───────── */
+dialog.dialog { width: min(36rem, calc(100vw - 1.5rem)); max-height: min(90dvh, 52rem); padding: 0; border: 1px solid var(--linie); border-radius: var(--r-l); background: var(--flaeche); color: var(--tinte); box-shadow: var(--schatten-3); overflow: hidden; }
+dialog.dialog[open] { display: flex; flex-direction: column; animation: dialog-auf .32s var(--kurve); }
+dialog.dialog::backdrop { background: var(--schleier); backdrop-filter: blur(3px); animation: schleier-auf .3s ease; }
+dialog.dialog--breit { width: min(54rem, calc(100vw - 1.5rem)); }
+.dialog-kopf { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s4) var(--s4) var(--s3) var(--s5); border-bottom: 1px solid var(--linie); }
+.dialog-kopf h2 { margin: 0; font-size: 1.35rem; }
+.dialog-inhalt { padding: var(--s5); overflow-y: auto; overscroll-behavior: contain; }
+.dialog-fuss { display: flex; flex-wrap: wrap; gap: var(--s3); justify-content: flex-end; padding: var(--s3) var(--s5) var(--s4); border-top: 1px solid var(--linie); background: var(--flaeche-2); }
+@media (max-width: 40rem) {
+  dialog.dialog { width: 100vw; max-width: 100vw; max-height: 92dvh; margin: auto 0 0; border-radius: var(--r-l) var(--r-l) 0 0; border-bottom: 0; }
+  dialog.dialog[open] { animation-name: dialog-hoch; }
+  .dialog-fuss > .knopf { flex: 1 1 auto; }
+}
+@keyframes dialog-auf { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+@keyframes dialog-hoch { from { transform: translateY(100%); } }
+@keyframes schleier-auf { from { opacity: 0; } }
+
+/* Kurzmeldungen unten (Toast) */
+.meldungen { position: fixed; z-index: 900; left: 50%; bottom: calc(var(--leiste-h) + env(safe-area-inset-bottom, 0px) + 1rem); transform: translateX(-50%); display: grid; gap: var(--s2); width: min(30rem, calc(100vw - 1.5rem)); pointer-events: none; }
+.meldung { pointer-events: auto; display: flex; align-items: center; gap: var(--s3); padding: .8rem 1rem; border-radius: var(--r-m); background: var(--tinte); color: var(--grund); box-shadow: var(--schatten-3); font-weight: 550; animation: meldung-auf .35s var(--kurve); }
+.meldung .knopf { --k-grund: transparent; --k-tinte: var(--gold-hauch); --k-rand: currentColor; min-height: 2.25rem; }
+:root[data-thema="dunkel"] .meldung .knopf, :root[data-thema="kontrast"] .meldung .knopf { --k-tinte: var(--grund); }
+@keyframes meldung-auf { from { opacity: 0; transform: translateY(12px); } }
+
+/* ───────── Reiter, Aufklapper, Fortschritt, Tabellen ───────── */
+.reiter { display: flex; gap: var(--s1); overflow-x: auto; border-bottom: 1px solid var(--linie); scrollbar-width: none; }
+.reiter::-webkit-scrollbar { display: none; }
+.reiter button { flex: none; min-height: var(--ziel); padding: .5em 1.1em; border: 0; border-bottom: 3px solid transparent; background: none; font-weight: 650; color: var(--tinte-2); border-radius: var(--r-s) var(--r-s) 0 0; }
+.reiter button:hover { color: var(--tinte); background: var(--flaeche-2); }
+.reiter button[aria-selected="true"] { color: var(--tanne); border-bottom-color: var(--tanne); }
+
+details.klappe { border: 1px solid var(--linie); border-radius: var(--r-m); background: var(--flaeche); }
+details.klappe > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: var(--ziel); padding: .6rem var(--s4); font-weight: 650; cursor: pointer; list-style: none; border-radius: var(--r-m); }
+details.klappe > summary::-webkit-details-marker { display: none; }
+details.klappe > summary::after { content: ""; flex: none; width: .6em; height: .6em; border: solid var(--tinte-2); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform var(--dauer) var(--kurve); }
+details.klappe[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+details.klappe > .klappe-inhalt { padding: 0 var(--s4) var(--s4); }
+
+.fortschritt { height: .6rem; border-radius: var(--r-voll); background: var(--grund-2); overflow: hidden; border: 1px solid var(--linie); }
+.fortschritt > i { display: block; height: 100%; width: var(--wert, 0%); border-radius: inherit; background: linear-gradient(90deg, var(--tanne), var(--gold)); transition: width .5s var(--kurve); }
+
+.tabelle-huelle { overflow-x: auto; border: 1px solid var(--linie); border-radius: var(--r-m); background: var(--flaeche); }
+.tabelle { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.tabelle th, .tabelle td { padding: .6rem .9rem; text-align: left; border-bottom: 1px solid var(--linie); vertical-align: top; }
+.tabelle thead th { font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--tinte-2); background: var(--flaeche-2); }
+.tabelle tr:last-child > * { border-bottom: 0; }
+.tabelle .r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tabelle .ein { padding-left: 1.9rem; color: var(--tinte-2); }
+
+/* Kennzahl-Kacheln */
+.kennzahlen { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.2rem, 1fr)); gap: var(--s3); }
+.kennzahl { padding: var(--s3) var(--s3); border-radius: var(--r-m); background: var(--flaeche-2); border: 1px solid var(--linie); }
+.kennzahl b { display: block; font-family: var(--schrift-titel); font-size: 1.5rem; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums lining-nums; }
+.kennzahl span { font-size: .82rem; color: var(--tinte-2); line-height: 1.3; display: block; }
+
+/* Leerer Zustand */
+.leer { display: grid; justify-items: center; gap: var(--s3); padding: var(--s7) var(--s4); text-align: center; color: var(--tinte-2); }
+.leer .icon { width: 3.5rem; height: 3.5rem; color: var(--gold); stroke-width: 1.3; }
+.leer h2, .leer h3 { color: var(--tinte); margin: 0; }
+.leer p { max-width: 34rem; margin: 0; }
+
+/* Goldene Zierlinie mit Stern */
+.zier { display: flex; align-items: center; gap: var(--s3); color: var(--gold); margin-block: var(--s5); }
+.zier::before, .zier::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, currentColor); }
+.zier::after { background: linear-gradient(270deg, transparent, currentColor); }
+.zier svg { width: 1.1rem; height: 1.1rem; fill: currentColor; }
+
+@media print {
+  .knopf, .chips, .herz { display: none !important; }
+  .karte, .rezeptkarte { box-shadow: none; border-color: #999; break-inside: avoid; }
+}

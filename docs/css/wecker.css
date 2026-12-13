@@ -1,0 +1,75 @@
+/* Backwecker: Leiste am unteren Rand, Weckeruhr, Klingel-Fenster. */
+
+/* ───────── Leiste ───────── */
+#weckerleiste { position: fixed; z-index: 35; left: 0; right: 0; bottom: calc(var(--leiste-h) + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
+.wl { display: flex; gap: var(--s2); padding: var(--s2) var(--s3); overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
+.wl::-webkit-scrollbar { display: none; }
+.wl-pille { pointer-events: auto; flex: none; display: inline-flex; align-items: center; gap: .5rem; min-height: var(--ziel); max-width: min(78vw, 20rem); padding: .25rem .9rem .25rem .35rem; border-radius: var(--r-voll); border: 1px solid var(--linie-stark); background: var(--flaeche); color: var(--tinte); box-shadow: var(--schatten-2); font-weight: 650; font-size: .92rem; }
+.wl-pille:hover { border-color: var(--tanne); }
+.wl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wl-zeit { font-weight: 800; color: var(--tanne-tief); white-space: nowrap; }
+.wl-ring { width: 2rem; height: 2rem; flex: none; }
+.wl-ring circle { fill: none; stroke: var(--linie); stroke-width: 4; }
+.wl-ring .wl-ring-rest { stroke: var(--tanne); stroke-linecap: round; stroke-dasharray: var(--u-rest, 0) 100; transition: stroke-dasharray .3s linear; }
+.wl-pille--laut { background: var(--nein); color: #fff; border-color: transparent; }
+[data-thema="dunkel"] .wl-pille--laut, [data-thema="kontrast"] .wl-pille--laut { color: #1a0a0c; }
+.wl-pille--laut .wl-zeit { color: inherit; }
+.wl-pille--laut .wl-ring circle { stroke: currentColor; opacity: .35; }
+body.hat-wecker { padding-bottom: calc(var(--leiste-h) + env(safe-area-inset-bottom, 0px) + 3.6rem); }
+@media (min-width: 62rem) {
+  #weckerleiste { bottom: var(--s3); }
+  .wl { justify-content: flex-end; padding-inline: var(--s5); flex-wrap: wrap-reverse; }
+  body.hat-wecker { padding-bottom: 4.2rem; }
+}
+
+/* ───────── Weckeruhr ───────── */
+.uhr { width: 7.5rem; height: 7.5rem; overflow: visible; --u-gehaeuse: var(--tanne); --u-metall: var(--gold); }
+.uhr--gross { width: min(15rem, 58vw); height: min(15rem, 58vw); }
+.uhr-rand { fill: var(--u-gehaeuse); }
+.uhr-blatt { fill: var(--flaeche); stroke: var(--linie-stark); stroke-width: 1; }
+.uhr-bogen { fill: none; stroke: var(--u-metall); stroke-width: 5; stroke-linecap: round; stroke-dasharray: var(--u-rest, 0) 100; transition: stroke-dasharray .3s linear; }
+.uhr-striche line { stroke: var(--tinte-2); stroke-width: 2.5; stroke-linecap: round; }
+.uhr-zeiger { stroke-linecap: round; transform-origin: 100px 112px; }
+.uhr-zeiger--gross { stroke: var(--tinte); stroke-width: 6; transform: rotate(var(--u-gross, 0deg)); transition: transform .3s linear; }
+.uhr-zeiger--sek { stroke: var(--preisel); stroke-width: 2.5; transform: rotate(var(--u-sek, 0deg)); }
+.uhr-mitte { fill: var(--u-metall); stroke: var(--tinte); stroke-width: 2; }
+.uhr-glocke path, .uhr-glocke circle { fill: var(--u-metall); stroke: var(--gold-tief); stroke-width: 2; stroke-linejoin: round; }
+.uhr-hammer line { stroke: var(--tinte-2); stroke-width: 4; stroke-linecap: round; }
+.uhr-hammer circle { fill: var(--tinte-2); }
+.uhr-fuss { fill: none; stroke: var(--u-gehaeuse); stroke-width: 9; stroke-linecap: round; }
+.uhr-wellen { opacity: 0; }
+.uhr-wellen path { fill: none; stroke: var(--u-metall); stroke-width: 4; stroke-linecap: round; }
+.uhr--pause .uhr-bogen { opacity: .45; }
+.uhr--klingelt .uhr-wellen { opacity: 1; }
+.uhr--klingelt .uhr-rand { fill: var(--preisel); }
+.uhr-ganz, .uhr-hammer, .uhr-glocke { transform-box: view-box; }
+.uhr-ganz { transform-origin: 100px 190px; }
+.uhr-hammer { transform-origin: 100px 46px; }
+.uhr-glocke--l { transform-origin: 60px 44px; }
+.uhr-glocke--r { transform-origin: 140px 44px; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-bewegung="aus"]) .uhr--klingelt .uhr-ganz { animation: uhr-wackeln .28s ease-in-out infinite; }
+  :root:not([data-bewegung="aus"]) .uhr--klingelt .uhr-hammer { animation: uhr-hammer .11s linear infinite alternate; }
+  :root:not([data-bewegung="aus"]) .uhr--klingelt .uhr-glocke { animation: uhr-zittern .11s linear infinite alternate; }
+  :root:not([data-bewegung="aus"]) .uhr--klingelt .uhr-wellen { animation: uhr-wellen .5s ease-out infinite; }
+  :root:not([data-bewegung="aus"]) .wl-pille--laut { animation: wl-puls 1s ease-in-out infinite; }
+}
+[data-bewegung="an"] .uhr--klingelt .uhr-ganz { animation: uhr-wackeln .28s ease-in-out infinite; }
+[data-bewegung="an"] .uhr--klingelt .uhr-hammer { animation: uhr-hammer .11s linear infinite alternate; }
+[data-bewegung="an"] .uhr--klingelt .uhr-glocke { animation: uhr-zittern .11s linear infinite alternate; }
+[data-bewegung="an"] .uhr--klingelt .uhr-wellen { animation: uhr-wellen .5s ease-out infinite; }
+@keyframes uhr-wackeln { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes uhr-hammer { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+@keyframes uhr-zittern { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-2px) rotate(2deg); } }
+@keyframes uhr-wellen { from { opacity: 1; transform: scale(.96); } to { opacity: .15; transform: scale(1.06); } }
+@keyframes wl-puls { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.uhr-wellen { transform-box: view-box; transform-origin: 100px 100px; }
+
+/* ───────── Fenster ───────── */
+.wk-buehne { display: grid; place-items: center; padding: var(--s4) 0 var(--s3); }
+.wk-zeit { text-align: center; font-family: var(--schrift-titel); font-size: clamp(2.6rem, 12vw, 4rem); font-weight: 600; line-height: 1; margin: 0 0 var(--s4); }
+.wk-knoepfe { justify-content: center; }
+.wk-liste { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s3); }
+.wk-zeile { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: center; justify-content: space-between; padding: var(--s3); border-radius: var(--r-m); background: var(--flaeche-2); border: 1px solid var(--linie); }
+.wk-zeile strong { font-size: 1.1rem; }
+.wk-rat { text-align: center; margin: var(--s3) 0 0; }

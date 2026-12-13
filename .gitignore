@@ -1,0 +1,19 @@
+# Aufgabenbild im Projektstamm bleibt lokal
+/*.jpg
+/*.jpeg
+/*.png
+/*.webp
+
+# Arbeitsunterlagen der KI: Anweisungen, Zwischenstand, Recherche-Notizen, Rohbilder vor dem Zuschnitt
+/CLAUDE.md
+/konzept/stand.md
+/konzept/recherche/
+/rohbilder/
+
+# Lokales
+.claude/
+node_modules/
+*.log
+Thumbs.db
+.DS_Store
+__pycache__/

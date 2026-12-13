@@ -1,0 +1,304 @@
+// Rezeptseite: Mengenrechner, Zutaten, Schritte mit eingesetzten Mengen, Tipps, Lagerung, Nährwerte, Allergene.
+import { html, roh, esc, icon, an, $, melden, ansagen } from '../kern/dom.js';
+import { lesen, setzen, aendern, neueId } from '../kern/speicher.js';
+import { kuechenEinstellungen } from '../kern/einstellungen.js';
+import { REZEPT } from '../daten/rezepte/index.js';
+import { KATEGORIEN, LAENDER, SCHWIERIGKEIT, SCHRITTE, GERAETE } from '../daten/begriffe.js';
+import { posten, mengeTeile, textFuellen, bleche, temperatur, backzeitText, dauer, gewicht, zahl } from '../rechnen/mengen.js';
+import { naehrwerte, allergene } from '../rechnen/naehrwerte.js';
+import { bewerten, STUFEN } from '../rechnen/eignung.js';
+import { BILDER } from '../daten/bildnachweise.js';
+
+const SCHNELL = [20, 40, 60, 100, 250, 1000];
+const TAGS = {
+  klassiker: 'Klassiker', ausstecher: 'Zum Ausstechen', 'ohne-ausstecher': 'Ohne Ausstecher', verschenken: 'Zum Verschenken', schnell: 'Schnell gemacht',
+  'ohne-backen': 'Ohne Backen', kinderleicht: 'Kinderleicht', festlich: 'Festlich', 'lange-haltbar': 'Lange haltbar', resteverwertung: 'Resteverwertung', vollkorn: 'Vollkorn',
+};
+const ANPASSUNG = { glutenfrei: 'Glutenfrei backen', milchfrei: 'Ohne Milch backen', zuckerarm: 'Mit weniger Zucker backen', alkoholfrei: 'Ohne Alkohol backen', eifrei: 'Ohne Ei backen' };
+const NAEHR = [
+  ['kcal', 'Brennwert', 'kcal', 0], ['fett', 'Fett', 'g', 1], ['ges', 'davon gesättigte Fettsäuren', 'g', 1, true], ['kh', 'Kohlenhydrate', 'g', 1],
+  ['zucker', 'davon Zucker', 'g', 1, true], ['ballast', 'Ballaststoffe', 'g', 1], ['eiweiss', 'Eiweiß', 'g', 1], ['salz', 'Salz', 'g', 2],
+];
+const klemmen = (n) => Math.min(5000, Math.max(1, Math.round(Number(n) || 0)));
+const schrittweite = (n) => (n < 100 ? 5 : n < 500 ? 10 : 50);
+const abgehakt = new Map();          // je Rezept: Set der abgehakten Zutatenzeilen (bis die Seite neu geladen wird)
+let naehrArt = 'stueck';
+
+/** Alles, was von der Stückzahl abhängt – auch für Backmodus und Vorlesen. */
+export function rechnen(r, stueck) {
+  const e = kuechenEinstellungen();
+  const profil = lesen('profil');
+  const urteil = bewerten(r, profil);
+  const zeilen = posten(r, { stueck, tausch: profil.anpassen ? urteil.tausch : null });
+  const kontext = { zeilen, stueck, einstellungen: e };
+  return { e, profil, urteil, zeilen, kontext, naehr: naehrwerte(r, zeilen, stueck), allergene: allergene(zeilen), bleche: bleche(r, stueck, { ofen: e.ofen, gleichzeitig: e.blecheGleichzeitig }) };
+}
+const markiere = (s) => `<b class="menge${s.length <= 26 ? ' menge--kurz' : ''}">${esc(s)}</b>`;
+/** Schritt-Text mit eingesetzten Mengen als fertiges HTML. */
+export const schrittHtml = (text, r, kontext) => roh(textFuellen(esc(text), r, kontext, markiere));
+/** Gewählte Stückzahl eines Rezepts (zuletzt eingestellt oder Grundmenge). */
+export const gewaehlteMenge = (r) => klemmen(lesen('mengen')[r.id] || r.ergibt.stueck);
+
+function zutatenHtml(r, d) {
+  const haken = abgehakt.get(r.id) || new Set();
+  const gruppen = new Map();
+  for (const p of d.zeilen) { if (!gruppen.has(p.gruppe)) gruppen.set(p.gruppe, []); gruppen.get(p.gruppe).push(p); }
+  return html`${[...gruppen].map(([name, liste]) => html`
+    ${gruppen.size > 1 || name ? html`<h3 class="zutaten-gruppe">${name}</h3>` : ''}
+    <ul class="zutaten" role="list">${liste.map((p) => {
+      const t = mengeTeile(p.z, p.menge, { mass: p.mass, loeffel: d.e.loeffel !== false });
+      return html`<li><label class="zutat"><span class="kasten"><input type="checkbox" data-zutat="${p.k}"${haken.has(p.k) ? roh(' checked') : ''}></span>
+        <span class="zutat-menge">${t.zahl}</span>
+        <span class="zutat-name">${t.name}${p.getauscht ? html` <span class="marke marke--info">getauscht</span>` : ''}${p.optional ? html` <span class="marke">nach Wunsch</span>` : ''}
+          ${t.zusatz || p.hinweis ? html`<small>${[t.zusatz, p.hinweis].filter(Boolean).join(' · ')}</small>` : ''}</span></label></li>`;
+    })}</ul>`)}`;
+}
+
+function schritteHtml(r, d) {
+  return html`${r.schritte.map((s, i) => {
+    const art = SCHRITTE[s.art] || { name: s.art, icon: 'plaetzchen' };
+    const wecker = s.backen && r.ofen ? { name: `${r.name} backen`, minuten: r.ofen.minuten[0], text: `Backwecker: ${backzeitText(r)}` } : s.timer ? { ...s.timer, text: `Wecker stellen: ${dauer(s.timer.minuten)}` } : null;
+    return html`<li class="schritt" id="schritt-${i + 1}">
+      <span class="schritt-nr" aria-hidden="true">${i + 1}</span>
+      <div class="schritt-koerper">
+        <div class="schritt-kopf"><h3><span class="nur-vorlesen">Schritt ${i + 1}: </span>${s.titel}</h3>
+          <span class="schritt-art">${icon(art.icon)} ${art.name}${s.minuten ? html` · etwa ${dauer(s.minuten)}` : ''}</span></div>
+        <p class="schritt-text">${schrittHtml(s.text, r, d.kontext)}</p>
+        ${wecker || s.tipp || s.warnung ? html`<div class="schritt-zusatz">
+          ${s.backen && r.ofen && d.bleche.durchgaenge > 1 ? html`<p class="klein leise" style="margin:0">${d.bleche.bleche} Bleche in ${d.bleche.durchgaenge} Backdurchgängen – den Wecker für jedes Blech neu stellen.</p>` : ''}
+          ${wecker ? html`<button type="button" class="knopf knopf--klein" data-wecker="${i}" data-minuten="${wecker.minuten}" data-name="${wecker.name}">${icon('wecker')} ${wecker.text}</button>` : ''}
+          ${s.tipp ? html`<div class="merk merk--tipp">${icon('lampe')}<p><strong>Tipp:</strong> ${s.tipp}</p></div>` : ''}
+          ${s.warnung ? html`<div class="merk merk--warnung">${icon('warnung')}<p><strong>Achtung:</strong> ${s.warnung}</p></div>` : ''}
+        </div>` : ''}
+      </div></li>`;
+  })}`;
+}
+
+function rechnerInfo(r, d, stueck) {
+  const teile = [];
+  if (r.ofen) {
+    const b = d.bleche;
+    teile.push(html`<b>${b.bleche === 1 ? '1 Blech' : `${zahl(b.bleche)} Bleche`}</b>${b.durchgaenge > 1 ? html` in ${zahl(b.durchgaenge)} Backdurchgängen` : ''}, ${dauer(b.minuten)} im Ofen`);
+  }
+  teile.push(html`${gewicht(d.naehr.fertiggewicht)} Gebäck`);
+  const kapazitaet = (d.e.knetMenge || 1000) * 2.2;
+  const portionen = Math.ceil(d.naehr.teiggewicht / kapazitaet - 0.05);
+  const viel = portionen > 1 ? html`<br>${icon('info')} Bereite den Teig in <b>${zahl(portionen)} Portionen</b> zu (je etwa ${gewicht(d.naehr.teiggewicht / portionen)}) – mehr schafft eine Rührschüssel nicht auf einmal.` : '';
+  return html`${teile.map((t, i) => html`${i ? ' · ' : ''}${t}`)}${viel}`;
+}
+
+function naehrHtml(r, d, stueck) {
+  const n = d.naehr;
+  const satz = naehrArt === 'stueck' ? n.jeStueck : naehrArt === '100' ? n.je100 : n.gesamt;
+  const kopf = naehrArt === 'stueck' ? `je Stück (${gewicht(n.stueckgewicht)})` : naehrArt === '100' ? 'je 100 g' : `gesamt (${zahl(stueck)} Stück)`;
+  return html`
+    <div class="naehr-wahl" role="group" aria-label="Bezugsgröße der Nährwerte">
+      ${[['stueck', 'je Stück'], ['100', 'je 100 g'], ['alles', 'gesamt']].map(([id, t]) => html`<button type="button" data-naehr="${id}" aria-pressed="${naehrArt === id}">${t}</button>`)}
+    </div>
+    <div class="tabelle-huelle"><table class="tabelle">
+      <caption class="nur-vorlesen">Nährwerte ${kopf}</caption>
+      <thead><tr><th scope="col">Nährwerte</th><th scope="col" class="r">${kopf}</th></tr></thead>
+      <tbody>${NAEHR.map(([f, name, einheit, stellen, ein]) => html`<tr><th scope="row" class="${ein ? 'ein' : ''}" style="font-weight:${ein ? 400 : 600}">${name}</th>
+        <td class="r">${f === 'kcal' ? `${zahl(Math.round(satz.kcal * 4.184))} kJ / ${zahl(Math.round(satz.kcal))} kcal` : `${zahl(satz[f], satz[f] >= 100 ? 0 : stellen)} ${einheit}`}</td></tr>`)}</tbody>
+    </table></div>
+    <div class="kennzahlen" style="margin-top:var(--s3)">
+      <div class="kennzahl"><b>${zahl(Math.round(n.jeStueck.kcal))}</b><span>kcal je Stück</span></div>
+      <div class="kennzahl"><b>${zahl(n.be, 1)}</b><span>BE je Stück (12 g Kohlenhydrate)</span></div>
+      <div class="kennzahl"><b>${zahl(n.ke, 1)}</b><span>KE je Stück (10 g Kohlenhydrate)</span></div>
+      <div class="kennzahl"><b>${zahl(n.zusatzzucker, 1)} g</b><span>zugesetzter Zucker je Stück</span></div>
+    </div>
+    <p class="klein leise" style="margin-top:var(--s3)">Berechnet aus den Zutaten (Durchschnittswerte). Je nach Produkt und Stückgröße weichen die Werte ab.</p>`;
+}
+
+function allergenHtml(d) {
+  const a = d.allergene;
+  if (!a.enthalten.length && !a.spuren.length) return html`<p>In den Zutaten steckt keines der 14 kennzeichnungspflichtigen Allergene. Prüfe trotzdem die Etiketten deiner Produkte.</p>`;
+  return html`
+    ${a.enthalten.length ? html`<ul class="allergen-liste">${a.enthalten.map((x) => html`<li><span class="marke marke--achtung">${icon('warnung')} ${x.name}</span> <span class="klein leise">durch ${x.durch.join(', ')}</span></li>`)}</ul>` : ''}
+    ${a.spuren.length ? html`<p class="klein" style="margin-top:var(--s3)"><strong>Spuren möglich:</strong> ${a.spuren.map((x) => `${x.name} (${x.durch.join(', ')})`).join('; ')}.</p>` : ''}
+    <p class="klein leise">Maßgeblich ist immer das Etikett des Produkts, das du kaufst – Rezepturen und Spurenhinweise unterscheiden sich je Hersteller.</p>`;
+}
+
+function gesundheitHtml(r, d) {
+  const teile = d.urteil.hinweise.map((h) => html`<div class="hinweis hinweis--${{ ok: 'ok', tausch: 'ok', achtung: 'achtung', nein: 'nein' }[h.stufe] || ''}">${icon({ ok: 'haken', tausch: 'verlauf', achtung: 'warnung', nein: 'kreuz' }[h.stufe] || 'info')}<div><p><strong>${h.titel}</strong></p><p>${h.text}</p></div></div>`);
+  for (const h of r.hinweise || []) teile.push(html`<div class="hinweis">${icon('info')}<div><p>${h}</p></div></div>`);
+  const anp = Object.entries(r.anpassung || {}).filter(([id]) => ANPASSUNG[id]);
+  return html`
+    ${teile.length ? html`<div class="stapel">${teile}</div>` : ''}
+    ${anp.length ? html`<div class="stapel stapel--eng" style="margin-top:var(--s3)">${anp.map(([id, a]) => html`<details class="klappe"><summary><span>${icon(a.ok ? 'haken' : 'kreuz')} ${ANPASSUNG[id]}${a.ok ? '' : ' – hier nicht zu empfehlen'}</span></summary><div class="klappe-inhalt"><p>${a.hinweis}</p></div></details>`)}</div>` : ''}
+    ${d.profil.aktiv.length ? '' : html`<p class="klein leise" style="margin-top:var(--s3)">Allergie, Unverträglichkeit oder Diabetes? Im <a href="#/profil">Gesundheitsprofil</a> stellst du es einmal ein – Krümelwerk prüft dann jedes Rezept und schlägt passende Zutaten vor.</p>`}`;
+}
+
+export async function zeigen(ort, { teile, frage }) {
+  const r = REZEPT[teile.id];
+  if (!r) {
+    ort.innerHTML = html`<div class="huelle abschnitt"><div class="leer">${icon('lupe')}<h1 tabindex="-1">Dieses Rezept gibt es nicht</h1><p>Vielleicht hat sich jemand vertippt – oder die Plätzchen sind schon aufgegessen.</p><a class="knopf knopf--haupt" href="#/">Zu allen Rezepten</a></div></div>`;
+    return { titel: 'Rezept nicht gefunden' };
+  }
+  if (frage.stueck) setzen('mengen', { ...lesen('mengen'), [r.id]: klemmen(frage.stueck) });
+  let stueck = gewaehlteMenge(r);
+  let d = rechnen(r, stueck);
+  const land = LAENDER[r.land];
+  const fremd = land.sprache !== 'de' ? roh(` lang="${land.sprache}"`) : '';
+  const s = d.profil.aktiv.length ? STUFEN[d.urteil.stufe] : null;
+  const fav = lesen('favoriten').includes(r.id);
+  const schnell = [...new Set([...SCHNELL, r.ergibt.stueck])].sort((a, b) => a - b);
+  const o = r.ofen;
+  const bild = BILDER[r.id] || {};
+
+  ort.innerHTML = html`<article class="huelle rz" data-rezept="${r.id}">
+    <nav class="kruemelpfad nicht-drucken" aria-label="Brotkrumen"><a href="#/">${icon('links')} Alle Rezepte</a></nav>
+    <header class="rz-kopf">
+      <div>
+        <p class="land">${land.name}${r.region ? html` · ${r.region}` : ''} · ${KATEGORIEN[r.kategorie].name}</p>
+        <h1 class="rz-titel" tabindex="-1"${fremd}>${r.name}</h1>
+        <p class="rz-unter">${r.untertitel}</p>
+        <div class="rz-marken">
+          ${s ? html`<span class="marke marke--${s.marke}">${icon(s.icon)} ${s.name}</span>` : ''}
+          <span class="marke">${SCHWIERIGKEIT[r.schwierigkeit]}</span>
+          ${r.kinder ? html`<span class="marke">${icon('kind')} Kinder können mithelfen</span>` : ''}
+          ${(r.tags || []).filter((t) => TAGS[t]).map((t) => html`<span class="marke">${TAGS[t]}</span>`)}
+        </div>
+        <p class="rz-geschichte">${r.geschichte}</p>
+        <div class="rz-tun nicht-drucken">
+          <a class="knopf knopf--haupt knopf--gross" href="#/rezept/${r.id}/backen">${icon('start')} Jetzt backen</a>
+          <button type="button" class="knopf knopf--gross" data-tun="plan">${icon('plan')} In den Backplan</button>
+          <button type="button" class="knopf knopf--rund" data-tun="vorlesen" aria-label="Rezept vorlesen">${icon('laut')}</button>
+          <button type="button" class="knopf knopf--rund" data-tun="herz" aria-pressed="${fav}" aria-label="Als Lieblingsrezept merken">${icon('herz')}</button>
+          <button type="button" class="knopf knopf--rund" data-tun="teilen" aria-label="Rezept teilen">${icon('teilen')}</button>
+          <button type="button" class="knopf knopf--rund" data-tun="drucken" aria-label="Rezept drucken">${icon('drucken')}</button>
+        </div>
+      </div>
+      <div class="rz-bild bildflaeche"${bild.farbe ? html` style="background-color:${bild.farbe}"` : ''}>${icon('plaetzchen')}<img src="bilder/rezepte/${r.id}.webp" alt="${bild.alt || `${r.name}, fertig gebacken`}" width="1200" height="900" decoding="async" fetchpriority="high" data-ersatz>${bild.urheber ? html`<a class="marke marke--bild rz-quelle nicht-drucken" href="#/bildnachweise" title="Bildnachweis ansehen">Foto: ${bild.urheber.replace(/ from .*$/, '')} · ${bild.lizenz}</a>` : ''}</div>
+    </header>
+
+    <div class="rz-zeiten">
+      <div class="rz-zeit">${icon('haende')}<div><b>${dauer(r.zeiten.arbeit)}</b><span>Arbeitszeit</span></div></div>
+      ${r.zeiten.ruhe ? html`<div class="rz-zeit">${icon('sanduhr')}<div><b>${dauer(r.zeiten.ruhe)}</b><span>Ruhen &amp; Kühlen</span></div></div>` : ''}
+      ${o ? html`<div class="rz-zeit">${icon('flamme')}<div><b>${backzeitText(r)}</b><span>Backzeit je Blech</span></div></div>
+      <div class="rz-zeit">${icon('thermometer')}<div><b id="rz-temp">${temperatur(r, d.e)}</b><span>${o.schiene || 'mittlere Schiene'}</span></div></div>` : html`<div class="rz-zeit">${icon('schneeflocke')}<div><b>Ohne Backen</b><span>bleibt der Ofen kalt</span></div></div>`}
+      <div class="rz-zeit">${icon('kalender')}<div><b>${r.lagerung.tage >= 14 ? `${Math.round(r.lagerung.tage / 7)} Wochen` : `${r.lagerung.tage} Tage`}</b><span>haltbar</span></div></div>
+    </div>
+
+    <div class="rechner" role="group" aria-label="Mengenrechner">
+      <label class="rechner-wort" for="stk">Ich backe</label>
+      <div class="zaehler">
+        <button type="button" data-schritt="-1" aria-label="Weniger Stück">${icon('minus')}</button>
+        <input id="stk" type="number" inputmode="numeric" min="1" max="5000" step="1" value="${stueck}" aria-describedby="rechner-info">
+        <button type="button" data-schritt="1" aria-label="Mehr Stück">${icon('plus')}</button>
+      </div>
+      <span class="rechner-wort" aria-hidden="true">Stück</span>
+      <div class="rechner-schnell" role="group" aria-label="Schnellwahl">${schnell.map((n) => html`<button type="button" class="chip" data-menge="${n}" aria-pressed="${n === stueck}">${zahl(n)}</button>`)}</div>
+      <p class="rechner-info" id="rechner-info"></p>
+    </div>
+
+    <div class="rz-spalten">
+      <section class="rz-links" aria-labelledby="zt-titel">
+        <h2 id="zt-titel">Zutaten</h2>
+        <div id="zutaten"></div>
+        <div class="zutaten-fuss nicht-drucken">
+          <button type="button" class="knopf knopf--haupt" data-tun="einkauf">${icon('korb')} Auf die Einkaufsliste</button>
+          <button type="button" class="knopf" data-tun="loeffel" aria-pressed="${d.e.loeffel !== false}">TL &amp; EL statt Gramm</button>
+        </div>
+        <h3 style="margin-top:var(--s5)">Das brauchst du</h3>
+        <ul class="geraete">${r.geraete.map((g) => { const x = GERAETE[g] || { name: g, icon: 'besteck' }; return html`<li class="geraet" title="${x.wozu || ''}">${icon(x.icon)} ${x.name}</li>`; })}</ul>
+      </section>
+      <div class="rz-rechts">
+        <section aria-labelledby="zb-titel">
+          <h2 id="zb-titel">Zubereitung</h2>
+          <ol class="schritte" id="schritte" role="list"></ol>
+        </section>
+        ${o && o.braeunung ? html`<div class="hinweis" style="margin-top:var(--s4)">${icon('auge')}<div><p><strong>Woran du erkennst, dass sie fertig sind:</strong> ${o.braeunung.text}</p></div></div>` : ''}
+        <section class="rz-block" aria-labelledby="oma-titel">
+          <h2 id="oma-titel">${icon('notiz')} Omas Tricks</h2>
+          <div class="zettel"><ul class="zettel-liste">${r.omasTipps.map((t) => html`<li>${t}</li>`)}</ul></div>
+        </section>
+        <section class="rz-block" aria-labelledby="panne-titel">
+          <h2 id="panne-titel">${icon('frage')} Pannenhilfe</h2>
+          <div class="stapel stapel--eng">${r.pannen.map((p) => html`<details class="klappe"><summary><span>${p.problem}</span></summary><div class="klappe-inhalt"><p>${p.loesung}</p></div></details>`)}</div>
+        </section>
+        <section class="rz-block" aria-labelledby="lager-titel">
+          <h2 id="lager-titel">${icon('paket')} Aufbewahren &amp; Verschenken</h2>
+          <dl class="lager-liste">
+            <div>${icon('haus')}<dt>Aufbewahren</dt><dd>${r.lagerung.ort}</dd></div>
+            <div>${icon('kalender')}<dt>Haltbar</dt><dd>Etwa ${r.lagerung.tage >= 14 ? `${Math.round(r.lagerung.tage / 7)} Wochen` : `${r.lagerung.tage} Tage`}${r.lagerung.reife ? html` – am besten nach ${r.lagerung.reife === 1 ? 'einem Tag' : `${r.lagerung.reife} Tagen`} Ruhe in der Dose` : ''}.</dd></div>
+            ${r.lagerung.einfrieren ? html`<div>${icon('schneeflocke')}<dt>Einfrieren</dt><dd>${r.lagerung.einfrieren}</dd></div>` : ''}
+          </dl>
+        </section>
+        <div class="rz-zwei">
+          <section class="rz-block" aria-labelledby="naehr-titel"><h2 id="naehr-titel">${icon('flamme')} Nährwerte</h2><div id="naehr"></div></section>
+          <section class="rz-block" aria-labelledby="all-titel"><h2 id="all-titel">${icon('herzpuls')} Allergene &amp; Verträglichkeit</h2><div id="allergene"></div><div id="gesundheit" style="margin-top:var(--s4)"></div></section>
+        </div>
+      </div>
+    </div>
+  </article>`;
+
+  const feld = $('#stk', ort);
+  function mengenteile() {
+    $('#zutaten', ort).innerHTML = zutatenHtml(r, d);
+    $('#schritte', ort).innerHTML = schritteHtml(r, d);
+    $('#rechner-info', ort).innerHTML = rechnerInfo(r, d, stueck);
+    $('#naehr', ort).innerHTML = naehrHtml(r, d, stueck);
+    $('#allergene', ort).innerHTML = allergenHtml(d);
+    $('#gesundheit', ort).innerHTML = gesundheitHtml(r, d);
+    for (const b of ort.querySelectorAll('[data-menge]')) b.setAttribute('aria-pressed', String(Number(b.dataset.menge) === stueck));
+  }
+  function mengeSetzen(n, { feldLassen = false, leise = false } = {}) {
+    stueck = klemmen(n);
+    if (!feldLassen) feld.value = String(stueck);
+    aendern('mengen', (m) => ({ ...m, [r.id]: stueck }));
+    d = rechnen(r, stueck);
+    mengenteile();
+    if (!leise) ansagen(`Alle Mengen für ${zahl(stueck)} Stück umgerechnet.`);
+  }
+  mengenteile();
+
+  const teil = (pfad, tun, sonst) => import(pfad).then(tun).catch((e) => { console.error(e); melden(sonst); });
+  const einplanen = () => {
+    const plan = lesen('plan');
+    const da = plan.find((p) => p.rezept === r.id);
+    if (da) setzen('plan', plan.map((p) => (p === da ? { ...p, stueck } : p))); else setzen('plan', [...plan, { id: neueId('p'), rezept: r.id, stueck }]);
+    return !da;
+  };
+  const ab = [
+    an(ort, 'click', '[data-schritt]', (e, b) => { const w = schrittweite(stueck + (b.dataset.schritt === '1' ? 0 : -1)); const n = b.dataset.schritt === '1' ? Math.floor(stueck / w) * w + w : Math.ceil(stueck / w) * w - w; mengeSetzen(n); }),
+    an(ort, 'click', '[data-menge]', (e, b) => mengeSetzen(b.dataset.menge)),
+    an(ort, 'input', '#stk', () => { if (feld.value !== '' && Number(feld.value) >= 1) mengeSetzen(feld.value, { feldLassen: true, leise: true }); }),
+    an(ort, 'change', '#stk', () => mengeSetzen(feld.value || r.ergibt.stueck)),
+    an(ort, 'change', '[data-zutat]', (e, i) => { const s = abgehakt.get(r.id) || new Set(); if (i.checked) s.add(i.dataset.zutat); else s.delete(i.dataset.zutat); abgehakt.set(r.id, s); }),
+    an(ort, 'click', '[data-naehr]', (e, b) => { naehrArt = b.dataset.naehr; $('#naehr', ort).innerHTML = naehrHtml(r, d, stueck); $(`[data-naehr="${naehrArt}"]`, ort).focus(); }),
+    an(ort, 'click', '[data-wecker]', (e, b) => teil('../teile/wecker.js', (m) => m.stellen({ name: b.dataset.name, minuten: Number(b.dataset.minuten), rezept: r.id }), 'Der Wecker ließ sich nicht stellen.')),
+    an(ort, 'click', '[data-tun]', (e, b) => {
+      const tun = b.dataset.tun;
+      if (tun === 'herz') {
+        const an_ = b.getAttribute('aria-pressed') !== 'true';
+        aendern('favoriten', (f) => (an_ ? [...new Set([...f, r.id])] : f.filter((x) => x !== r.id)));
+        b.setAttribute('aria-pressed', String(an_)); melden(an_ ? `${r.name} ist jetzt ein Lieblingsrezept.` : 'Nicht mehr gemerkt.');
+      } else if (tun === 'plan') {
+        const neu = einplanen();
+        melden(neu ? `${r.name} (${zahl(stueck)} Stück) steht im Backplan.` : `Backplan aktualisiert: ${zahl(stueck)} Stück ${r.name}.`, { aktion: { text: 'Zum Backplan', fn: () => { location.hash = '#/plan'; } } });
+      } else if (tun === 'einkauf') {
+        einplanen();
+        melden(`Zutaten für ${zahl(stueck)} Stück ${r.name} stehen auf der Einkaufsliste.`, { aktion: { text: 'Zur Liste', fn: () => { location.hash = '#/einkauf'; } } });
+      } else if (tun === 'loeffel') {
+        const neu = !(lesen('einstellungen.loeffel') !== false);
+        setzen('einstellungen.loeffel', neu); b.setAttribute('aria-pressed', String(neu));
+        d = rechnen(r, stueck); mengenteile(); ansagen(neu ? 'Kleine Mengen in Teelöffeln und Esslöffeln.' : 'Alle Mengen in Gramm.');
+      } else if (tun === 'drucken') window.print();
+      else if (tun === 'teilen') {
+        const url = `${location.origin}${location.pathname}#/rezept/${r.id}?stueck=${stueck}`;
+        const daten = { title: `${r.name} – Krümelwerk`, text: `${r.name}: ${r.untertitel}. Umgerechnet auf ${zahl(stueck)} Stück.`, url };
+        if (navigator.share) navigator.share(daten).catch(() => {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => melden('Link zum Rezept kopiert.'), () => melden('Der Link ließ sich nicht kopieren.'));
+        else melden(url, { dauer: 12000 });
+      } else if (tun === 'vorlesen') {
+        teil('../teile/vorlesen.js', (m) => m.umschalten([
+          `${r.name}. ${r.untertitel}. Für ${zahl(stueck)} Stück brauchst du:`,
+          ...d.zeilen.map((p) => { const t = mengeTeile(p.z, p.menge, { mass: p.mass, loeffel: d.e.loeffel !== false, lang: true }); return `${t.zahl} ${t.name}.`; }),
+          ...r.schritte.map((s, i) => `Schritt ${i + 1}: ${s.titel}. ${textFuellen(s.text, r, d.kontext)}`),
+        ], { knopf: b, sprache: 'de-DE' }), 'Vorlesen steht in diesem Browser nicht zur Verfügung.');
+      }
+    }),
+  ];
+  return { titel: r.name, aufraeumen: () => { ab.forEach((f) => f()); import('../teile/vorlesen.js').then((m) => m.stopp()).catch(() => {}); } };
+}
