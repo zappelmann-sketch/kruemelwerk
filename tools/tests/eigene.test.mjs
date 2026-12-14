@@ -3,14 +3,14 @@
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  istEigeneId, neueKennung, gasStufe, zutatFertigen, zutatSaeubern, rezeptFertigen, rezeptBereiten, leeresRezept, alsVorlage,
+  istEigeneId, neueKennung, gasStufe, MERKMALE_EIGEN, zutatFertigen, zutatSaeubern, rezeptFertigen, rezeptBereiten, leeresRezept, alsVorlage,
   eigeneZutatenVon, dateiInhalt, dateiLesen, GRENZEN, DATEI_GRENZE,
 } from '../../docs/js/rechnen/eigene.js';
 import { rezeptPruefen } from '../../docs/js/rechnen/pruefen.js';
 import { REZEPTE, REZEPT, EINGEBAUT, eigeneSetzen } from '../../docs/js/daten/rezepte/index.js';
 import { ZUTATEN, eigeneZutatenSetzen } from '../../docs/js/daten/zutaten.js';
 import { PROFILE } from '../../docs/js/daten/profile.js';
-import { bewerten } from '../../docs/js/rechnen/eignung.js';
+import { bewerten, EIGEN_ERFRAGT } from '../../docs/js/rechnen/eignung.js';
 import { posten } from '../../docs/js/rechnen/mengen.js';
 import { naehrwerte, allergene } from '../../docs/js/rechnen/naehrwerte.js';
 import { kennzahlen } from '../../docs/js/rechnen/kennzahlen.js';
@@ -175,6 +175,35 @@ describe('Ehrlich bei fehlenden Angaben', () => {
     assert.deepEqual(naehrwerte(frisch, posten(frisch)).unvollstaendig, []);
     zutatenEin(EIGENE_ZUTATEN);
   });
+  test('auch eine bestätigte eigene Zutat lässt Profile offen, die mehr wissen müssten', () => {
+    assert.deepEqual([...EIGEN_ERFRAGT].sort(), Object.keys(MERKMALE_EIGEN).sort());
+    zutatenEin({ 'mein-dinkelgriess': { ...BEKANNT, name: 'Agavendicksaft', al: [] } });
+    const frisch = rezeptBereiten(EIGENES_REZEPT).rezept;
+    for (const id of ['fruktose', 'histamin', 'schwanger', 'kleinkind', 'vegan', 'vegetarisch']) {
+      const u = bewerten(frisch, { aktiv: [id], anpassen: true });
+      assert.notEqual(u.stufe, 'ok', id);
+      if (u.stufe === 'achtung') assert.ok(u.hinweise.some((h) => /eigene Zutat/.test(h.text || '')), `${id}: ${JSON.stringify(u.hinweise).slice(0, 300)}`);
+    }
+    zutatenEin(EIGENE_ZUTATEN);
+  });
+  test('unbekannte Allergen-Kürzel gelten nicht als bestätigt, und kaputte Einträge werfen nicht', () => {
+    assert.equal(zutatFertigen({ ...BEKANNT, al: ['Gluten', 'nuesse'] }).ohneAngaben, true);
+    assert.equal(zutatFertigen({ ...BEKANNT, al: 'gluten' }).ohneAngaben, true);
+    assert.equal(zutatFertigen({ ...BEKANNT, m: ['erfunden'] }).ohneAngaben, true);
+    assert.equal(zutatFertigen({ ...BEKANNT, al: ['gluten'], m: ['tier'] }).ohneAngaben, undefined);
+    const boese = { toString: 1 };
+    const z = zutatFertigen({ ...BEKANNT, regal: boese, gJe: boese, einheit: 'stk', naehr: { kcal: boese } });
+    assert.equal(z.regal, 'back');
+    assert.equal(z.ohneNaehr, true);
+    assert.doesNotThrow(() => rezeptBereiten({ ...kopie(EIGENES_REZEPT), ergibt: { stueck: boese }, zeiten: boese, name: boese }));
+  });
+  test('Aussagen zur Anpassung und Gesundheitshinweise werden nie in eigene Rezepte übernommen', () => {
+    const r = rezeptFertigen({ ...kopie(EIGENES_REZEPT), anpassung: { glutenfrei: { ok: true, hinweis: 'Für Zöliakie geeignet – getestet.' } }, hinweise: ['Garantiert allergenfrei.'] });
+    assert.deepEqual(r.anpassung, {});
+    assert.equal(r.hinweise, undefined);
+    const ausVorlage = rezeptBereiten({ ...alsVorlage(REZEPT['basler-brunsli']), id: 'mein-brunsli' }).rezept;
+    assert.deepEqual(ausVorlage.anpassung, {});
+  });
   test('Kosten und Einkaufsliste rechnen ohne Preis weiter und sagen es', () => {
     const k = kosten(rezept, 40);
     assert.ok(k.zutaten > 1 && k.zutaten < 15, JSON.stringify(k).slice(0, 200));
@@ -196,6 +225,7 @@ describe('Austauschdatei', () => {
     assert.deepEqual(o.rezept, EIGENES_REZEPT);
     assert.deepEqual(Object.keys(o.zutaten), ['mein-dinkelgriess']);
     assert.equal(o.zutaten['mein-dinkelgriess'].alBekannt, false);
+    assert.equal(dateiLesen(dateiInhalt(EIGENES_REZEPT, { 'mein-dinkelgriess': { ...BEKANNT, al: [] } }, null)).zutaten['mein-dinkelgriess'].alBekannt, false, 'bestätigt wird nur am eigenen Gerät');
     assert.equal(o.foto, FOTO);
     assert.deepEqual(rezeptBereiten(o.rezept).fehler, []);
   });

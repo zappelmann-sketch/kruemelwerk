@@ -30,9 +30,9 @@ const ARTEN = {
   'lange-haltbar': ['Lange haltbar', (r) => (r.tags || []).includes('lange-haltbar') || r.lagerung.tage >= 28],
   'ohne-ausstecher': ['Ohne Ausstecher', (r) => (r.tags || []).includes('ohne-ausstecher')],
   'ohne-backen': ['Ohne Backofen', (r) => !r.ofen || (r.tags || []).includes('ohne-backen')],
-  'ohne-ei': ['Ohne Ei', (r, k) => !k.allergene.enthalten.some((a) => a.id === 'ei')],
-  'ohne-nuss': ['Ohne Nüsse', (r, k) => !k.allergene.enthalten.some((a) => a.id === 'nuss' || a.id === 'erdnuss')],
-  leicht: ['Unter 60 kcal je Stück', (r, k) => k.kcal < 60],
+  'ohne-ei': ['Ohne Ei', (r, k) => !k.allergene.unbekannt.length && !k.allergene.enthalten.some((a) => a.id === 'ei')],
+  'ohne-nuss': ['Ohne Nüsse', (r, k) => !k.allergene.unbekannt.length && !k.allergene.enthalten.some((a) => a.id === 'nuss' || a.id === 'erdnuss')],
+  leicht: ['Unter 60 kcal je Stück', (r, k) => !k.unvollstaendig.length && k.kcal < 60],
 };
 const SORTIERUNG = {
   empfohlen: ['Empfohlen', null],
@@ -90,7 +90,7 @@ function karte(r, k, favoriten, profil) {
       <div class="rezeptkarte-daten">
         <span>${icon('uhr')}<span class="nur-vorlesen">Dauer </span>${dauer(k.gesamt)}</span>
         <span>${stufe(r.schwierigkeit)} ${SCHWIERIGKEIT[r.schwierigkeit]}</span>
-        <span>${icon('flamme')} ${zahl(Math.round(k.kcal))} kcal<span class="nur-vorlesen"> je Stück</span></span>
+        <span>${icon('flamme')} ${k.unvollstaendig.length ? 'mind. ' : ''}${zahl(Math.round(k.kcal))} kcal<span class="nur-vorlesen"> je Stück${k.unvollstaendig.length ? ', unvollständig' : ''}</span></span>
       </div>
     </div>
   </article></li>`;

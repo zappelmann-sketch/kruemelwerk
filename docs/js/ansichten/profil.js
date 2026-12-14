@@ -120,6 +120,7 @@ function beWerte(profil) {
       <div class="kennzahl"><b>${zahl(n.ke, 1)}</b><span>KE je Stück</span></div>
       <div class="kennzahl"><b>${zahl(n.zusatzzucker, 1)} g</b><span>zugesetzter Zucker</span></div>
     </div>
+    ${(n.unvollstaendig || []).length ? html`<div class="hinweis hinweis--achtung">${icon('warnung')}<div><p><strong>Die Zahlen sind zu niedrig.</strong> Für ${n.unvollstaendig.join(', ')} sind keine Nährwerte hinterlegt – diese Zutat zählt hier mit 0.</p></div></div>` : ''}
     <p class="klein leise pf-hilfe-fuss">Ein Stück wiegt etwa ${gewicht(n.stueckgewicht)}.${getauscht ? ' Gerechnet mit den Zutaten, die Krümelwerk für dein Profil tauscht.' : ''} Ein Stück mit 1 BE oder mehr kennzeichnet das Profil „Diabetes“ mit Vorsicht.</p>`;
 }
 

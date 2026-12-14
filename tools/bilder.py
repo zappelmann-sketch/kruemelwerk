@@ -2,7 +2,8 @@
 """Erzeugt aus rohbilder/quellen.json die zugeschnittenen WebP-Bilder, die Bildnachweise
 (docs/js/daten/bildnachweise.js) und Kontaktbögen (rohbilder/uebersicht-N.jpg).
 Aufruf ohne Argumente aus dem Projektordner:  python tools/bilder.py"""
-import io, json, os, glob
+import io, json, os, glob, site, sys
+sys.path.append(site.getusersitepackages())   # mit „python -I“ gestartet (empfohlen bei fremden Bilddateien) fehlt sonst Pillow
 from PIL import Image, ImageCms, ImageDraw, ImageFont, ImageOps, ImageStat
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -83,6 +84,8 @@ def main():
             "titel": q["titel"], "urheber": q["urheber"], "lizenz": q["lizenz"], "lizenzUrl": q["lizenzUrl"],
             "quelle": q["quelle"], "aenderung": "zugeschnitten und verkleinert", "farbe": farbe, "alt": q["alt"],
         }
+        if q.get("symbol"):
+            nachweise[q["id"]]["symbol"] = q["symbol"]   # Foto eines sehr ähnlichen Gebäcks – die App kennzeichnet es als Symbolbild
         print("ok", q["id"], q["qualitaet"])
     os.makedirs(pfad("docs", "js", "daten"), exist_ok=True)
     with open(pfad("docs", "js", "daten", "bildnachweise.js"), "w", encoding="utf-8", newline="\n") as f:

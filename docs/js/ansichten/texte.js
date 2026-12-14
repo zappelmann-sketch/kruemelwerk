@@ -150,7 +150,7 @@ function datenschutz() {
     { id: 'lieferung', titel: 'Liefer-Demo', inhalt: html`
       <p>Die Liefer-Demo ist eine <strong>reine Demonstration</strong>. Es wird nichts bestellt, nichts bezahlt und nichts übertragen. Es gibt keine Felder für Zahlungsdaten. Die Adresse, die du dort tippst, bleibt im Arbeitsspeicher und wird nur gespeichert, wenn du „merken“ wählst. Dann liegt sie im lokalen Speicher deines Browsers (siehe oben). Die Liste „echter“ Lieferdienste enthält nur Links, die sich erst beim Anklicken öffnen.</p>` },
     { id: 'ressourcen', titel: 'Schriften, Symbole und Bilder', inhalt: html`
-      <p>Schriften, Symbole, Skripte und Bilder liegen alle bei der App selbst. Es werden <strong>keine</strong> Schriften, Skripte oder Bilder von fremden Servern geladen. Die Links in den ${html`<a href="#/bildnachweise">Bildnachweisen</a>`} führen zu Wikimedia Commons und zu den Lizenztexten, aber erst, wenn du sie anklickst.</p>` },
+      <p>Schriften, Symbole, Skripte und Bilder liegen alle bei der App selbst. Es werden <strong>keine</strong> Schriften, Skripte oder Bilder von fremden Servern geladen. Die Links in den ${html`<a href="#/bildnachweise">Bildnachweisen</a>`} führen zu Wikimedia Commons, zu Flickr und zu den Lizenztexten, aber erst, wenn du sie anklickst.</p>` },
     { id: 'rechte', titel: 'Deine Rechte', inhalt: html`
       <p>Du hast das Recht auf <strong>Auskunft</strong>, <strong>Berichtigung</strong>, <strong>Löschung</strong>, <strong>Einschränkung der Verarbeitung</strong> und <strong>Datenübertragbarkeit</strong> sowie ein <strong>Widerspruchsrecht</strong> (Art. 15 bis 21 DSGVO). Eine erteilte <strong>Einwilligung</strong> kannst du jederzeit mit Wirkung für die Zukunft widerrufen. Du hast außerdem das Recht, dich bei einer <strong>Datenschutz-Aufsichtsbehörde</strong> zu beschweren, zum Beispiel in dem Land, in dem du wohnst.</p>
       <p>Ehrlicherweise gilt: Da die App keine Daten an den Betreiber überträgt, liegen ihm <strong>keine Daten über dich</strong> vor. Löschen und Sichern kannst du alles selbst (siehe „Speicherung in deinem Browser“). Zu den Zugriffsdaten beim Hosting wende dich bitte an GitHub (siehe dort).</p>
@@ -194,7 +194,7 @@ function impressum() {
         <li><strong>Externe Links:</strong> Für Inhalte fremder Seiten, auf die diese App verweist, sind allein deren Betreiber verantwortlich. Zum Zeitpunkt der Verlinkung waren keine Rechtsverstöße erkennbar. Wenn dir etwas auffällt, gib bitte Bescheid.</li>
       </ul>` },
     { id: 'entstehung', titel: 'Wie Krümelwerk entstanden ist', inhalt: html`
-      <p>Texte, Code und Grafiken sind mit <strong>KI-Unterstützung</strong> entstanden (Claude von Anthropic). Die Fotos der Rezepte stammen von <strong>Wikimedia Commons</strong> und stehen unter freien Lizenzen. Wer sie gemacht hat, steht in den ${html`<a href="#/bildnachweise">Bildnachweisen</a>`}. Maskottchen, Symbole und Logo sind für dieses Projekt entstanden.</p>` },
+      <p>Texte, Code und Grafiken sind mit <strong>KI-Unterstützung</strong> entstanden (Claude von Anthropic). Die Fotos der Rezepte stammen von <strong>Wikimedia Commons</strong>, einige von <strong>Flickr</strong>; alle stehen unter freien Lizenzen. Wo es kein freies Foto gibt, bleibt die Bildfläche leer. Wer sie gemacht hat, steht in den ${html`<a href="#/bildnachweise">Bildnachweisen</a>`}. Maskottchen, Symbole und Logo sind für dieses Projekt entstanden.</p>` },
     { id: 'software', titel: 'Verwendete Software und Schriften', inhalt: html`
       <p>Krümelwerk nutzt freie Bausteine. Die Lizenztexte liegen bei der App:</p>
       <ul class="tx-lizenzen">${LIZENZEN.map((l) => html`<li><strong>${l.name}</strong>, ${l.lizenz}. <a href="${l.datei}" target="_blank" rel="noopener noreferrer">Lizenztext<span class="nur-vorlesen"> zu ${l.name} (öffnet in neuem Tab)</span></a>${l.quelle ? html` · ${ext(l.quelle, 'Quelle')}` : ''}</li>`)}</ul>` },
@@ -236,7 +236,7 @@ function barrierefreiheit() {
       <ul>
         <li><strong>Kamera-Funktionen sind visuell.</strong> Beim Strichcode-Scanner kannst du die Nummer stattdessen von Hand eintippen. Statt des Bräunungswächters hilft der Backwecker mit der Zeit aus dem Rezept.</li>
         <li><strong>Die Karte der Märkte ist eine schematische Zeichnung.</strong> Die Liste darunter enthält dieselben Angaben als Text.</li>
-        <li><strong>Fotos fremder Urheber:</strong> Die Bilder stammen von Wikimedia Commons. Die Alternativtexte haben wir selbst geschrieben.</li>
+        <li><strong>Fotos fremder Urheber:</strong> Die Bilder stammen von Wikimedia Commons und Flickr. Die Alternativtexte haben wir selbst geschrieben.</li>
         <li><strong>Sprachausgabe und Spracherkennung</strong> kommen vom Browser. Wie gut sie klingen oder verstehen, hängt von deinem Gerät und deinem Browser ab.</li>
         <li><strong>Nicht mit Screenreadern auf echten Geräten geprüft.</strong> Es kann Stellen geben, die sich mit einem Screenreader anders anhören als gedacht.</li>
       </ul>` },
@@ -264,9 +264,9 @@ function bildEintrag([id, b]) {
       <dl class="tx-bild-daten">
         <div><dt>Urheber</dt><dd>${urheberKurz(b.urheber)}</dd></div>
         <div><dt>Lizenz</dt><dd>${ext(b.lizenzUrl, b.lizenz)}</dd></div>
-        <div><dt>Quelle</dt><dd>${ext(b.quelle, 'Wikimedia Commons')}</dd></div>
+        <div><dt>Quelle</dt><dd>${ext(b.quelle, /flickr\.com/.test(b.quelle) ? 'Flickr' : 'Wikimedia Commons')}</dd></div>
         <div><dt>Änderung</dt><dd>${b.aenderung}</dd></div>
-        <div><dt>Gehört zu</dt><dd>${name ? html`<a href="#/rezept/${id}">${name}</a>` : 'Stimmungsbild'}</dd></div>
+        <div><dt>Gehört zu</dt><dd>${name ? html`<a href="#/rezept/${id}">${name}</a>` : 'Stimmungsbild'}${b.symbol ? html` – Symbolbild: ${b.symbol}` : ''}</dd></div>
       </dl>
     </div>
   </li>`;

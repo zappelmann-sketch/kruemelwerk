@@ -18,7 +18,7 @@ export function kennzahlen(rezept) {
   const aktiv = rezept.zeiten.arbeit, ruhe = rezept.zeiten.ruhe || 0;
   const zutaten = new Set(zeilen.map((z) => z.z));
   const k = {
-    kcal: n.jeStueck.kcal, kh: n.jeStueck.kh, zucker: n.jeStueck.zucker, fett: n.jeStueck.fett, be: n.be, gewicht: n.stueckgewicht,
+    kcal: n.jeStueck.kcal, unvollstaendig: n.unvollstaendig || [], kh: n.jeStueck.kh, zucker: n.jeStueck.zucker, fett: n.jeStueck.fett, be: n.be, gewicht: n.stueckgewicht,
     allergene: allergene(zeilen), merkmale: merkmale(zeilen), aktiv, ruhe, backen, gesamt: aktiv + ruhe + backen, zutaten,
     suchtext: [rezept.name, rezept.untertitel, rezept.region || '', ...(rezept.tags || []), ...[...zutaten].map((z) => ZUTATEN[z].name)].join(' ').toLowerCase(),
   };

@@ -551,10 +551,10 @@ export async function zeigen(ort, { frage = {} } = {}) {
     const ja = await fragen({ titel: z.endgueltig ? `${z.name} löschen?` : `${z.name} zurücksetzen?`, text: z.text, ja: z.endgueltig ? 'Endgültig löschen' : 'Zurücksetzen', gefahr: true });
     if (!ja) return;
     if (z.id === 'eigene') {
-      // rezeptLoeschen räumt Backplan, Lieblingsrezepte, gemerkte Mengen und das Foto mit auf
+      // räumt Backplan, Lieblingsrezepte, gemerkte Mengen und Tagebuch-Namen mit auf; die Fotos folgen gleich
       try {
         const e = await import('../kern/eigene.js');
-        for (const r of kopie(lesen('eigene.rezepte')) || []) e.rezeptLoeschen(r.id);
+        e.alleRezepteLoeschen();
         await e.fotosAlleLoeschen();
       } catch { /* der Zustand wird gleich trotzdem geleert */ }
       setzen('eigene', kopie(STANDARD.eigene));

@@ -214,7 +214,7 @@ export async function zeigen(ort, { teile, frage }) {
           ? html`<a class="knopf knopf--klein" href="#/eigene/${r.id}">${icon('stift')} Rezept bearbeiten</a> <a class="knopf knopf--klein knopf--leise" href="#/eigene">${icon('liste')} Meine Rezepte</a>`
           : html`<a class="knopf knopf--klein knopf--leise" href="#/eigene/neu?vorlage=${r.id}">${icon('kopieren')} Als eigenes Rezept abwandeln</a>`}</p>
       </div>
-      <div class="rz-bild bildflaeche"${bildFarbe(r.id)}>${icon('plaetzchen')}${bildTag(r.id, { klein: false, alt: bild.alt || `${r.name}, fertig ${r.ofen ? 'gebacken' : 'zubereitet'}`, vorrang: true })}${bild.urheber ? html`<a class="marke marke--bild rz-quelle nicht-drucken" href="#/bildnachweise" title="Bildnachweis ansehen">Foto: ${bild.urheber.replace(/ from .*$/, '')} · ${bild.lizenz}</a>` : ''}</div>
+      <div class="rz-bild bildflaeche"${bildFarbe(r.id)}>${icon('plaetzchen')}${bildTag(r.id, { klein: false, alt: bild.alt || `${r.name}, fertig ${r.ofen ? 'gebacken' : 'zubereitet'}`, vorrang: true })}${bild.urheber ? html`<a class="marke marke--bild rz-quelle nicht-drucken" href="#/bildnachweise" title="${bild.symbol ? `Symbolbild – ${bild.symbol}. ` : ''}Bildnachweis ansehen">${bild.symbol ? 'Symbolbild · ' : ''}Foto: ${bild.urheber.replace(/ from .*$/, '')} · ${bild.lizenz}</a>` : ''}</div>
     </header>
 
     <div class="rz-zeiten">

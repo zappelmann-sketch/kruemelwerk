@@ -28,7 +28,7 @@ const LAGER_ORT = 'In einer gut schließenden Dose, kühl und trocken.';
 // Steuerzeichen raus, Leerraum glätten, kürzen. Zeilenumbrüche bleiben nur im Langtext.
 const text = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim() : '');
 const zahl = (v, min, max, sonst = null) => {
-  if (v == null || v === '' || typeof v === 'boolean') return sonst;
+  if (v == null || v === '' || (typeof v !== 'number' && typeof v !== 'string')) return sonst;   // Objekte aus präparierten Dateien nie umwandeln
   const n = typeof v === 'string' ? Number(v.trim().replace(',', '.')) : Number(v);
   return Number.isFinite(n) && n >= min && n <= max ? n : sonst;
 };
@@ -66,7 +66,7 @@ export function zutatFertigen(roh) {
   const n = istObjekt(roh.naehr) ? roh.naehr : {};
   const naehrDa = NAEHR_NOETIG.every((f) => zahl(n[f], 0, f === 'kcal' ? 900 : 100) != null);
   const zt = {
-    name, regal: Object.hasOwn(REGALE, roh.regal) && roh.regal !== 'haus' ? roh.regal : 'back', einheit,
+    name, regal: typeof roh.regal === 'string' && Object.hasOwn(REGALE, roh.regal) && roh.regal !== 'haus' ? roh.regal : 'back', einheit,
     naehr: Object.fromEntries(NAEHR_FELDER.map((f) => [f, naehrDa ? zahl(n[f], 0, f === 'kcal' ? 900 : 100, 0) : 0])),
     kurz: name, eigen: true,
   };
@@ -76,7 +76,9 @@ export function zutatFertigen(roh) {
   if (al.length) zt.al = al;
   const m = [...new Set(liste(roh.m, 20).filter((x) => typeof x === 'string' && Object.hasOwn(MERKMALE_EIGEN, x)))];
   if (m.length) zt.m = m;
-  if (roh.alBekannt !== true) zt.ohneAngaben = true;
+  // Bestätigt ist nur, was vollständig verstanden wurde: Ein unbekanntes Kürzel („Gluten“, „nuesse“) darf nicht still wegfallen
+  const verstanden = (v, erlaubt) => v == null || (Array.isArray(v) && v.length <= 20 && v.every((x) => typeof x === 'string' && Object.hasOwn(erlaubt, x)));
+  if (roh.alBekannt !== true || !verstanden(roh.al, ALLERGENE) || !verstanden(roh.m, MERKMALE_EIGEN)) zt.ohneAngaben = true;
   if (!naehrDa) zt.ohneNaehr = true;
   return zt;
 }
@@ -202,14 +204,9 @@ export function rezeptFertigen(roh) {
   if (reife != null) r.lagerung.reife = reife;
   const frieren = text(lager.einfrieren, GRENZEN.lagerOrt);
   if (frieren) r.lagerung.einfrieren = frieren;
-  const anpassung = {};
-  for (const a of ANPASSUNGEN) {
-    const x = istObjekt(q.anpassung) ? q.anpassung[a] : null;
-    if (istObjekt(x) && typeof x.ok === 'boolean') anpassung[a] = { ok: x.ok, hinweis: text(x.hinweis, GRENZEN.loesung) };
-  }
-  r.anpassung = anpassung;
-  const hinweise = liste(q.hinweise, 6).map((t) => text(t, GRENZEN.zusatz)).filter(Boolean);
-  if (hinweise.length) r.hinweise = hinweise;
+  // Aussagen wie „glutenfrei gelingt“ (anpassung) und Gesundheitshinweise (hinweise) gehören zu erprobten, mitgebrachten Rezepten.
+  // In eigenen Rezepten könnte sie niemand sehen oder ändern, und eine fremde Datei könnte damit etwas versprechen – also nie übernehmen.
+  r.anpassung = {};
   const tags = new Set(liste(q.tags, 20).filter((t) => TAGS.includes(t)));
   if (ofen) tags.delete('ohne-backen'); else tags.add('ohne-backen');
   r.tags = TAGS.filter((t) => tags.has(t));
@@ -284,7 +281,8 @@ export function dateiLesen(inhalt) {
   for (const [id, roh] of Object.entries(istObjekt(o.zutaten) ? o.zutaten : {}).slice(0, 80)) {
     if (!istEigeneId(id)) continue;
     const z = zutatSaeubern(roh);
-    if (z) zutaten[id] = z;
+    // Allergene bestätigt nur, wer das Etikett selbst gesehen hat – nicht die Datei
+    if (z) zutaten[id] = { ...z, alBekannt: false };
   }
   return { rezept: o.rezept, zutaten, foto: typeof o.foto === 'string' && o.foto.length < DATEI_GRENZE && FOTO_MUSTER.test(o.foto) ? o.foto : null };
 }

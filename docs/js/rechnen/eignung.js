@@ -68,6 +68,9 @@ function befunde(p, z, rezept) {
   if (p.laktose && (zt.lak || 0) >= RW.laktosefrei) aus.push({ stufe: 'stoert', art: 'laktose' });
   // Eigene Zutaten: Hat niemand Allergene und Merkmale bestätigt, kann kein Profil „passt“ sagen, das sich auf sie stützt.
   if (zt.ohneAngaben && ((p.allergene || []).length || Object.keys(p.merkmale || {}).length || Object.keys(p.achtung || {}).length || p.laktose)) aus.push({ stufe: 'achtung', art: 'unbekannt', a: 'angaben' });
+  // Auch eine bestätigte eigene Zutat kennt nur Allergene und die Merkmale aus EIGEN_ERFRAGT. Fragt das Profil nach mehr
+  // (Fruchtzucker, Histamin, ganze Nüsse, rohes Ei, Farbstoffe, Cumarin), bleibt das offen – also nie „passt“.
+  else if (zt.eigen && fragtMehr(p)) aus.push({ stufe: 'achtung', art: 'unbekannt', a: 'eigen' });
   else if (zt.eigen && p.laktose && al.includes('milch')) aus.push({ stufe: 'achtung', art: 'unbekannt', a: 'laktose' });
   // „Nicht vegan: Butter“ sagt schon alles – „Enthält Milch: Butter“ wäre doppelt.
   if (aus.some((b) => b.stufe === 'nein' && b.art === 'merkmal')) return aus.filter((b) => !(b.stufe === 'nein' && b.art === 'allergen'));
@@ -219,8 +222,9 @@ function profilPruefen(p, ctx) {
       kurz.achtung ||= `${namen} prüfen`;
     } else if (g.art === 'unbekannt') {
       achtungS.push(g.a === 'laktose' ? `Wie viel Laktose in ${namen} steckt, weiß Krümelwerk nicht – das Etikett sagt es.`
-        : `Für ${namen} (eigene Zutat) sind keine Allergene und Inhaltsstoffe bestätigt – prüf das Etikett, bevor du dich auf diese Einschätzung verlässt.`);
-      kurz.achtung ||= `Angaben fehlen (${namen})`;
+        : g.a === 'eigen' ? `Von ${namen} (eigene Zutat) kennt Krümelwerk nur Allergene und die Angaben, die du eingetragen hast. Ob die Zutat für dieses Profil eine Rolle spielt, sagt dir das Etikett.`
+          : `Für ${namen} (eigene Zutat) sind keine Allergene und Inhaltsstoffe bestätigt – prüf das Etikett, bevor du dich auf diese Einschätzung verlässt.`);
+      kurz.achtung ||= g.a === 'eigen' ? `Eigene Zutat prüfen (${namen})` : `Angaben fehlen (${namen})`;
     } else {
       achtungS.push(erstGross(p.achtung[g.m].replace('{z}', namen)));
       kurz.achtung ||= namen;
@@ -348,6 +352,12 @@ function auswerten(rezept, profile, anpassen) {
 
 // Zwischenspeicher je Rezept und Profilzustand – die Startseite fragt 36 Rezepte bei jedem Zeichnen zweimal.
 const speicher = new Map();
+
+/** Merkmale, die die Maske für eigene Zutaten abfragt (dieselben wie MERKMALE_EIGEN in rechnen/eigene.js). */
+export const EIGEN_ERFRAGT = ['tier', 'honig', 'alkohol', 'zucker', 'gelatine'];
+function fragtMehr(p) {
+  return !!(p.rohesEi || p.cumarin) || [...Object.keys(p.merkmale || {}), ...Object.keys(p.achtung || {})].some((k) => !EIGEN_ERFRAGT.includes(k));
+}
 
 /** Passt das Rezept zum Profil? Ohne eingeschaltete Profile immer „passt“. */
 export function bewerten(rezept, profil) {

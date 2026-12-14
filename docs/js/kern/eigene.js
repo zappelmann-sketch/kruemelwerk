@@ -17,14 +17,14 @@ let stand = [];
 function einhaengen() {
   const e = lesen('eigene') || {};
   const zutaten = {};
-  for (const [id, zt] of Object.entries(e.zutaten || {})) { if (!istEigeneId(id)) continue; const fertig = zutatFertigen(zt); if (fertig) zutaten[id] = fertig; }
+  for (const [id, zt] of Object.entries(e.zutaten || {})) { if (!istEigeneId(id)) continue; let fertig = null; try { fertig = zutatFertigen(zt); } catch { fertig = null; /* unbrauchbarer Eintrag aus einer Sicherung: überspringen */ } if (fertig) zutaten[id] = fertig; }
   eigeneZutatenSetzen(zutaten);
   const neu = [], fertige = [], gesehen = new Set();
   for (const r of Array.isArray(e.rezepte) ? e.rezepte : []) {
     if (!r || !istEigeneId(r.id) || gesehen.has(r.id)) continue;
     gesehen.add(r.id);
     let b;
-    try { b = rezeptBereiten(r); } catch (fehler) { b = { rezept: { name: String(r.name || '') }, fehler: [{ feld: '', text: `Das Rezept lässt sich nicht lesen (${fehler.message}).` }], hinweise: [] }; }
+    try { b = rezeptBereiten(r); } catch (fehler) { b = { rezept: { name: typeof r.name === 'string' ? r.name : '' }, fehler: [{ feld: '', text: `Das Rezept lässt sich nicht lesen (${fehler.message}).` }], hinweise: [] }; }
     neu.push({ id: r.id, name: b.rezept.name || 'Ohne Namen', rezept: b.fehler.length ? null : b.rezept, fehler: b.fehler, hinweise: b.hinweise, geaendert: r.geaendert || '' });
     if (!b.fehler.length) fertige.push(b.rezept);
   }
@@ -223,7 +223,29 @@ export function rezeptLoeschen(id) {
   if (favoriten.includes(id)) setzen('favoriten', favoriten.filter((f) => f !== id));
   for (const pfad of ['mengen', 'backen']) { const o = lesen(pfad) || {}; if (Object.hasOwn(o, id)) { const k = { ...o }; delete k[id]; setzen(pfad, k); } }
   fotoLoeschen(id).catch(() => {});
+  // Ein Entwurf, der dieses Rezept bearbeitet, würde es beim Speichern wieder anlegen
+  const entwurf = lesen('eigene.entwurf');
+  if (entwurf && entwurf.bearbeitet === id) { setzen('eigene.entwurf', null); fotoLoeschen(ENTWURF).catch(() => {}); }
   return true;
+}
+
+/** Löscht alle eigenen Rezepte in einem Durchgang (Einstellungen) – einzeln gelöscht würde jedes Mal alles neu berechnet. */
+export function alleRezepteLoeschen() {
+  const namen = new Map((lesen('eigene.rezepte') || []).filter((r) => r && typeof r.id === 'string').map((r) => [r.id, typeof r.name === 'string' ? r.name : '']));
+  if (!namen.size) return 0;
+  const tagebuch = lesen('tagebuch') || [];
+  if (tagebuch.some((t) => t && namen.has(t.rezept))) setzen('tagebuch', tagebuch.map((t) => (t && namen.has(t.rezept) ? { ...t, name: namen.get(t.rezept) } : t)));
+  const plan = lesen('plan') || [];
+  if (plan.some((p) => p && namen.has(p.rezept))) setzen('plan', plan.filter((p) => !(p && namen.has(p.rezept))));
+  const favoriten = lesen('favoriten') || [];
+  if (favoriten.some((f) => namen.has(f))) setzen('favoriten', favoriten.filter((f) => !namen.has(f)));
+  for (const pfad of ['mengen', 'backen']) {
+    const o = lesen(pfad) || {};
+    const rest = Object.fromEntries(Object.entries(o).filter(([id]) => !namen.has(id)));
+    if (Object.keys(rest).length !== Object.keys(o).length) setzen(pfad, rest);
+  }
+  setzen('eigene.rezepte', []);
+  return namen.size;
 }
 
 /** Kopie eines eigenen Rezepts samt Foto. → Kennung der Kopie oder '' */
