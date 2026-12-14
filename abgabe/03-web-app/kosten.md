@@ -2,11 +2,11 @@
 
 Automatisch aus den Sitzungsprotokollen von Claude Code erzeugt (`node tools/protokoll.mjs`).
 
-Zeitraum: 13.12.2026, 19:16 bis 14.12.2026, 07:49 Uhr
+Zeitraum: 13.12.2026, 19:16 bis 14.12.2026, 08:13 Uhr
 
 | Wer | Modell | Anfragen | Eingabe | Cache geschrieben | Cache gelesen | Ausgabe | Kosten |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Leitung | Claude Fable 5.2 | 436 | 896 | 2.155.534 | 95.573.592 | 1.011.627 | 94,08 $ |
+| Leitung | Claude Fable 5.2 | 487 | 998 | 2.239.303 | 111.349.451 | 1.063.339 | 100,64 $ |
 | Agent „bilder“ | Claude Sonnet 5.5 | 95 | 190 | 191.019 | 12.142.173 | 40.976 | 2,10 $ |
 | Agent „preise“ | Claude Sonnet 5.5 | 51 | 102 | 236.222 | 7.719.533 | 64.223 | 2,00 $ |
 | Agent „gesundheit“ | Claude Sonnet 5.5 | 12 | 24 | 128.697 | 878.159 | 24.590 | 0,66 $ |
@@ -29,7 +29,7 @@ Zeitraum: 13.12.2026, 19:16 bis 14.12.2026, 07:49 Uhr
 | Agent „review-b“ | Claude Opus 5.5 | 114 | 234 | 429.340 | 27.905.240 | 129.501 | 10,32 $ |
 | Agent „review-c“ | Claude Opus 5.5 | 89 | 188 | 425.362 | 21.724.838 | 113.850 | 8,75 $ |
 | Agent „review-d“ | Claude Opus 5.5 | 109 | 226 | 461.316 | 20.040.223 | 117.451 | 8,66 $ |
-| **Summe** | | **1.945** | **3.998** | **10.342.776** | **385.031.632** | **3.878.773** | **239,06 $** |
+| **Summe** | | **1.996** | **4.100** | **10.426.545** | **400.807.491** | **3.930.485** | **245,63 $** |
 
 Alle Zahlen sind Token. „Kosten“ ist der Listenpreis der Anthropic-API für genau diesen Verbrauch – gearbeitet wurde in Claude Code,
 abgerechnet wird dort über das Abo des Nutzers, nicht nach dieser Tabelle. Der Betrag zeigt, was dieselbe Arbeit über die API gekostet hätte.
