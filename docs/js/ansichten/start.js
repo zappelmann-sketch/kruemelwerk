@@ -1,7 +1,8 @@
 // Startseite: Bühne mit Suche und Adventszähler, darunter alle Rezepte mit Filtern.
 import { html, icon, an, $, entprellen, ansagen } from '../kern/dom.js';
 import { lesen, setzen, aendern, abonnieren } from '../kern/speicher.js';
-import { REZEPTE } from '../daten/rezepte/index.js';
+import { REZEPTE, EINGEBAUT } from '../daten/rezepte/index.js';
+import { bildTag, bildFarbe } from '../kern/eigene.js';
 import { BILDER } from '../daten/bildnachweise.js';
 import { KATEGORIEN, LAENDER, SCHWIERIGKEIT } from '../daten/begriffe.js';
 import { kennzahlen, glaetten, passtZuSuche } from '../rechnen/kennzahlen.js';
@@ -9,7 +10,7 @@ import { bewerten, STUFEN } from '../rechnen/eignung.js';
 import { dauer, zahl } from '../rechnen/mengen.js';
 
 // Die Filter bleiben erhalten, solange die App offen ist – wer aus einem Rezept zurückkommt, findet seine Auswahl wieder.
-const filter = { text: '', kategorie: '', land: '', art: '', sortierung: 'empfohlen', favoriten: false, passend: false };
+const filter = { text: '', kategorie: '', land: '', art: '', sortierung: 'empfohlen', favoriten: false, passend: false, eigene: false };
 
 // Wegweiser am Ende der Startseite: Adresse, Stimmungsbild, Titel, ein Satz dazu.
 const WEGE = [
@@ -75,13 +76,15 @@ function karte(r, k, favoriten, profil) {
   const s = urteil ? STUFEN[urteil.stufe] : null;
   const fav = favoriten.includes(r.id);
   return html`<li><article class="rezeptkarte">
-    <div class="rezeptkarte-bild bildflaeche"${BILDER[r.id] ? html` style="background-color:${BILDER[r.id].farbe}"` : ''}>${icon('plaetzchen')}<img src="bilder/rezepte/${r.id}-k.webp" alt="" width="640" height="480" loading="lazy" decoding="async" data-ersatz></div>
+    <div class="rezeptkarte-bild bildflaeche"${bildFarbe(r.id)}>${icon('plaetzchen')}${bildTag(r.id)}</div>
     <div class="rezeptkarte-oben">
       ${s ? html`<span class="marke marke--bild marke--${s.marke}">${icon(s.icon)} ${s.name}</span>` : html`<span></span>`}
       <button type="button" class="herz" data-herz="${r.id}" aria-pressed="${fav}" aria-label="${r.name} als Lieblingsrezept merken">${icon('herz')}</button>
     </div>
     <div class="rezeptkarte-inhalt">
-      <span class="land">${land.name}${r.region ? html` · ${r.region}` : ''}</span>
+      ${r.eigen
+    ? html`<span class="land land--eigen"><span class="rezeptkarte-eigen">${icon('notiz')} Eigenes Rezept</span><span>${land.name}${r.region ? html` · ${r.region}` : ''}</span></span>`
+    : html`<span class="land">${land.name}${r.region ? html` · ${r.region}` : ''}</span>`}
       <h3 class="rezeptkarte-titel"><a href="#/rezept/${r.id}"${land.sprache !== 'de' ? html` lang="${land.sprache}"` : ''}>${r.name}</a></h3>
       <p class="rezeptkarte-unter">${r.untertitel}</p>
       <div class="rezeptkarte-daten">
@@ -101,19 +104,26 @@ function auswahl() {
     if (filter.land && r.land !== filter.land) return false;
     if (filter.art && !ARTEN[filter.art][1](r, k)) return false;
     if (filter.favoriten && !favoriten.includes(r.id)) return false;
+    if (filter.eigene && !r.eigen) return false;
     if (filter.passend && profil.aktiv.length && ['nein'].includes(bewerten(r, profil).stufe)) return false;
     if (worte.length && !passtZuSuche(k.suchtext + ' ' + LAENDER[r.land].name + ' ' + KATEGORIEN[r.kategorie].lang, worte)) return false;
     return true;
   });
   const s = SORTIERUNG[filter.sortierung][1];
   if (s) liste = [...liste].sort(s);
+  else liste = [...liste.filter((x) => x.r.eigen), ...liste.filter((x) => !x.r.eigen)];      // empfohlen: die eigenen Rezepte zuerst
   return { liste, favoriten, profil };
 }
 
-const aktiveFilter = () => !!(filter.text || filter.kategorie || filter.land || filter.art || filter.favoriten || filter.passend);
+const aktiveFilter = () => !!(filter.text || filter.kategorie || filter.land || filter.art || filter.favoriten || filter.passend || filter.eigene);
 
 export async function zeigen(ort) {
-  const laender = [...new Set(REZEPTE.map((r) => r.land))];
+  // Länder für die Auswahl: Deutschland, Österreich und die Schweiz vorn, der Rest nach dem Alphabet
+  const VORN = ['DE', 'AT', 'CH'];
+  const laender = [...new Set(REZEPTE.map((r) => r.land))].sort((a, b) => (VORN.indexOf(a) + 1 || 9) - (VORN.indexOf(b) + 1 || 9) || LAENDER[a].name.localeCompare(LAENDER[b].name, 'de'));
+  const mitgebracht = REZEPTE.slice(0, EINGEBAUT);
+  const hatEigene = REZEPTE.length > EINGEBAUT;
+  if (!hatEigene) filter.eigene = false;
   const profilAn = lesen('profil.aktiv').length > 0;
   filter.passend = profilAn && !!lesen('profil.nurPassende');   // derselbe Schalter wie in „Mein Profil“
   ort.innerHTML = html`
@@ -122,7 +132,7 @@ export async function zeigen(ort) {
       <div>
         <p class="vorzeile">Krümelwerk · Die Plätzchen-Werkstatt</p>
         <h1 id="start-titel" tabindex="-1">Was duftet heute <em>aus deinem Ofen?</em></h1>
-        <p class="buehne-text">${REZEPTE.length} Weihnachtsplätzchen aus ${laender.length} Ländern – aufs Gramm genau für 20 oder 2000 Stück. Mit Einkaufsliste, Preisen, Backwecker und Krümel, der dich Schritt für Schritt begleitet.</p>
+        <p class="buehne-text">${mitgebracht.length} Weihnachtsplätzchen aus ${new Set(mitgebracht.map((r) => r.land)).size} Ländern – aufs Gramm genau für 20 oder 2000 Stück. Mit Einkaufsliste, Preisen, Backwecker und Krümel, der dich Schritt für Schritt begleitet.</p>
         <form class="suche" role="search" data-suche>
           ${icon('suche')}
           <label class="nur-vorlesen" for="such">Rezepte, Zutaten oder Länder suchen</label>
@@ -139,7 +149,7 @@ export async function zeigen(ort) {
     </div>
   </section>
   <section class="huelle abschnitt" aria-labelledby="liste-titel">
-    <div class="abschnitt-kopf"><h2 id="liste-titel">Alle Rezepte</h2></div>
+    <div class="abschnitt-kopf"><h2 id="liste-titel">Alle Rezepte</h2><a class="knopf knopf--klein st-neu" href="#/eigene/neu">${icon('plus')} Eigenes Rezept anlegen</a></div>
     <div class="filter">
       <div class="chips chips--rollen" role="group" aria-label="Gebäckart">
         <button type="button" class="chip" data-kat="" aria-pressed="${!filter.kategorie}">Alle</button>
@@ -150,12 +160,19 @@ export async function zeigen(ort) {
         <select class="auswahl" data-wahl="art" aria-label="Besonderheit"><option value="">Alle Anlässe</option>${Object.entries(ARTEN).map(([id, a]) => html`<option value="${id}"${filter.art === id ? roh_sel : ''}>${a[0]}</option>`)}</select>
         <select class="auswahl" data-wahl="sortierung" aria-label="Sortierung">${Object.entries(SORTIERUNG).map(([id, s]) => html`<option value="${id}"${filter.sortierung === id ? roh_sel : ''}>${id === 'empfohlen' ? 'Sortierung: empfohlen' : s[0]}</option>`)}</select>
         <button type="button" class="chip" data-schalter="favoriten" aria-pressed="${filter.favoriten}">${icon('herz')} Lieblinge</button>
+        ${hatEigene ? html`<button type="button" class="chip" data-schalter="eigene" aria-pressed="${filter.eigene}">${icon('notiz')} Meine Rezepte</button>` : ''}
         ${profilAn ? html`<button type="button" class="chip" data-schalter="passend" aria-pressed="${filter.passend}">${icon('herzpuls')} Passt zu meinem Profil</button>` : ''}
       </div>
     </div>
     <p class="treffer" id="treffer" role="status"></p>
     <ul class="rezeptliste" id="liste" role="list"></ul>
     <div id="nichts" hidden></div>
+    <aside class="karte karte--polster st-eigen" aria-labelledby="eigen-titel">
+      ${icon('notiz')}
+      <div><h3 id="eigen-titel">Dein Familienrezept fehlt?</h3>
+        <p>Trag es selbst ein – mit Zutaten, Schritten und Foto. Danach rechnet Krümelwerk es um wie jedes andere: Mengen, Einkaufsliste, Backplan, Nährwerte, Backmodus. Es bleibt auf deinem Gerät.</p></div>
+      <p class="st-eigen-knoepfe"><a class="knopf knopf--haupt" href="#/eigene/neu">${icon('plus')} Eigenes Rezept anlegen</a>${hatEigene ? html` <a class="knopf" href="#/eigene">${icon('liste')} Meine Rezepte</a>` : ''}</p>
+    </aside>
   </section>
   <section class="huelle abschnitt st-wege" aria-labelledby="wege-titel">
     <div class="abschnitt-kopf"><h2 id="wege-titel">Die ganze Werkstatt</h2><p class="leise st-wege-satz">Mehr als Rezepte: Krümelwerk begleitet dich vom Einkauf bis zur Dose.</p></div>
@@ -195,7 +212,7 @@ export async function zeigen(ort) {
     an(ort, 'input', '#such', entprellen((e, i) => { filter.text = i.value; zeichnen(); }, 160)),
     an(ort, 'submit', '[data-suche]', (e) => { e.preventDefault(); filter.text = $('#such', ort).value; zeichnen(); $('#liste-titel', ort).scrollIntoView({ block: 'start' }); }),
     an(ort, 'click', '[data-zurueck]', () => {
-      Object.assign(filter, { text: '', kategorie: '', land: '', art: '', favoriten: false, passend: false });
+      Object.assign(filter, { text: '', kategorie: '', land: '', art: '', favoriten: false, passend: false, eigene: false });
       if (lesen('profil.nurPassende')) setzen('profil.nurPassende', false);
       $('#such', ort).value = ''; for (const s of ort.querySelectorAll('[data-wahl]')) s.value = filter[s.dataset.wahl];
       for (const b of ort.querySelectorAll('[data-schalter]')) b.setAttribute('aria-pressed', 'false');
@@ -209,6 +226,7 @@ export async function zeigen(ort) {
       if (filter.favoriten && !an_) zeichnen();
     }),
     abonnieren('profil', zeichnen),
+    abonnieren('eigene.rezepte', zeichnen),
   ];
   return { titel: 'Krümelwerk', aufraeumen: () => ab.forEach((f) => f()), aktiveFilter };
 }

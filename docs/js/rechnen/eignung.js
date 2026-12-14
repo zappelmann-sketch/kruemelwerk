@@ -66,6 +66,9 @@ function befunde(p, z, rezept) {
   for (const mk of Object.keys(p.merkmale || {})) if (m.includes(mk)) aus.push({ stufe: 'nein', art: 'merkmal', m: mk });
   for (const mk of Object.keys(p.achtung || {})) if (m.includes(mk)) aus.push({ stufe: 'achtung', art: 'merkmal', m: mk });
   if (p.laktose && (zt.lak || 0) >= RW.laktosefrei) aus.push({ stufe: 'stoert', art: 'laktose' });
+  // Eigene Zutaten: Hat niemand Allergene und Merkmale bestätigt, kann kein Profil „passt“ sagen, das sich auf sie stützt.
+  if (zt.ohneAngaben && ((p.allergene || []).length || Object.keys(p.merkmale || {}).length || Object.keys(p.achtung || {}).length || p.laktose)) aus.push({ stufe: 'achtung', art: 'unbekannt', a: 'angaben' });
+  else if (zt.eigen && p.laktose && al.includes('milch')) aus.push({ stufe: 'achtung', art: 'unbekannt', a: 'laktose' });
   // „Nicht vegan: Butter“ sagt schon alles – „Enthält Milch: Butter“ wäre doppelt.
   if (aus.some((b) => b.stufe === 'nein' && b.art === 'merkmal')) return aus.filter((b) => !(b.stufe === 'nein' && b.art === 'allergen'));
   return aus;
@@ -214,6 +217,10 @@ function profilPruefen(p, ctx) {
     } else if (g.art === 'weich') {
       achtungS.push(g.text);
       kurz.achtung ||= `${namen} prüfen`;
+    } else if (g.art === 'unbekannt') {
+      achtungS.push(g.a === 'laktose' ? `Wie viel Laktose in ${namen} steckt, weiß Krümelwerk nicht – das Etikett sagt es.`
+        : `Für ${namen} (eigene Zutat) sind keine Allergene und Inhaltsstoffe bestätigt – prüf das Etikett, bevor du dich auf diese Einschätzung verlässt.`);
+      kurz.achtung ||= `Angaben fehlen (${namen})`;
     } else {
       achtungS.push(erstGross(p.achtung[g.m].replace('{z}', namen)));
       kurz.achtung ||= namen;
@@ -304,6 +311,13 @@ function profilPruefen(p, ctx) {
     } else if (zeilen.some((r) => EIER.includes(r.z) || ZUTATEN[r.z].regal === 'mehl')) {
       schlussS.push('Durchgebacken ist alles unbedenklich; rohen Teig mit Ei oder Mehl bitte nicht naschen.');
     }
+  }
+
+  // Fehlen Nährwerte eigener Zutaten, sind alle Zahlen zu niedrig – das gehört zu jedem Profil, das mit Zahlen arbeitet.
+  if ((p.diabetes || p.herz) && ctx.n.unvollstaendig.length) {
+    extraS.push(`Für ${aufzaehlen(ctx.n.unvollstaendig)} sind keine Nährwerte hinterlegt – die Zahlen sind deshalb zu niedrig.`);
+    stufe = schlimmer(stufe, 'achtung');
+    kurz.achtung ||= 'Nährwerte unvollständig';
   }
 
   // 4. Freundliche Bestätigung, Zusatzinfos und feste Sätze

@@ -11,6 +11,7 @@ export const ZIELE = {
   e: { pfad: 'einkauf', name: 'Einkauf' },
   o: { pfad: 'ofen', name: 'Ofen & Wecker' },
   f: { pfad: 'familie', name: 'Familie' },
+  m: { pfad: 'eigene', name: 'Meine Rezepte' },
   t: { pfad: 'tagebuch', name: 'Backtagebuch' },
   s: { pfad: 'einstellungen', name: 'Einstellungen' },
   h: { pfad: 'hilfe', name: 'Hilfe' },

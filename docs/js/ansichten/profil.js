@@ -20,7 +20,8 @@ const STUFE_ERKLAERUNG = {
   achtung: 'Etwas verdient einen Blick: Spuren, Mengen oder Zutaten, die nicht jeder verträgt.',
   nein: 'Enthält etwas, das sich nicht gleichwertig ersetzen lässt.',
 };
-const ZIMT_REZEPTE = REZEPTE.filter((r) => cumarin(r).mg > 0).sort((a, b) => cumarin(b).mg - cumarin(a).mg);
+// Bei jedem Aufruf neu: Eigene Rezepte können dazukommen, während die App offen ist.
+const zimtRezepte = () => REZEPTE.filter((r) => cumarin(r).mg > 0).sort((a, b) => cumarin(b).mg - cumarin(a).mg);
 const fremd = (r) => (LAENDER[r.land] && LAENDER[r.land].sprache !== 'de' ? LAENDER[r.land].sprache : null);
 const rezeptLink = (r) => html`<a href="#/rezept/${r.id}"${fremd(r) ? html` lang="${fremd(r)}"` : ''}>${r.name}</a>`;
 const zahlText = (z) => REIHENFOLGE.filter((s) => z[s]).map((s) => `${z[s]} ${STUFE_TEXT[s](z[s])}`).join(', ');
@@ -78,7 +79,7 @@ function bilanzHtml(profil, offen) {
 }
 
 function cumarinZeilen() {
-  return html`${ZIMT_REZEPTE.map((r) => {
+  return html`${zimtRezepte().map((r) => {
     const c = cumarin(r);
     const n = stueckBisTagesmenge(r, gewichtKg, c);
     const knapp = n <= 6;

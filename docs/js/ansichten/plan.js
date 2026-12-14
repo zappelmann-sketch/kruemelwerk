@@ -6,7 +6,7 @@ import { lesen, setzen, aendern, abonnieren, neueId } from '../kern/speicher.js'
 import { kuechenEinstellungen } from '../kern/einstellungen.js';
 import { REZEPTE, REZEPT } from '../daten/rezepte/index.js';
 import { KATEGORIEN, LAENDER } from '../daten/begriffe.js';
-import { BILDER } from '../daten/bildnachweise.js';
+import { bildTag, bildFarbe } from '../kern/eigene.js';
 import { KETTEN } from '../daten/preise.js';
 import { dauer, geld, zahl } from '../rechnen/mengen.js';
 import { kosten, STROM } from '../rechnen/kosten.js';
@@ -110,10 +110,9 @@ function sorteHtml(p, L) {
   const stueck = klemmen(p.stueck);
   const kw = kennwerte(r, stueck, L.opt);
   const ko = kostenVon(r, stueck, L.e);
-  const bild = BILDER[r.id] || {};
   const d = domId(p.id);
   return html`<li class="bp-sorte" aria-labelledby="bp-s-${d}">
-    <div class="bp-sorte-bild bildflaeche"${bild.farbe ? html` style="background-color:${bild.farbe}"` : ''}>${icon('plaetzchen')}<img src="bilder/rezepte/${r.id}-k.webp" alt="" width="640" height="480" loading="lazy" decoding="async" data-ersatz></div>
+    <div class="bp-sorte-bild bildflaeche"${bildFarbe(r.id)}>${icon('plaetzchen')}${bildTag(r.id)}</div>
     <div class="bp-sorte-kopf">
       <h3 class="bp-sorte-titel" id="bp-s-${d}"><a class="tippbar" href="#/rezept/${r.id}?stueck=${stueck}" data-fokus="link-${p.id}">${r.name}</a></h3>
       <p class="bp-marken">${fuerMarke(p)}${eignungMarke(r)}<span class="marke">${KATEGORIEN[r.kategorie]?.name || ''}</span></p>
@@ -132,7 +131,7 @@ function sorteHtml(p, L) {
       <div><dt>${icon('blech')} Bleche</dt><dd>${r.ofen ? html`${bleche(kw.bleche)}<small>${kw.durchgaenge === 1 ? 'in 1 Durchgang' : `in ${zahl(kw.durchgaenge)} Durchgängen`}</small>` : 'ohne Ofen'}</dd></div>
       <div><dt>${icon('haende')} Arbeit</dt><dd>${fest(dauer(kw.arbeit))}<small>ungefähr</small></dd></div>
       <div><dt>${icon('sanduhr')} Ruhen</dt><dd>${kw.ruhe ? fest(dauer(kw.ruhe)) : '–'}${kw.vortag ? html`<small>Teig ${kw.vortag === 1 ? 'am Vortag' : `${kw.vortag} Tage vorher`}</small>` : ''}</dd></div>
-      <div><dt>${icon('flamme')} Backen</dt><dd>${kw.ofen ? fest(dauer(kw.ofen)) : '–'}<small>im Ofen</small></dd></div>
+      <div><dt>${icon('flamme')} Backen</dt><dd>${kw.ofen ? fest(dauer(kw.ofen)) : 'entfällt'}<small>${kw.ofen ? 'im Ofen' : 'ohne Backen'}</small></dd></div>
       <div><dt>${icon('euro')} Kosten</dt><dd>≈ ${fest(geld(ko.gesamt))}<small>${ko.unsicher ? 'grob geschätzt' : 'Richtpreise'}</small></dd></div>
     </dl>
     <div class="bp-sorte-fuss"><button type="button" class="knopf knopf--leise knopf--gefahr" data-weg="${p.id}" data-fokus="weg-${p.id}">${icon('muell')} Entfernen<span class="nur-vorlesen">: ${r.name}</span></button></div>

@@ -43,6 +43,9 @@ export const STANDARD = {
   familie: { name: '', theke: null, eingang: [], ausgang: [] },
   orden: {},
   gesehen: {},
+  // Eigene Rezepte dieses Geräts: rezepte in der Form der eingebauten (Kennung „mein-…“), zutaten = eigene Zutaten je Kennung,
+  // entwurf = Zwischenstand der Eingabemaske. Die Fotos dazu liegen in der IndexedDB des Browsers (kern/eigene.js).
+  eigene: { rezepte: [], zutaten: {}, entwurf: null },
 };
 
 const kopie = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
@@ -66,7 +69,7 @@ function mischen(basis, neu) {
 }
 
 // Listen, auf die sich die Ansichten verlassen: Einträge mit falscher Form fliegen heraus, bevor sie etwas zum Absturz bringen.
-const OBJEKT_LISTEN = ['plan', 'wecker', 'tagebuch', 'familie.eingang', 'familie.ausgang', 'liste.eigene'];
+const OBJEKT_LISTEN = ['plan', 'wecker', 'tagebuch', 'familie.eingang', 'familie.ausgang', 'liste.eigene', 'eigene.rezepte'];
 const TEXT_LISTEN = ['favoriten', 'profil.aktiv'];
 function bereinigen(z) {
   const eltern = (pfad) => { const t = pfad.split('.'); const letzter = t.pop(); return [t.reduce((o, k) => o[k], z), letzter]; };
@@ -78,6 +81,8 @@ function bereinigen(z) {
     && Number.isFinite(w.dauer) && w.dauer > 0 && Number.isFinite(w.ende) && Number.isFinite(w.rest));
   z.planung.tage = z.planung.tage.filter((t) => Number.isInteger(t) && t >= 0 && t <= 6);
   if (!istObjekt(z.planung.termine)) z.planung.termine = {};
+  z.eigene.rezepte = z.eigene.rezepte.filter((r) => typeof r.id === 'string' && r.id.startsWith('mein-')).slice(0, 300);
+  z.eigene.zutaten = Object.fromEntries(Object.entries(z.eigene.zutaten).filter(([id, zt]) => id.startsWith('mein-') && istObjekt(zt)).slice(0, 300));
   z.v = STANDARD.v;
   return z;
 }
@@ -137,15 +142,18 @@ export const speicherVerfuegbar = () => speicherGeht;
 export const sichern = () => { if (warten) { clearTimeout(warten); schreiben(); } };
 
 /** Alles als Datei-Inhalt (Sicherung) bzw. aus einer Sicherung zurückholen. */
+// Obergrenze einer Sicherung in Zeichen: Ohne Fotos bleibt sie weit unter 1 MB; jedes Foto eines eigenen Rezepts bringt rund 0,3 MB mit.
+export const SICHERUNG_GRENZE = 48000000;
 /** Sicherung als Text. Laufende Wecker gehören nicht hinein: Sie wären beim Einspielen längst abgelaufen. */
-export function exportieren() { return JSON.stringify({ app: 'kruemelwerk', exportiert: new Date().toISOString(), daten: { ...zustand, wecker: [] } }, null, 1); }
+/** zusatz: weitere Angaben neben den Daten, etwa { fotos } – die Fotos eigener Rezepte liegen nicht im Zustand (siehe kern/eigene.js). */
+export function exportieren(zusatz = {}) { return JSON.stringify({ app: 'kruemelwerk', exportiert: new Date().toISOString(), daten: { ...zustand, wecker: [] }, ...zusatz }, null, 1); }
 
 /**
  * Spielt eine Sicherung ein. Wirft einen Fehler mit verständlichem Text (fehler.message), wenn die Datei nicht passt –
  * der bisherige Stand bleibt dann unverändert.
  */
 export function importieren(text) {
-  if (typeof text !== 'string' || text.length > 4000000) throw new Error('Die Datei ist zu groß für eine Krümelwerk-Sicherung.');
+  if (typeof text !== 'string' || text.length > SICHERUNG_GRENZE) throw new Error('Die Datei ist zu groß für eine Krümelwerk-Sicherung.');
   let o = null;
   try { o = JSON.parse(text); } catch { throw new Error('Die Datei lässt sich nicht lesen – sie ist beschädigt oder keine Krümelwerk-Sicherung.'); }
   if (!istObjekt(o) || o.app !== 'kruemelwerk' || !istObjekt(o.daten)) throw new Error('Das ist keine Krümelwerk-Sicherung.');

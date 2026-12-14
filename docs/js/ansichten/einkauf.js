@@ -279,7 +279,7 @@ export async function zeigen(ort, { frage = {} }) {
     $('#ek-fortschritt', ort).innerHTML = s.anzahl ? html`<div class="fortschritt ek-balken-gross" role="progressbar" aria-label="Einkauf" aria-valuemin="0" aria-valuemax="${s.anzahl}" aria-valuenow="${s.abgehakt}" aria-valuetext="${s.abgehakt} von ${s.anzahl} im Wagen"><i style="--wert:${pct}%"></i></div>
       <p class="ek-zaehler"><span><b>${s.abgehakt} von ${s.anzahl}</b> im Wagen${s.abgehakt && s.abgehakt === s.anzahl ? html` – ${icon('haken')} alles erledigt` : ''}</span>${s.abgehakt ? html` <button type="button" class="knopf knopf--klein knopf--leise nicht-drucken" data-tun="haken-weg">Haken entfernen</button>` : ''}</p>` : '';
     $('#ek-liste', ort).innerHTML = html`${leer ? leerHtml() : listeHtml(liste)}${leer ? '' : zuHauseHtml(liste)}${eigeneHtml(liste)}
-      ${!leer && s.ohnePreis ? html`<p class="klein leise">${s.ohnePreis === 1 ? 'Ein Artikel hat' : `${s.ohnePreis} Artikel haben`} noch keinen Preis und fehlen in der Summe.</p>` : ''}`;
+      ${!leer && s.ohnePreis ? html`<p class="klein leise">${s.ohnePreis === 1 ? 'Ein Artikel hat noch keinen Preis und fehlt' : `${s.ohnePreis} Artikel haben noch keinen Preis und fehlen`} in der Summe.</p>` : ''}`;
     const summe = $('#ek-summe', ort);
     summe.hidden = leer || !liste.artikel.length;
     summe.innerHTML = summe.hidden ? '' : summeHtml(liste);

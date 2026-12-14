@@ -5,9 +5,9 @@
 import { html, icon, an, $, $$, melden, ansagen, dialog, fragen, entprellen, stil } from '../kern/dom.js';
 import { lesen, setzen, abonnieren, neueId } from '../kern/speicher.js';
 import { gehe } from '../kern/router.js';
-import { REZEPTE, REZEPT } from '../daten/rezepte/index.js';
+import { REZEPTE, REZEPT, EINGEBAUT } from '../daten/rezepte/index.js';
 import { KATEGORIEN, LAENDER } from '../daten/begriffe.js';
-import { BILDER } from '../daten/bildnachweise.js';
+import { bildTag, bildFarbe } from '../kern/eigene.js';
 import { kennzahlen, glaetten } from '../rechnen/kennzahlen.js';
 import { zahl } from '../rechnen/mengen.js';
 import { qrSvg } from '../teile/qr.js';
@@ -64,7 +64,7 @@ function allergenText(r) {
   return `Enthält ${a.map((x) => (x.id === 'nuss' ? (x.arten && x.arten.length ? x.arten.join(', ') : 'Schalenfrüchte') : KURZ_ALLERGEN[x.id] || x.name)).join(', ')}`;
 }
 
-const bild = (id, klasse) => html`<span class="${klasse} bildflaeche"${BILDER[id] && BILDER[id].farbe ? html` style="background-color:${BILDER[id].farbe}"` : ''}>${icon('plaetzchen')}<img src="bilder/rezepte/${id}-k.webp" alt="" width="640" height="480" loading="lazy" decoding="async" data-ersatz></span>`;
+const bild = (id, klasse) => html`<span class="${klasse} bildflaeche"${bildFarbe(id)}>${icon('plaetzchen')}${bildTag(id)}</span>`;
 
 function statusMarke(s, blick = 'eingang') {
   const x = ST[s] || ST.neu;
@@ -393,8 +393,12 @@ function thekeSeite(ort, frage, ab) {
     const favoriten = new Set(lesen('favoriten') || []);
     const imPlanRezepte = new Set((lesen('plan') || []).map((p) => p && p.rezept));
     const merk = (r) => (imPlanRezepte.has(r.id) ? 'plan' : favoriten.has(r.id) ? 'fav' : '');
-    const liste = [...REZEPTE.filter((r) => merk(r)), ...REZEPTE.filter((r) => !merk(r))];
-    const kategorien = Object.entries(KATEGORIEN).filter(([id]) => REZEPTE.some((r) => r.kategorie === id));
+    // Eigene Rezepte kennt nur dieses Gerät – wer den Einladungslink öffnet, könnte sie nicht sehen. In die Theke kommen deshalb
+    // nur die mitgebrachten Sorten.
+    const mitgebracht = REZEPTE.slice(0, EINGEBAUT);
+    const hatEigene = REZEPTE.length > EINGEBAUT;
+    const liste = [...mitgebracht.filter((r) => merk(r)), ...mitgebracht.filter((r) => !merk(r))];
+    const kategorien = Object.entries(KATEGORIEN).filter(([id]) => mitgebracht.some((r) => r.kategorie === id));
     const ueb = t ? t.uebergabe : ['abholen'];
     const heute = F.heuteText();
     return html`<form class="fa-form" id="fa-theke-form" novalidate aria-labelledby="fa-form-t">
@@ -417,6 +421,7 @@ function thekeSeite(ort, frage, ab) {
       <fieldset class="karte karte--polster fa-block fa-sorten" aria-describedby="fa-t-zahl fe-sorten">
         <legend class="fa-legende"><h3>Sorten</h3></legend>
         <p class="leise fa-legende-text">Was bietest du an? Deine Lieblingsrezepte und was schon im Backplan steht, stehen oben. Mit einer Höchstmenge kann niemand mehr bestellen, als du backen magst.</p>
+        ${hatEigene ? html`<p class="leise fa-legende-text">${icon('info')} Deine eigenen Rezepte stehen hier nicht: Sie liegen nur auf diesem Gerät, die Familie könnte sie über den Link nicht sehen. Verschicken kannst du sie einzeln unter <a href="#/eigene">Meine Rezepte</a>.</p>` : ''}
         <div class="fa-filter" role="search">
           <div class="suche">${icon('suche')}<label class="nur-vorlesen" for="fa-t-suche">Sorten durchsuchen</label>
             <input class="eingabe" id="fa-t-suche" type="search" autocomplete="off" spellcheck="false" placeholder="Sorte oder Zutat" value="${filter.text}"></div>

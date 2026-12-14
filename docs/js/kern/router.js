@@ -19,6 +19,8 @@ const ROUTEN = [
   { muster: 'profil', lade: () => import('../ansichten/profil.js'), nav: '' },
   { muster: 'einstellungen', lade: () => import('../ansichten/einstellungen.js'), nav: '' },
   { muster: 'tagebuch', lade: () => import('../ansichten/tagebuch.js'), nav: '' },
+  { muster: 'eigene', lade: () => import('../ansichten/eigene.js'), nav: 'rezepte' },
+  { muster: 'eigene/:id', lade: () => import('../ansichten/eigene.js'), nav: 'rezepte' },
   { muster: 'hilfe', lade: () => import('../ansichten/hilfe.js'), nav: '' },
   { muster: ':seite', lade: () => import('../ansichten/texte.js'), nav: '' },      // datenschutz, impressum, barrierefreiheit, bildnachweise
 ];

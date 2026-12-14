@@ -106,8 +106,13 @@ describe('bewerten: jedes Profil an einem passenden und einem unpassenden Rezept
       if (schlecht && erwartet) assert.equal(stufe(schlecht, profil), erwartet, `${schlecht} bei ${profil}`);
     });
   }
-  test('Erdnuss und Sesam: kein Rezept enthält sie, also nirgends „passt nicht“', () => {
-    for (const id of ['erdnuss', 'sesam']) assert.equal(uebersicht(p(id)).zahlen.nein, 0);
+  test('Erdnuss und Sesam: „passt nicht“ genau bei den Rezepten, die Erdnüsse bzw. Sesam als Zutat enthalten', () => {
+    for (const id of ['erdnuss', 'sesam']) {
+      const nein = uebersicht(p(id)).stufen.nein.map((x) => x.rezept.id).sort();
+      const mitZutat = REZEPTE.filter((r) => r.zutaten.some((g) => g.posten.some((z) => (ZUTATEN[z.z].al || []).includes(id)))).map((r) => r.id).sort();
+      assert.deepEqual(nein, mitZutat, id);
+      assert.ok(mitZutat.length > 0, `${id}: mindestens ein Rezept enthält es`);
+    }
   });
   test('Schwangerschaft und ohne Alkohol: Alkohol ohne erlaubten Tausch passt nicht, mit Tausch schon', () => {
     const r = mini([{ z: 'weizenmehl-405', m: 100 }, { z: 'rum', m: 10 }]);

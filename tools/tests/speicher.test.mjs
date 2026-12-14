@@ -1,7 +1,7 @@
 // Der Zustand der App: Sicherungen einspielen, ohne dass beschädigte oder fremde Dateien etwas kaputt machen.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STANDARD, lesen, setzen, aendern, abonnieren, exportieren, importieren, allesLoeschen, neueId } from '../../docs/js/kern/speicher.js';
+import { STANDARD, SICHERUNG_GRENZE, lesen, setzen, aendern, abonnieren, exportieren, importieren, allesLoeschen, neueId } from '../../docs/js/kern/speicher.js';
 
 const sicherung = (daten) => JSON.stringify({ app: 'kruemelwerk', exportiert: '2026-12-14T08:00:00.000Z', daten });
 
@@ -112,7 +112,7 @@ test('fremde, beschädigte, zu große und zu neue Dateien werden mit verständli
   assert.throws(() => importieren('{"app":"anderes","daten":{}}'), /keine Krümelwerk-Sicherung/);
   assert.throws(() => importieren('{"app":"kruemelwerk","daten":[]}'), /keine Krümelwerk-Sicherung/);
   assert.throws(() => importieren(sicherung({ v: 2 })), /neueren Version/);
-  assert.throws(() => importieren(' '.repeat(4000001)), /zu groß/);
+  assert.throws(() => importieren(' '.repeat(SICHERUNG_GRENZE + 1)), /zu groß/);
   assert.throws(() => importieren(null), /zu groß/);
   assert.deepEqual(lesen('favoriten'), ['zimtsterne']);
 });

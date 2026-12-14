@@ -29,9 +29,13 @@ import { launch } from './cdp.mjs';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
 const AXE_DATEI = path.join(HIER, 'vendor', 'axe.min.js');
+const { EIGENES_REZEPT, EIGENE_ZUTATEN } = await import('./beispiel-eigenes.mjs');
 
 const ROUTEN = [
   '#/', '#/rezept/zimtsterne', '#/rezept/zimtsterne?stueck=250', '#/rezept/cantuccini', '#/rezept/zimtsterne/backen',
+  '#/rezept/chokladbollar', '#/rezept/chokladbollar/backen',                               // ein Rezept ohne Backen
+  '#/rezept/mein-omas-nusskipferl', '#/rezept/mein-omas-nusskipferl/backen',               // ein eigenes Rezept (siehe beispiel-eigenes.mjs)
+  '#/eigene', '#/eigene/neu', '#/eigene/mein-omas-nusskipferl',
   '#/plan', '#/plan?teil=kalender', '#/plan?teil=ablauf',
   '#/einkauf', '#/einkauf/maerkte', '#/einkauf/scanner', '#/einkauf/lieferung',
   '#/ofen', '#/ofen/kamera',
@@ -54,12 +58,16 @@ const zustand = (einstellungen = {}) => ({
   v: 1,
   einstellungen: { thema: 'hell', vorspann: false, ...einstellungen },
   profil: { aktiv: ['laktose', 'diabetes'], nurPassende: false, anpassen: true },
-  favoriten: ['zimtsterne', 'vanillekipferl'],
-  plan: [{ id: 'p1', rezept: 'zimtsterne', stueck: 60 }, { id: 'p2', rezept: 'vanillekipferl', stueck: 100 }, { id: 'p3', rezept: 'cantuccini', stueck: 40 }],
+  favoriten: ['zimtsterne', 'vanillekipferl', EIGENES_REZEPT.id],
+  plan: [{ id: 'p1', rezept: 'zimtsterne', stueck: 60 }, { id: 'p2', rezept: 'vanillekipferl', stueck: 100 }, { id: 'p3', rezept: 'cantuccini', stueck: 40 },
+    { id: 'p4', rezept: EIGENES_REZEPT.id, stueck: 40 }, { id: 'p5', rezept: 'chokladbollar', stueck: 36 }],
+  eigene: { rezepte: [EIGENES_REZEPT], zutaten: EIGENE_ZUTATEN, entwurf: null },
   liste: { eigene: [{ id: 'e1', text: 'Backpapier', menge: '1 Rolle' }], abgehakt: { butter: true }, vorrat: {}, markt: 'aldi', laden: null },
   tagebuch: [
     { id: 't1', rezept: 'zimtsterne', stueck: 60, datum: '2026-12-06T15:00:00.000Z', notiz: 'Der Guss war etwas zu dünn – nächstes Mal 10 g mehr Puderzucker.', sterne: 4 },
     { id: 't2', rezept: 'vanillekipferl', stueck: 100, datum: '2026-12-12T10:00:00.000Z', notiz: '', sterne: 5 },
+    { id: 't3', rezept: EIGENES_REZEPT.id, stueck: 40, datum: '2026-12-13T16:00:00.000Z', notiz: 'Wie bei Oma.', sterne: 5 },
+    { id: 't4', rezept: 'mein-geloeschtes-rezept', name: 'Tante Helgas Mohnplätzchen', stueck: 30, datum: '2026-12-10T16:00:00.000Z', notiz: '', sterne: 3 },
   ],
 });
 

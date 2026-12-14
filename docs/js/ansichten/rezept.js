@@ -7,7 +7,7 @@ import { KATEGORIEN, LAENDER, SCHWIERIGKEIT, SCHRITTE, GERAETE } from '../daten/
 import { posten, mengeTeile, textFuellen, bleche, temperatur, backzeitText, dauer, gewicht, zahl, geld } from '../rechnen/mengen.js';
 import { naehrwerte, allergene } from '../rechnen/naehrwerte.js';
 import { bewerten, STUFEN } from '../rechnen/eignung.js';
-import { BILDER } from '../daten/bildnachweise.js';
+import { bildTag, bildFarbe, rezeptBild } from '../kern/eigene.js';
 import { kosten } from '../rechnen/kosten.js';
 import { standText } from '../rechnen/einkauf.js';
 import { KETTEN } from '../daten/preise.js';
@@ -143,13 +143,16 @@ function naehrHtml(r, d, stueck) {
       <div class="kennzahl"><b>${zahl(n.ke, 1)}</b><span>KE je Stück (10 g Kohlenhydrate)</span></div>
       <div class="kennzahl"><b>${zahl(n.zusatzzucker, 1)} g</b><span>zugesetzter Zucker je Stück</span></div>
     </div>
+    ${n.unvollstaendig.length ? html`<div class="hinweis hinweis--achtung" style="margin-top:var(--s3)">${icon('warnung')}<div><p><strong>Die Zahlen sind zu niedrig.</strong> Für ${n.unvollstaendig.join(', ')} sind keine Nährwerte hinterlegt – diese ${n.unvollstaendig.length === 1 ? 'Zutat zählt' : 'Zutaten zählen'} mit 0.${r.eigen ? html` Du kannst sie unter <a href="#/eigene">Meine Rezepte</a> nachtragen.` : ''}</p></div></div>` : ''}
     <p class="klein leise" style="margin-top:var(--s3)">Berechnet aus den Zutaten (Durchschnittswerte). Je nach Produkt und Stückgröße weichen die Werte ab.</p>`;
 }
 
 function allergenHtml(d) {
   const a = d.allergene;
-  if (!a.enthalten.length && !a.spuren.length) return html`<p>In den Zutaten steckt keines der 14 kennzeichnungspflichtigen Allergene. Prüfe trotzdem die Etiketten deiner Produkte.</p>`;
-  return html`
+  // Eigene Zutaten ohne bestätigte Angaben: Dann gibt es keine Entwarnung, auch wenn sonst nichts gefunden wurde.
+  const offen = a.unbekannt.length ? html`<div class="hinweis hinweis--achtung">${icon('warnung')}<div><p><strong>Angaben fehlen:</strong> Für ${a.unbekannt.join(', ')} hat niemand Allergene bestätigt. Was diese ${a.unbekannt.length === 1 ? 'Zutat enthält' : 'Zutaten enthalten'}, sagt nur das Etikett.</p></div></div>` : '';
+  if (!a.enthalten.length && !a.spuren.length) return a.unbekannt.length ? offen : html`<p>In den Zutaten steckt keines der 14 kennzeichnungspflichtigen Allergene. Prüfe trotzdem die Etiketten deiner Produkte.</p>`;
+  return html`${offen}
     ${a.enthalten.length ? html`<ul class="allergen-liste">${a.enthalten.map((x) => html`<li><span class="marke marke--achtung">${icon('warnung')} ${x.name}</span> <span class="klein leise">durch ${x.durch.join(', ')}</span></li>`)}</ul>` : ''}
     ${a.spuren.length ? html`<p class="klein" style="margin-top:var(--s3)"><strong>Spuren möglich:</strong> ${a.spuren.map((x) => `${x.name} (${x.durch.join(', ')})`).join('; ')}.</p>` : ''}
     <p class="klein leise">Maßgeblich ist immer das Etikett des Produkts, das du kaufst – Rezepturen und Spurenhinweise unterscheiden sich je Hersteller.</p>`;
@@ -182,7 +185,7 @@ export async function zeigen(ort, { teile, frage }) {
   const fav = lesen('favoriten').includes(r.id);
   const schnell = [...new Set([...SCHNELL, r.ergibt.stueck])].sort((a, b) => a - b);
   const o = r.ofen;
-  const bild = BILDER[r.id] || {};
+  const bild = rezeptBild(r.id, false);
 
   ort.innerHTML = html`<article class="huelle rz" data-rezept="${r.id}">
     <nav class="kruemelpfad nicht-drucken" aria-label="Brotkrumen"><a href="#/">${icon('links')} Alle Rezepte</a></nav>
@@ -190,24 +193,28 @@ export async function zeigen(ort, { teile, frage }) {
       <div>
         <p class="land">${land.name}${r.region ? html` · ${r.region}` : ''} · ${KATEGORIEN[r.kategorie].name}</p>
         <h1 class="rz-titel" tabindex="-1"${fremd}>${r.name}</h1>
-        <p class="rz-unter">${r.untertitel}</p>
+        ${r.untertitel ? html`<p class="rz-unter">${r.untertitel}</p>` : ''}
         <div class="rz-marken">
           ${s ? html`<span class="marke marke--${s.marke}">${icon(s.icon)} ${s.name}</span>` : ''}
+          ${r.eigen ? html`<span class="marke marke--gold">${icon('notiz')} Eigenes Rezept</span>` : ''}
           <span class="marke">${SCHWIERIGKEIT[r.schwierigkeit]}</span>
           ${r.kinder ? html`<span class="marke">${icon('kind')} Kinder können mithelfen</span>` : ''}
           ${(r.tags || []).filter((t) => TAGS[t]).map((t) => html`<span class="marke">${TAGS[t]}</span>`)}
         </div>
-        <p class="rz-geschichte">${r.geschichte}</p>
+        ${r.geschichte ? html`<p class="rz-geschichte">${r.geschichte}</p>` : ''}
         <div class="rz-tun nicht-drucken">
-          <a class="knopf knopf--haupt knopf--gross" href="#/rezept/${r.id}/backen">${icon('start')} Jetzt backen</a>
+          <a class="knopf knopf--haupt knopf--gross" href="#/rezept/${r.id}/backen">${icon('start')} ${r.ofen ? 'Jetzt backen' : 'Jetzt zubereiten'}</a>
           <button type="button" class="knopf knopf--gross" data-tun="plan">${icon('plan')} In den Backplan</button>
           <button type="button" class="knopf knopf--rund" data-tun="vorlesen" aria-label="Rezept vorlesen">${icon('laut')}</button>
           <button type="button" class="knopf knopf--rund" data-tun="herz" aria-pressed="${fav}" aria-label="Als Lieblingsrezept merken">${icon('herz')}</button>
           <button type="button" class="knopf knopf--rund" data-tun="teilen" aria-label="Rezept teilen">${icon('teilen')}</button>
           <button type="button" class="knopf knopf--rund" data-tun="drucken" aria-label="Rezept drucken">${icon('drucken')}</button>
         </div>
+        <p class="rz-eigen nicht-drucken">${r.eigen
+          ? html`<a class="knopf knopf--klein" href="#/eigene/${r.id}">${icon('stift')} Rezept bearbeiten</a> <a class="knopf knopf--klein knopf--leise" href="#/eigene">${icon('liste')} Meine Rezepte</a>`
+          : html`<a class="knopf knopf--klein knopf--leise" href="#/eigene/neu?vorlage=${r.id}">${icon('kopieren')} Als eigenes Rezept abwandeln</a>`}</p>
       </div>
-      <div class="rz-bild bildflaeche"${bild.farbe ? html` style="background-color:${bild.farbe}"` : ''}>${icon('plaetzchen')}<img src="bilder/rezepte/${r.id}.webp" alt="${bild.alt || `${r.name}, fertig gebacken`}" width="1200" height="900" decoding="async" fetchpriority="high" data-ersatz>${bild.urheber ? html`<a class="marke marke--bild rz-quelle nicht-drucken" href="#/bildnachweise" title="Bildnachweis ansehen">Foto: ${bild.urheber.replace(/ from .*$/, '')} · ${bild.lizenz}</a>` : ''}</div>
+      <div class="rz-bild bildflaeche"${bildFarbe(r.id)}>${icon('plaetzchen')}${bildTag(r.id, { klein: false, alt: bild.alt || `${r.name}, fertig ${r.ofen ? 'gebacken' : 'zubereitet'}`, vorrang: true })}${bild.urheber ? html`<a class="marke marke--bild rz-quelle nicht-drucken" href="#/bildnachweise" title="Bildnachweis ansehen">Foto: ${bild.urheber.replace(/ from .*$/, '')} · ${bild.lizenz}</a>` : ''}</div>
     </header>
 
     <div class="rz-zeiten">
@@ -250,17 +257,17 @@ export async function zeigen(ort, { teile, frage }) {
           <ol class="schritte" id="schritte" role="list"></ol>
         </section>
         ${o ? html`<div class="hinweis" style="margin-top:var(--s4)">${icon('auge')}<div>
-          ${o.braeunung ? html`<p><strong>Woran du erkennst, dass sie fertig sind:</strong> ${o.braeunung.text}</p>` : ''}
+          ${o.braeunung && o.braeunung.text ? html`<p><strong>Woran du erkennst, dass sie fertig sind:</strong> ${o.braeunung.text}</p>` : ''}
           <p class="nicht-drucken"><a class="knopf knopf--klein knopf--leise rz-waechter" href="#/ofen/kamera?rezept=${r.id}">${icon('kamera')} Bräunungswächter: Die Kamera schaut mit in den Ofen</a></p>
         </div></div>` : ''}
-        <section class="rz-block" aria-labelledby="oma-titel">
-          <h2 id="oma-titel">${icon('notiz')} Omas Tricks</h2>
+        ${(r.omasTipps || []).length ? html`<section class="rz-block" aria-labelledby="oma-titel">
+          <h2 id="oma-titel">${icon('notiz')} ${r.eigen ? 'Tipps und Tricks' : 'Omas Tricks'}</h2>
           <div class="zettel"><ul class="zettel-liste">${r.omasTipps.map((t) => html`<li>${t}</li>`)}</ul></div>
-        </section>
-        <section class="rz-block" aria-labelledby="panne-titel">
+        </section>` : ''}
+        ${(r.pannen || []).length ? html`<section class="rz-block" aria-labelledby="panne-titel">
           <h2 id="panne-titel">${icon('frage')} Pannenhilfe</h2>
           <div class="stapel stapel--eng">${r.pannen.map((p) => html`<details class="klappe"><summary><span>${p.problem}</span></summary><div class="klappe-inhalt"><p>${p.loesung}</p></div></details>`)}</div>
-        </section>
+        </section>` : ''}
         <section class="rz-block" aria-labelledby="lager-titel">
           <h2 id="lager-titel">${icon('paket')} Aufbewahren &amp; Verschenken</h2>
           <dl class="lager-liste">
@@ -333,7 +340,9 @@ export async function zeigen(ort, { teile, frage }) {
         setzen('einstellungen.loeffel', neu); b.setAttribute('aria-pressed', String(neu));
         d = rechnen(r, stueck); mengenteile(); ansagen(neu ? 'Kleine Mengen in Teelöffeln und Esslöffeln.' : 'Alle Mengen in Gramm.');
       } else if (tun === 'drucken') window.print();
-      else if (tun === 'teilen') {
+      else if (tun === 'teilen' && r.eigen) {
+        teil('../kern/eigene.js', (m) => m.rezeptTeilen(r.id).then((wie) => { if (wie === 'datei') melden('Rezept als Datei gespeichert – wer sie in Krümelwerk unter „Meine Rezepte“ einliest, hat dein Rezept samt Foto.', { dauer: 9000 }); }), 'Das Rezept ließ sich nicht als Datei speichern.');
+      } else if (tun === 'teilen') {
         const url = `${location.origin}${location.pathname}#/rezept/${r.id}?stueck=${stueck}`;
         const daten = { title: `${r.name} – Krümelwerk`, text: `${r.name}: ${r.untertitel}. Umgerechnet auf ${zahl(stueck)} Stück.`, url };
         if (navigator.share) navigator.share(daten).catch(() => {});

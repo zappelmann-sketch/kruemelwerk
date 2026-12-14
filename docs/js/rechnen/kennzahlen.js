@@ -10,19 +10,19 @@ const merk = new Map();
  * Zeiten in Minuten: aktiv = Arbeitszeit, ruhe = Kühl-/Ruhezeit, backen = alle Bleche nacheinander, gesamt = Summe.
  */
 export function kennzahlen(rezept) {
-  let k = merk.get(rezept.id);
-  if (k) return k;
+  const da = merk.get(rezept.id);
+  if (da && da.rezept === rezept) return da.k;     // ein geändertes eigenes Rezept ist ein neues Objekt → neu rechnen
   const zeilen = posten(rezept);
   const n = naehrwerte(rezept, zeilen, rezept.ergibt.stueck);
   const backen = rezept.ofen ? Math.round(bleche(rezept, rezept.ergibt.stueck).minuten) : 0;
   const aktiv = rezept.zeiten.arbeit, ruhe = rezept.zeiten.ruhe || 0;
   const zutaten = new Set(zeilen.map((z) => z.z));
-  k = {
+  const k = {
     kcal: n.jeStueck.kcal, kh: n.jeStueck.kh, zucker: n.jeStueck.zucker, fett: n.jeStueck.fett, be: n.be, gewicht: n.stueckgewicht,
     allergene: allergene(zeilen), merkmale: merkmale(zeilen), aktiv, ruhe, backen, gesamt: aktiv + ruhe + backen, zutaten,
     suchtext: [rezept.name, rezept.untertitel, rezept.region || '', ...(rezept.tags || []), ...[...zutaten].map((z) => ZUTATEN[z].name)].join(' ').toLowerCase(),
   };
-  merk.set(rezept.id, k);
+  merk.set(rezept.id, { rezept, k });
   return k;
 }
 

@@ -41,7 +41,14 @@ zahlenZeigen();
 // Teile, die auf jeder Seite leben. Jedes ist für sich geschützt: Fällt eines aus, läuft der Rest weiter.
 const teil = (lade, name) => lade().then((m) => m.einrichten()).catch((e) => console.error(`Teil „${name}“ konnte nicht starten:`, e));
 
-const erste = starten();
+// Eigene Rezepte dieses Geräts hängen sich in die Rezeptliste ein, bevor die erste Ansicht rechnet. Das Modul wird nur
+// geladen, wenn es welche gibt – oder sobald ein anderes Fenster das erste anlegt.
+const hatEigene = () => { const e = lesen('eigene') || {}; return (e.rezepte || []).length > 0 || Object.keys(e.zutaten || {}).length > 0; };
+let eigeneGeladen = null;
+const eigeneLaden = () => (eigeneGeladen ||= import('./kern/eigene.js').then((m) => m.einrichten()).catch((e) => console.error('Eigene Rezepte konnten nicht geladen werden:', e)));
+abonnieren('eigene', () => { if (!eigeneGeladen && hatEigene()) eigeneLaden(); });
+
+const erste = (hatEigene() ? eigeneLaden() : Promise.resolve()).then(() => starten());
 erste.then(async () => {
   await teil(() => import('./teile/wecker.js'), 'Wecker');
   await teil(() => import('./teile/kruemel.js'), 'Krümel');

@@ -49,10 +49,18 @@ export const ZUTATEN = {
   'speisestaerke': z('Speisestärke', 'mehl', 'g', [351, 0.1, 0, 86.0, 0, 1.0, 0.4], { mass: { el: 10, tl: 3 } }),
   'hartweizengriess': z('Hartweizengrieß', 'mehl', 'g', [344, 1.1, 0.2, 69.0, 0.7, 4.0, 12.0], { al: ['gluten'], mass: { el: 12, tl: 4 } }),
   'haferflocken': z('Haferflocken (zart)', 'mehl', 'g', [372, 7.0, 1.3, 58.7, 0.7, 10.0, 13.5], { al: ['gluten'], mass: { el: 8, tl: 3 }, tipp: 'Bei Zöliakie nur ausdrücklich glutenfreie Haferflocken.' }),
+  'dinkelvollkornmehl': z('Dinkelvollkornmehl', 'mehl', 'g', [339, 2.4, 0.4, 61.0, 1.5, 9.4, 14.0, 0.01], { al: ['gluten'], mass: { el: 10, tl: 3 } }),
+  'kichererbsenmehl': z('Kichererbsenmehl', 'mehl', 'g', [365, 6.0, 0.7, 50.0, 3.0, 11.0, 21.0, 0.05], { spur: ['gluten'], mass: { el: 9, tl: 3 }, tipp: 'Steht bei den Mehlen, im Bio-Regal oder im indischen und orientalischen Lebensmittelladen (dort als „Besan“).' }),
+  'reismehl': z('Reismehl', 'mehl', 'g', [356, 0.8, 0.2, 79.0, 0.2, 1.5, 6.5, 0.01], { spur: ['gluten'], mass: { el: 10, tl: 3 }, tipp: 'Fein gemahlenes weißes Reismehl nehmen, kein Klebreismehl.' }),
+  'maisgriess': z('Maisgrieß (Polenta, fein)', 'mehl', 'g', [350, 1.1, 0.2, 75.0, 0.6, 3.5, 8.0, 0.01], { spur: ['gluten'], mass: { el: 12, tl: 4 } }),
   'filoteig': z('Filo- oder Yufkateig', 'kuehl', 'g', [285, 2.0, 0.4, 57.0, 1.5, 2.5, 8.5, 1.0], { al: ['gluten'] }),
+  'blaetterteig': z('Blätterteig aus dem Kühlregal (Rolle)', 'kuehl', 'g', [380, 24.0, 12.0, 33.0, 1.5, 1.5, 5.5, 0.9], { al: ['gluten'], spur: ['milch'], tipp: 'Eine Rolle wiegt meist 275 g. Butter-Blätterteig schmeckt feiner, enthält dann aber Milch – das Etikett sagt es.' }),
   'backoblaten-50': z('Backoblaten 50 mm', 'back', 'stk', [345, 1.0, 0.2, 77.0, 0.5, 2.5, 8.0], { gJe: 0.3, al: ['gluten'], stueck: 'Backoblate', stuecke: 'Backoblaten', ganz: true, mehr: 'Backoblaten 50 mm' }),
   'backoblaten-70': z('Backoblaten 70 mm', 'back', 'stk', [345, 1.0, 0.2, 77.0, 0.5, 2.5, 8.0], { gJe: 0.5, al: ['gluten'], stueck: 'Backoblate', stuecke: 'Backoblaten', ganz: true, mehr: 'Backoblaten 70 mm' }),
   'backoblaten-gf': z('Glutenfreie Backoblaten', 'back', 'stk', [350, 0.5, 0.1, 85.0, 0.5, 1.0, 0.5], { gJe: 0.5, stueck: 'glutenfreie Backoblate', stuecke: 'glutenfreie Backoblaten', ganz: true, mehr: 'Glutenfreie Backoblaten', tipp: 'Aus Kartoffel- oder Maisstärke; gibt es im Reformhaus und online.' }),
+  'butterkekse': z('Butterkekse', 'back', 'g', [440, 12.0, 7.5, 74.0, 22.0, 2.5, 7.5, 1.0], { al: ['gluten', 'milch'], spur: ['ei', 'nuss'], lak: 2, m: ['zucker', 'tier'] }),
+  'cornflakes': z('Cornflakes', 'back', 'g', [378, 0.9, 0.2, 84.0, 8.0, 3.0, 7.0, 1.1], { al: ['gluten'], m: ['zucker'], tipp: 'Die meisten Sorten enthalten Gerstenmalz und damit Gluten; glutenfreie sind ausdrücklich so gekennzeichnet.' }),
+  'puddingpulver-vanille': z('Puddingpulver Vanille', 'back', 'g', [350, 0.2, 0.1, 86.0, 0.5, 0.3, 0.3, 0.1], { mass: { pck: 37, el: 10, tl: 3 } }),
 
   // ── Zucker & Süßen ──
   'zucker': z('Zucker', 'zucker', 'g', [400, 0, 0, 100, 100, 0, 0], { m: ['zucker'], mass: { el: 15, tl: 5, prise: 0.5 } }),
@@ -64,11 +72,14 @@ export const ZUTATEN = {
   'kandis': z('Brauner Krümelkandis', 'zucker', 'g', [396, 0, 0, 99.0, 99.0, 0, 0], { m: ['zucker'], mass: { el: 14 } }),
   'honig': z('Blütenhonig', 'aufstrich', 'g', [306, 0, 0, 75.1, 75.1, 0, 0.4], { m: ['zucker', 'honig', 'fruktose'], mass: { el: 20, tl: 7 } }),
   'zuckerruebensirup': z('Zuckerrübensirup', 'aufstrich', 'g', [292, 0.1, 0, 68.0, 66.0, 0, 2.3, 0.03], { m: ['zucker'], mass: { el: 20, tl: 7 } }),
+  'ahornsirup': z('Ahornsirup', 'aufstrich', 'g', [265, 0, 0, 67.0, 60.0, 0, 0, 0.02], { m: ['zucker'], mass: { el: 20, tl: 7 } }),
   'erythrit': z('Erythrit', 'zucker', 'g', [0, 0, 0, 0, 0, 0, 0], { m: ['polyol'], mass: { el: 14, tl: 5 }, tipp: 'Für Mürbeteig und zum Bestäuben vorher im Mixer zu Puder mahlen. Zuckeralkohol: zählt nicht als Kohlenhydrat, kann in großen Mengen abführend wirken.' }),
   'aprikosenkonfituere': z('Aprikosenkonfitüre', 'aufstrich', 'g', [245, 0.1, 0, 59.0, 56.0, 0.9, 0.4], { m: ['zucker', 'fruktose'], mass: { el: 20, tl: 7 } }),
+  'himbeerkonfituere': z('Himbeerkonfitüre', 'aufstrich', 'g', [250, 0.2, 0, 60.0, 57.0, 2.0, 0.5, 0.02], { m: ['zucker', 'fruktose'], mass: { el: 20, tl: 7 }, tipp: 'Für Doppeldecker eine Sorte ohne Kerne nehmen oder die Konfitüre durch ein Sieb streichen.' }),
   'johannisbeergelee': z('Rotes Johannisbeergelee', 'aufstrich', 'g', [258, 0, 0, 63.0, 62.0, 0.4, 0.2], { m: ['zucker', 'fruktose'], mass: { el: 20, tl: 7 } }),
   'pflaumenmus': z('Pflaumenmus', 'aufstrich', 'g', [213, 0.3, 0.1, 50.0, 46.0, 2.0, 1.0], { m: ['zucker', 'fruktose'], mass: { el: 20, tl: 7 } }),
   'dulce-de-leche': z('Dulce de Leche (Milchkaramell)', 'aufstrich', 'g', [318, 7.5, 4.8, 55.0, 53.0, 0, 6.5, 0.3], { al: ['milch'], lak: 9, m: ['zucker', 'tier'], mass: { el: 22, tl: 8 }, tipp: 'Ersatz: eine Dose gezuckerte Kondensmilch 2½ Stunden im Wasserbad kochen.' }),
+  'kondensmilch-gezuckert': z('Gezuckerte Kondensmilch', 'back', 'g', [325, 8.0, 5.2, 55.5, 55.5, 0, 7.5, 0.3], { al: ['milch'], lak: 10, m: ['zucker', 'tier'], mass: { el: 20, tl: 7 }, tipp: 'Die dicke, süße aus der Dose oder Tube – keine Kaffeesahne und keine ungezuckerte Kondensmilch.' }),
   'agar-agar': z('Agar-Agar', 'back', 'g', [170, 0.3, 0.1, 0.5, 0, 80.0, 2.5, 0.2], { mass: { tl: 2.5 } }),
 
   // ── Kühlregal: Fett, Milch ──
@@ -80,6 +91,9 @@ export const ZUTATEN = {
   'haferdrink': z('Haferdrink', 'kuehl', 'ml', [44, 1.3, 0.2, 6.8, 3.8, 0.8, 0.7, 0.1], { gJe: 1.03, al: ['gluten'], mass: FLUESSIG }),
   'sahne': z('Schlagsahne 30 %', 'kuehl', 'g', [292, 30.0, 19.5, 3.3, 3.3, 0, 2.4, 0.08], { al: ['milch'], lak: 3.3, m: ['tier'], mass: { el: 15, tl: 5 } }),
   'quark': z('Magerquark', 'kuehl', 'g', [67, 0.3, 0.2, 4.0, 4.0, 0, 12.0, 0.1], { al: ['milch'], lak: 3.2, m: ['tier'], mass: { el: 20 } }),
+  'frischkaese': z('Frischkäse (Doppelrahmstufe)', 'kuehl', 'g', [250, 24.0, 16.0, 3.0, 3.0, 0, 5.5, 0.7], { al: ['milch'], lak: 3, m: ['tier'], mass: { el: 20, tl: 7 } }),
+  'schmand': z('Schmand (24 % Fett)', 'kuehl', 'g', [240, 24.0, 16.0, 3.2, 3.2, 0, 2.6, 0.1], { al: ['milch'], lak: 3, m: ['tier'], mass: { el: 20, tl: 7 } }),
+  'joghurt': z('Naturjoghurt 3,5 %', 'kuehl', 'g', [66, 3.5, 2.3, 4.4, 4.4, 0, 3.8, 0.13], { al: ['milch'], lak: 3.5, m: ['tier'], mass: { el: 15, tl: 5 } }),
 
   // ── Eier ──
   'ei': z('Ei (Größe M)', 'eier', 'stk', [143, 10.0, 2.9, 0.6, 0.6, 0, 12.5, 0.36], { gJe: 50, al: ['ei'], m: ['tier'], stueck: 'Ei', stuecke: 'Eier', mehr: 'Eier (Größe M)' }),
@@ -91,15 +105,25 @@ export const ZUTATEN = {
   'mandeln-ganz': z('Mandeln, ganz', 'nuss', 'g', [611, 53.0, 4.2, 5.7, 4.5, 11.4, 22.0, 0.02], { al: ['nuss'], nuss: 'Mandeln', m: ['stueckig'] }),
   'mandeln-gehobelt': z('Mandeln, gehobelt', 'nuss', 'g', [611, 53.0, 4.2, 5.7, 4.5, 11.4, 22.0, 0.02], { al: ['nuss'], nuss: 'Mandeln', mass: { el: 6 } }),
   'mandeln-gehackt': z('Mandeln, gehackt', 'nuss', 'g', [611, 53.0, 4.2, 5.7, 4.5, 11.4, 22.0, 0.02], { al: ['nuss'], nuss: 'Mandeln', m: ['stueckig'], mass: { el: 9 } }),
+  'mandeln-gestiftelt': z('Mandeln, gestiftelt', 'nuss', 'g', [611, 53.0, 4.2, 5.7, 4.5, 11.4, 22.0, 0.02], { al: ['nuss'], nuss: 'Mandeln', m: ['stueckig'], mass: { el: 8 } }),
   'haselnuesse-gemahlen': z('Haselnüsse, gemahlen', 'nuss', 'g', [656, 62.0, 4.6, 6.0, 4.2, 8.2, 14.0, 0.01], { al: ['nuss'], nuss: 'Haselnüsse', mass: { el: 8, tl: 3 } }),
   'haselnuesse-gehackt': z('Haselnüsse, gehackt', 'nuss', 'g', [656, 62.0, 4.6, 6.0, 4.2, 8.2, 14.0, 0.01], { al: ['nuss'], nuss: 'Haselnüsse', m: ['stueckig'], mass: { el: 9 } }),
   'haselnuesse-ganz': z('Haselnusskerne', 'nuss', 'g', [656, 62.0, 4.6, 6.0, 4.2, 8.2, 14.0, 0.01], { al: ['nuss'], nuss: 'Haselnüsse', m: ['stueckig'] }),
   'walnuesse': z('Walnusskerne', 'nuss', 'g', [674, 63.0, 6.3, 6.5, 2.8, 6.1, 15.0, 0.01], { al: ['nuss'], nuss: 'Walnüsse', m: ['stueckig', 'histamin'] }),
   'pistazien': z('Pistazienkerne, ungesalzen', 'nuss', 'g', [595, 48.0, 6.0, 14.0, 7.5, 9.5, 20.0, 0.01], { al: ['nuss'], nuss: 'Pistazien', m: ['stueckig'] }),
+  'pekannuesse': z('Pekannusskerne', 'nuss', 'g', [705, 72.0, 6.2, 4.3, 4.0, 9.6, 9.2, 0.01], { al: ['nuss'], nuss: 'Pekannüsse', m: ['stueckig'], tipp: 'Ersatz: Walnusskerne – sie schmecken etwas herber.' }),
+  'erdnuesse': z('Erdnusskerne, geröstet und ungesalzen', 'nuss', 'g', [600, 49.5, 7.0, 9.5, 4.5, 8.5, 26.0, 0.02], { al: ['erdnuss'], spur: ['nuss'], m: ['stueckig'] }),
+  'erdnussbutter': z('Erdnussbutter (cremig)', 'aufstrich', 'g', [610, 50.0, 9.0, 13.0, 7.5, 6.5, 25.0, 1.0], { al: ['erdnuss'], spur: ['nuss'], m: ['zucker'], mass: { el: 18, tl: 6 }, tipp: 'Die klassische, leicht gesüßte Sorte nehmen. Reines Erdnussmus ohne Zusätze macht den Teig bröseliger.' }),
+  'pinienkerne': z('Pinienkerne', 'nuss', 'g', [690, 68.0, 4.9, 7.0, 3.6, 3.7, 14.0, 0.01], { spur: ['nuss'], m: ['stueckig'], mass: { el: 10 }, tipp: 'Zählen rechtlich nicht zu den Schalenfrüchten, können aber ebenfalls Allergien auslösen.' }),
+  'sesam': z('Sesam, geschält', 'nuss', 'g', [590, 50.0, 7.0, 10.0, 0.5, 11.0, 18.0, 0.03], { al: ['sesam'], mass: { el: 9, tl: 3 } }),
+  'mohn': z('Blaumohn', 'back', 'g', [480, 42.0, 4.5, 4.2, 3.0, 20.5, 20.0, 0.05], { mass: { el: 9, tl: 3 }, tipp: 'Gemahlen oder im Blitzhacker angequetscht entfaltet er sein Aroma. Angebrochenen Mohn bald verbrauchen, er wird schnell ranzig.' }),
   'kokosraspel': z('Kokosraspel', 'nuss', 'g', [650, 63.0, 56.0, 6.5, 6.5, 15.0, 6.5, 0.05], { mass: { el: 6 } }),
   'marzipanrohmasse': z('Marzipanrohmasse', 'back', 'g', [490, 30.0, 2.5, 42.0, 40.0, 6.0, 11.0, 0.02], { al: ['nuss'], nuss: 'Mandeln', m: ['zucker'] }),
   'datteln': z('Datteln, entsteint', 'nuss', 'g', [290, 0.5, 0.1, 66.0, 64.0, 8.5, 2.0, 0.02], { m: ['fruktose'] }),
   'rosinen': z('Sultaninen', 'nuss', 'g', [309, 0.5, 0.2, 70.0, 68.0, 4.5, 2.6, 0.05], { m: ['fruktose'], spur: ['sulfit'], mass: { el: 12 } }),
+  'feigen-getrocknet': z('Feigen, getrocknet', 'nuss', 'g', [250, 1.3, 0.2, 55.0, 48.0, 10.0, 3.5, 0.03], { m: ['fruktose'], spur: ['sulfit'] }),
+  'aprikosen-getrocknet': z('Aprikosen, getrocknet', 'nuss', 'g', [240, 0.5, 0, 48.0, 41.0, 8.0, 5.0, 0.03], { al: ['sulfit'], m: ['fruktose'], tipp: 'Die leuchtend orangen sind geschwefelt. Ungeschwefelte sind braun und schmecken milder.' }),
+  'cranberrys': z('Cranberrys, getrocknet und gesüßt', 'nuss', 'g', [330, 1.0, 0.1, 76.0, 65.0, 5.0, 0.3, 0.02], { m: ['zucker', 'fruktose'], mass: { el: 10 } }),
   'zitronat': z('Zitronat', 'back', 'g', [310, 0.3, 0.1, 76.0, 68.0, 1.5, 0.2, 0.2], { al: ['sulfit'], m: ['zucker', 'fruktose'], mass: { el: 12 } }),
   'orangeat': z('Orangeat', 'back', 'g', [305, 0.3, 0.1, 75.0, 66.0, 2.0, 0.3, 0.1], { al: ['sulfit'], m: ['zucker', 'fruktose'], mass: { el: 12 } }),
   'belegkirschen': z('Belegkirschen', 'back', 'g', [320, 0.1, 0, 79.0, 70.0, 1.0, 0.3, 0.05], { m: ['zucker', 'fruktose', 'farbe'], spur: ['sulfit'] }),
@@ -108,6 +132,10 @@ export const ZUTATEN = {
   'zartbitterschokolade': z('Zartbitterschokolade (mind. 50 % Kakao)', 'schoko', 'g', [530, 33.0, 20.0, 46.0, 43.0, 8.0, 6.0, 0.02], { al: ['soja'], spur: ['milch', 'nuss'], m: ['histamin', 'zucker'] }),
   'zartbitterkuvertuere': z('Zartbitter-Kuvertüre', 'schoko', 'g', [550, 38.0, 23.0, 40.0, 36.0, 9.5, 6.5, 0.02], { al: ['soja'], spur: ['milch', 'nuss'], m: ['histamin', 'zucker'] }),
   'vollmilchkuvertuere': z('Vollmilch-Kuvertüre', 'schoko', 'g', [556, 36.0, 22.0, 50.0, 49.0, 2.5, 7.0, 0.2], { al: ['milch', 'soja'], spur: ['nuss'], lak: 7, m: ['histamin', 'zucker', 'tier'] }),
+  'weisse-kuvertuere': z('Weiße Kuvertüre', 'schoko', 'g', [555, 33.0, 20.0, 57.0, 57.0, 0, 6.5, 0.25], { al: ['milch', 'soja'], spur: ['nuss'], lak: 8, m: ['zucker', 'tier'] }),
+  'vollmilchschokolade': z('Vollmilchschokolade', 'schoko', 'g', [535, 30.0, 18.5, 57.0, 56.0, 2.0, 7.0, 0.25], { al: ['milch', 'soja'], spur: ['nuss'], lak: 7, m: ['histamin', 'zucker', 'tier'] }),
+  'nougat': z('Nuss-Nougat (schnittfest)', 'schoko', 'g', [520, 31.0, 9.0, 52.0, 50.0, 3.0, 6.0, 0.05], { al: ['nuss', 'soja'], nuss: 'Haselnüsse', spur: ['milch'], m: ['histamin', 'zucker'], tipp: 'Die feste Rohmasse aus dem Backregal, keine Nuss-Nougat-Creme aus dem Glas. Viele Sorten enthalten Milchpulver – das Etikett sagt es.' }),
+  'schokostreusel': z('Schokoladenstreusel, zartbitter', 'schoko', 'g', [465, 18.0, 11.0, 68.0, 62.0, 5.0, 4.5, 0.02], { al: ['soja'], spur: ['milch', 'nuss'], m: ['histamin', 'zucker'], mass: { el: 10, tl: 3 } }),
   'kakao': z('Backkakao', 'schoko', 'g', [386, 21.0, 13.0, 11.0, 0.6, 30.0, 20.0, 0.05], { m: ['histamin'], mass: { el: 6, tl: 2 } }),
 
   // ── Gewürze & Aromen ──
@@ -120,8 +148,10 @@ export const ZUTATEN = {
   'ingwer': z('Ingwer, gemahlen', 'gewuerz', 'g', [335, 4.2, 1.5, 58.0, 3.4, 14.0, 9.0, 0.07], { mass: GEWUERZ }),
   'muskat': z('Muskatnuss, gemahlen', 'gewuerz', 'g', [525, 36.0, 26.0, 28.0, 3.0, 21.0, 6.0, 0.04], { mass: GEWUERZ }),
   'pfeffer-weiss': z('Weißer Pfeffer, gemahlen', 'gewuerz', 'g', [296, 2.1, 0.6, 42.0, 0, 26.0, 10.0, 0.01], { mass: GEWUERZ }),
+  'piment': z('Piment, gemahlen', 'gewuerz', 'g', [263, 8.7, 2.6, 50.5, 0, 21.6, 6.1, 0.2], { mass: GEWUERZ }),
   'salz': z('Salz', 'gewuerz', 'g', [0, 0, 0, 0, 0, 0, 0, 100], { mass: { tl: 6, prise: 0.4, msp: 0.6 } }),
   'rosenwasser': z('Rosenwasser', 'back', 'ml', [0, 0, 0, 0, 0, 0, 0], { gJe: 1, mass: FLUESSIG, tipp: 'Steht bei den Backaromen oder im orientalischen Regal; auch in der Apotheke.' }),
+  'orangenbluetenwasser': z('Orangenblütenwasser', 'back', 'ml', [0, 0, 0, 0, 0, 0, 0], { gJe: 1, mass: FLUESSIG, tipp: 'Steht im orientalischen Regal oder bei den Backaromen. Sparsam dosieren, es duftet kräftig.' }),
   'bittermandelaroma': z('Bittermandel-Aroma', 'back', 'ml', [0, 0, 0, 0, 0, 0, 0], { gJe: 0.9, mass: { tr: 0.05, pck: 2 } }),
 
   // ── Triebmittel ──
@@ -129,6 +159,7 @@ export const ZUTATEN = {
   'natron': z('Natron', 'back', 'g', [0, 0, 0, 0, 0, 0, 0, 68], { mass: { tl: 4, msp: 0.5, pck: 5 } }),
   'hirschhornsalz': z('Hirschhornsalz', 'back', 'g', [0, 0, 0, 0, 0, 0, 0], { mass: { tl: 3.5, msp: 0.5 }, tipp: 'Nur für flaches Gebäck. Riecht beim Backen stechend nach Ammoniak – das verfliegt vollständig.' }),
   'pottasche': z('Pottasche', 'back', 'g', [0, 0, 0, 0, 0, 0, 0], { mass: { tl: 5, msp: 0.6 } }),
+  'trockenhefe': z('Trockenhefe', 'back', 'g', [330, 6.0, 1.0, 20.0, 0, 27.0, 40.0, 0.1], { mass: { pck: 7, tl: 3 }, tipp: 'Ein Päckchen (7 g) ersetzt einen halben Würfel frische Hefe (21 g).' }),
   'zuckerstreusel': z('Bunte Zuckerstreusel', 'back', 'g', [405, 2.0, 1.5, 95.0, 88.0, 0, 0.2, 0.01], { m: ['zucker', 'farbe'], mass: { el: 12, tl: 4 } }),
 
   // ── Öl ──
@@ -142,12 +173,16 @@ export const ZUTATEN = {
   'orange': z('Bio-Orange', 'obst', 'stk', [45, 0.2, 0, 9.4, 8.8, 0.2, 0.7], { gJe: 90, stueck: 'Bio-Orange', stuecke: 'Bio-Orangen', mehr: 'Bio-Orangen', m: ['histamin'], tipp: 'Unbehandelt kaufen – die Schale wird mitverwendet.' }),
   'orangensaft': z('Orangensaft (frisch gepresst)', 'obst', 'ml', [45, 0.2, 0, 9.4, 8.8, 0.2, 0.7], { gJe: 1.04, mass: FLUESSIG, m: ['histamin', 'fruktose'], kauf: { id: 'orange', pro: 90, teil: 'saft' } }),
   'orangenschale': z('Abgeriebene Orangenschale', 'obst', 'g', [97, 0.2, 0, 14.4, 10.0, 10.6, 1.5], { mass: { tl: 2, el: 6, msp: 0.4 }, m: ['histamin'], kauf: { id: 'orange', pro: 8, teil: 'schale' } }),
+  'apfel': z('Äpfel, säuerlich', 'obst', 'g', [54, 0.2, 0, 11.4, 10.3, 2.0, 0.3], { m: ['fruktose'], tipp: 'Gewogen wird geschält und entkernt; ein mittelgroßer Apfel ergibt etwa 130 g. Gut sind Boskop oder Elstar.' }),
+  'ananas': z('Ananas in Stücken (Dose, abgetropft)', 'obst', 'g', [60, 0.1, 0, 14.0, 13.0, 1.0, 0.4, 0.01], { m: ['histamin'], tipp: 'Im eigenen Saft, nicht in Sirup. Eine große Dose (565 g) enthält rund 340 g Frucht.' }),
   'rum': z('Rum (40 % vol.)', 'getraenk', 'ml', [243, 0, 0, 0, 0, 0, 0], { gJe: 0.95, m: ['alkohol', 'histamin'], mass: FLUESSIG }),
   'weinbrand': z('Weinbrand', 'getraenk', 'ml', [237, 0, 0, 0.5, 0.5, 0, 0], { gJe: 0.95, m: ['alkohol', 'histamin'], mass: FLUESSIG }),
   'kirschwasser': z('Kirschwasser', 'getraenk', 'ml', [243, 0, 0, 0, 0, 0, 0], { gJe: 0.95, m: ['alkohol', 'histamin'], mass: FLUESSIG }),
+  'eierlikoer': z('Eierlikör', 'getraenk', 'ml', [255, 6.7, 2.0, 25.5, 24.5, 0, 3.7, 0.05], { gJe: 1.1, al: ['ei'], spur: ['milch'], m: ['alkohol', 'zucker', 'tier'], mass: FLUESSIG }),
 
   // ── Zu Hause vorhanden ──
   'wasser': z('Wasser', 'haus', 'ml', [0, 0, 0, 0, 0, 0, 0], { gJe: 1, mass: FLUESSIG, ohneKauf: true }),
+  'kaffee': z('Starker Kaffee, abgekühlt', 'haus', 'ml', [2, 0.1, 0, 0.3, 0, 0, 0.1], { gJe: 1, mass: FLUESSIG, ohneKauf: true, tipp: 'Frisch gebrüht und abgekühlt. Für Kinder gelingt das Rezept auch mit Milch oder Wasser.' }),
 };
 
 // Kurznamen für den Fließtext der Arbeitsschritte („280 g Mehl“ statt „280 g Weizenmehl Type 405“)
@@ -160,6 +195,11 @@ const KURZ = {
   'datteln': 'Datteln', 'zartbitterschokolade': 'Zartbitterschokolade', 'zartbitterkuvertuere': 'Zartbitter-Kuvertüre', 'zimt': 'Zimt', 'anis': 'Anis', 'kardamom': 'Kardamom',
   'nelken': 'gemahlene Nelken', 'ingwer': 'gemahlener Ingwer', 'muskat': 'Muskat', 'pfeffer-weiss': 'weißer Pfeffer', 'zuckerstreusel': 'Zuckerstreusel',
   'zitronenschale': 'Zitronenschale', 'orangenschale': 'Orangenschale', 'orangensaft': 'Orangensaft', 'rum': 'Rum', 'johannisbeergelee': 'Johannisbeergelee',
+  'maisgriess': 'Maisgrieß', 'blaetterteig': 'Blätterteig', 'puddingpulver-vanille': 'Vanille-Puddingpulver', 'kondensmilch-gezuckert': 'gezuckerte Kondensmilch',
+  'frischkaese': 'Frischkäse', 'schmand': 'Schmand', 'joghurt': 'Joghurt', 'mandeln-gestiftelt': 'Mandelstifte', 'pekannuesse': 'Pekannüsse', 'erdnuesse': 'Erdnüsse',
+  'erdnussbutter': 'Erdnussbutter', 'sesam': 'Sesam', 'mohn': 'Mohn', 'feigen-getrocknet': 'getrocknete Feigen', 'aprikosen-getrocknet': 'getrocknete Aprikosen',
+  'cranberrys': 'Cranberrys', 'weisse-kuvertuere': 'weiße Kuvertüre', 'nougat': 'Nougat', 'schokostreusel': 'Schokostreusel', 'piment': 'Piment', 'apfel': 'Äpfel',
+  'ananas': 'Ananasstücke', 'kaffee': 'kalter Kaffee',
 };
 for (const [id, kurz] of Object.entries(KURZ)) ZUTATEN[id].kurz = kurz;
 for (const id of ['ei', 'eigelb', 'eiweiss']) ZUTATEN[id].halb = 'verquirlen und abwiegen';
@@ -175,6 +215,10 @@ export const BEUGUNG = {
   'gemahlene Haselnüsse': [null, 'gemahlenen Haselnüssen'], 'gehackte Haselnüsse': [null, 'gehackten Haselnüssen'], 'Haselnusskerne': [null, 'Haselnusskernen'], 'Walnusskerne': [null, 'Walnusskernen'],
   'gemahlene Nelken': [null, 'gemahlenen Nelken'], 'Zuckerstreusel': [null, 'Zuckerstreuseln'], 'Kokosraspel': [null, 'Kokosraspeln'],
   'Eier': [null, 'Eiern'], 'glutenfreie Backoblate': [null, 'glutenfreier Backoblate'], 'glutenfreie Backoblaten': [null, 'glutenfreien Backoblaten'],
+  'gezuckerte Kondensmilch': [null, 'gezuckerter Kondensmilch'], 'Mandelstifte': [null, 'Mandelstiften'], 'Pekannüsse': [null, 'Pekannüssen'], 'Erdnüsse': [null, 'Erdnüssen'],
+  'Pinienkerne': [null, 'Pinienkernen'], 'getrocknete Feigen': [null, 'getrockneten Feigen'], 'getrocknete Aprikosen': [null, 'getrockneten Aprikosen'],
+  'weiße Kuvertüre': [null, 'weißer Kuvertüre'], 'Schokostreusel': [null, 'Schokostreuseln'], 'Äpfel': [null, 'Äpfeln'], 'Ananasstücke': [null, 'Ananasstücken'],
+  'kalter Kaffee': ['kalten Kaffee', 'kaltem Kaffee'], 'Butterkekse': [null, 'Butterkeksen'],
 };
 
 /** Namen der Küchenmaße: [Einzahl, Mehrzahl, Kurzform] */
@@ -190,6 +234,23 @@ export function inGrundeinheit(zutatId, menge, mass) {
   const faktor = zt && zt.mass && zt.mass[mass];
   if (!faktor) throw new Error(`Zutat ${zutatId} kennt das Maß „${mass}“ nicht`);
   return menge * faktor;
+}
+
+// Eigene Zutaten des Geräts (Eingabemaske für eigene Rezepte). Sie tragen eigen: true, und wo Angaben fehlen ohneAngaben
+// (Allergene und Merkmale nicht bestätigt) bzw. ohneNaehr (keine Nährwerte) – dann verspricht die App nichts.
+const eigeneKennungen = new Set();
+/**
+ * Hängt die eigenen Zutaten dieses Geräts ein und nimmt die bisherigen heraus (kern/eigene.js ruft das beim Start und nach
+ * jeder Änderung auf). eintraege: { 'mein-…': Eintrag in der Form von ZUTATEN } – Stammzutaten lassen sich so nicht überschreiben.
+ */
+export function eigeneZutatenSetzen(eintraege) {
+  for (const id of eigeneKennungen) delete ZUTATEN[id];
+  eigeneKennungen.clear();
+  for (const [id, zt] of Object.entries(eintraege || {})) {
+    if (!zt || typeof zt !== 'object' || !id.startsWith('mein-') || Object.hasOwn(ZUTATEN, id)) continue;
+    ZUTATEN[id] = zt;
+    eigeneKennungen.add(id);
+  }
 }
 
 /** Gewicht in Gramm aus einer Menge in Grundeinheit. */

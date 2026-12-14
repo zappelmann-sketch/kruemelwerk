@@ -146,7 +146,7 @@ export async function zeigen(ort, { teile }) {
         <div>${icon('timer')}<span><b>${backzeitText(r)}</b><small>je Blech</small></span></div>
         ${b.durchgaenge > 1 ? html`<div>${icon('schichten')}<span><b>${wort} ${blech} von ${zahl(b.durchgaenge)}</b>${b.parallel > 1 ? html`<small>je ${zahl(b.parallel)} Bleche zugleich</small>` : ''}<small>${blech < b.durchgaenge ? html`<button type="button" class="bm-link" data-tun="blech">${b.parallel > 1 ? 'Nächste Bleche einschieben' : 'Nächstes Blech einschieben'}</button>` : b.parallel > 1 ? 'der letzte' : 'das letzte'}</small></span></div>` : ''}
       </div>
-      ${r.ofen.braeunung ? html`<p class="bm-fertigwenn">${icon('auge')}<span><strong>Fertig, wenn:</strong> ${r.ofen.braeunung.text}</span></p>` : ''}
+      ${r.ofen.braeunung && r.ofen.braeunung.text ? html`<p class="bm-fertigwenn">${icon('auge')}<span><strong>Fertig, wenn:</strong> ${r.ofen.braeunung.text}</span></p>` : ''}
       <p class="bm-waechter"><a class="knopf knopf--klein knopf--leise" href="#/ofen/kamera?rezept=${r.id}">${icon('kamera')} Bräunungswächter: Die Kamera schaut mit in den Ofen</a></p>` : ''}
       ${nimm.length ? html`<div class="bm-nimm"><h2>Das brauchst du jetzt</h2>
         <ul class="bm-chips" role="list">${nimm.map((p) => { const t = menge(p); const teilweise = s.text.includes(`{${p.k}*`); return html`<li class="marke">${teilweise ? html`${t.name} <span class="leise">(ein Teil)</span>` : html`<b>${t.zahl}</b> ${t.name}`}</li>`; })}</ul></div>` : ''}
@@ -162,7 +162,7 @@ export async function zeigen(ort, { teile }) {
       <div class="bm-konfetti" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => html`<i style="--i:${i}"></i>`)}</div>
       ${mitKruemel ? html`<div class="bm-gross" data-stimmung="jubelt">${figur()}</div>` : ''}
       <p class="bm-art">${icon('feier')} Geschafft</p>
-      <h1 tabindex="-1">${zahl(stueck)} Stück ${r.name} – selbst gebacken</h1>
+      <h1 tabindex="-1">${zahl(stueck)} Stück ${r.name} – ${r.ofen ? 'selbst gebacken' : 'selbst gemacht'}</h1>
       <p class="bm-text">Lass sie vollständig auskühlen, bevor sie in die Dose kommen. ${l.ort} So halten sie etwa ${haltbar}${l.reife ? ` und schmecken nach ${l.reife === 1 ? 'einem Tag' : `${l.reife} Tagen`} Ruhe am besten` : ''}.</p>
       <div class="bm-orden" id="bm-orden" hidden></div>
       <div class="reihe" style="justify-content:center">
@@ -369,7 +369,7 @@ export async function zeigen(ort, { teile }) {
   if (pos >= 0) melden(`Weiter bei Schritt ${pos + 1} – dort warst du stehen geblieben.`, { aktion: { text: 'Von vorn', fn: () => gehe(-1) } });
 
   return {
-    titel: `${r.name} backen`,
+    titel: `${r.name} ${r.ofen ? 'backen' : 'zubereiten'}`,
     aufraeumen: () => {
       weg = true;
       ab.forEach((f) => f());

@@ -37,6 +37,10 @@ function zeigen(r, stueck) {
   });
 }
 
-const liste = wer === 'alle' ? REZEPTE : [REZEPT[wer]];
+// Ein einzelnes Rezept kommt direkt aus seiner Datei – so lässt es sich gegenlesen, bevor der Index neu erzeugt ist.
+let liste = REZEPTE;
+if (wer !== 'alle') {
+  try { liste = [(await lade(`daten/rezepte/${wer}.js`)).default]; } catch { liste = [REZEPT[wer]]; }
+}
 if (!liste[0]) { console.error(`Unbekanntes Rezept: ${wer}`); process.exit(1); }
 for (const r of liste) zeigen(r, wieViel ? Number(wieViel) : r.ergibt.stueck);

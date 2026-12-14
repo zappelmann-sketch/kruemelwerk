@@ -1,0 +1,189 @@
+/* Eigene Rezepte (#/eigene, #/eigene/neu, #/eigene/<id>) – Präfix .er-. Mobil zuerst; Farben, Abstände und Radien nur über die
+   Variablen aus basis.css. Die Maske ist eine lange Formularseite: eine Spalte, Gruppen als Karten, Listen mit festen Knöpfen. */
+
+.er { padding-block: var(--s5) var(--s7); }
+.er-maske { max-width: 58rem; }
+.er p { margin-top: 0; }
+
+/* ───────── Kopf ───────── */
+.er-kopf { max-width: 52rem; margin-bottom: var(--s5); }
+.er-kopf h1 { margin-bottom: var(--s2); }
+.er-einleitung { font-size: 1.08rem; color: var(--tinte-2); max-width: 44rem; margin-bottom: var(--s3); }
+.er-privat { display: flex; align-items: flex-start; gap: var(--s2); color: var(--tinte-2); font-size: .95rem; }
+.er-privat > .icon { color: var(--gold-tief); margin-top: .1em; }
+.er-kopf-tun { margin-block: var(--s4) var(--s2); }
+.er-vorlage { margin-top: var(--s4); }
+.er-vorlage-reihe { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: end; }
+.er-vorlage-reihe .feld { flex: 1 1 14rem; min-width: 0; }
+.er-banner { margin-top: var(--s4); }
+.er-banner .reihe { margin-top: var(--s2); }
+.er-absatz { margin-bottom: var(--s4); max-width: 44rem; }
+.er-block { margin-top: var(--s6); }
+.er-entwurf { margin-bottom: var(--s5); }
+.er-entwurf .reihe { margin-top: var(--s2); }
+
+/* ───────── Übersicht: Rezepte ───────── */
+.er-liste, .er-zliste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); }
+.er-eintrag { display: grid; gap: var(--s3) var(--s4); padding: var(--s3); grid-template-columns: 5.5rem minmax(0, 1fr); align-items: start; }
+.er-eintrag-bild { width: 5.5rem; aspect-ratio: 4 / 3; border-radius: var(--r-m); }
+.er-eintrag-text { min-width: 0; }
+.er-eintrag-name { margin: 0 0 var(--s2); font-size: 1.2rem; overflow-wrap: anywhere; }
+.er-eintrag-zustand { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); align-items: center; margin-bottom: var(--s1); }
+.er-eintrag-zustand .marke { white-space: normal; }
+.er-aktionen { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--s3) var(--s2); }
+.er-leer { border: 1.5px dashed var(--linie-stark); border-radius: var(--r-l); background: var(--flaeche); }
+@media (min-width: 48rem) {
+  .er-eintrag { grid-template-columns: 8rem minmax(0, 1fr); padding: var(--s4); }
+  .er-eintrag-bild { width: 8rem; }
+  .er-aktionen { grid-column: 2; }
+}
+
+/* ───────── Übersicht: Zutaten ───────── */
+.er-zeintrag { display: grid; gap: var(--s3); padding: var(--s3) var(--s4); border: 1px solid var(--linie); border-radius: var(--r-m); background: var(--flaeche); }
+.er-zeintrag-name { margin-bottom: var(--s1); overflow-wrap: anywhere; }
+.er-marken { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s1); }
+.er-marken .marke { white-space: normal; }
+@media (min-width: 48rem) { .er-zeintrag { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
+
+/* ───────── Maske: Abschnitte ───────── */
+.er-teil { margin-top: var(--s5); min-width: 0; }
+.er-teil > h2 { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s4); }
+.er-nr { flex: none; display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--gold-hauch); color: var(--gold-tief); border: 1px solid var(--gold); font-family: var(--schrift); font-size: 1rem; font-weight: 700; }
+.er-h3 { font-size: 1.12rem; margin: var(--s4) 0 var(--s2); }
+.er-fs { border: 0; margin: 0; padding: 0; min-width: 0; }
+.er-fs > legend { padding: 0; margin-bottom: var(--s2); font-weight: 650; font-size: .95rem; }
+.er-pflicht { font-weight: 600; color: var(--tinte-2); font-size: .88em; }
+.er-frei { font-weight: 500; color: var(--tinte-2); font-size: .88em; }
+.er-zwei { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); align-items: start; }
+.er-zwei--fest { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+.er-kurzfeld .eingabe, .er-kurz { max-width: 11rem; }
+.er-info { display: flex; gap: var(--s2); align-items: flex-start; margin: var(--s4) 0 0; padding: var(--s3) var(--s4); border-radius: var(--r-m); background: var(--flaeche-2); border: 1px solid var(--linie); }
+.er-info > .icon { color: var(--gold-tief); margin-top: .1em; }
+.er-schalter { padding: var(--s2) 0; border-block: 1px solid var(--linie); }
+.er-ofen { padding-left: var(--s3); border-left: 3px solid var(--gold-hauch); }
+.er-ofen[hidden] { display: none; }
+.er-noch-nichts { margin: 0 0 var(--s3); }
+.er code { font-size: .9em; padding: .05em .3em; border-radius: var(--r-s); background: var(--flaeche-2); border: 1px solid var(--linie); overflow-wrap: anywhere; }
+
+/* ───────── Zutaten ───────── */
+.er-gruppe { border: 1px solid var(--linie); border-radius: var(--r-m); margin: 0; padding: var(--s3) var(--s3) var(--s4); min-width: 0; background: var(--grund); }
+.er-gruppe > legend { padding: 0 var(--s2); font-weight: 700; font-family: var(--schrift-titel); font-size: 1.1rem; }
+.er-gruppe > .feld { margin-bottom: var(--s3); }
+.er-zeilen { list-style: none; margin: 0 0 var(--s3); padding: 0; display: grid; gap: var(--s3); }
+.er-zeile { display: grid; gap: var(--s2); padding: var(--s3); border: 1px solid var(--linie); border-radius: var(--r-m); background: var(--flaeche); min-width: 0; }
+.er-zeile-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); min-width: 0; }
+.er-zutat-knopf { display: inline-flex; align-items: center; gap: .45em; min-height: var(--ziel); max-width: 100%; padding: .3em .8em; border: 1.5px solid var(--linie-stark); border-radius: var(--r-m); background: var(--flaeche); color: var(--tinte); font-weight: 700; font-size: 1.02rem; text-align: left; }
+.er-zutat-knopf:hover { border-color: var(--tanne); }
+.er-zutat-knopf .icon { color: var(--tinte-2); width: 1.05em; height: 1.05em; }
+.er-zutat-name { overflow-wrap: anywhere; }
+.er-zeile-kopf .marke { white-space: normal; }
+.er-schluessel { margin-left: auto; }
+.er-zeile-felder { display: grid; gap: var(--s3); grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+.er-hinweisfeld, .er-optional { grid-column: 1 / -1; }
+.er-optional { align-self: center; }
+.er-zeile-tun { display: flex; flex-wrap: wrap; gap: var(--s3); justify-content: flex-end; }
+.er-weg { --k-tinte: var(--preisel); }
+.er-weg-text { --k-tinte: var(--preisel); }
+.er-gruppe-tun { margin-top: var(--s2); }
+/* Container-Abfragen in rem folgen der eingestellten Schriftgröße: Bei großer Schrift stehen die Felder untereinander. */
+.er-zeile { container-type: inline-size; }
+@container (min-width: 40rem) {
+  .er-zeile-felder { grid-template-columns: 8rem 11rem minmax(0, 1fr) auto; }
+  .er-hinweisfeld, .er-optional { grid-column: auto; }
+  .er-optional { align-self: end; }
+}
+@container (max-width: 20rem) {
+  .er-zeile-felder { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ───────── Schritte ───────── */
+.er-schritte { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); counter-reset: none; }
+.er-schritt { min-width: 0; }
+.er-schritt-fs { border: 1px solid var(--linie); border-radius: var(--r-m); margin: 0; padding: var(--s3) var(--s3) var(--s4); min-width: 0; background: var(--flaeche); display: grid; gap: var(--s3); }
+.er-schritt-nr { padding: .1rem .7rem; border-radius: var(--r-voll); background: var(--tanne); color: var(--auf-tanne); font-weight: 700; font-size: .92rem; }
+.er-schritt-kopf { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); align-items: start; }
+.er-schritt-text .reihe { margin-top: var(--s1); }
+.er-vorschau-huelle { padding: var(--s3) var(--s4); border-radius: var(--r-m); background: var(--gold-hauch); border-left: 4px solid var(--gold); }
+.er-vorschau-titel { display: flex; align-items: center; gap: var(--s2); margin: 0 0 var(--s1); font-size: .85rem; font-weight: 700; color: var(--gold-tief); }
+.er-vorschau-titel .icon { width: 1.1em; height: 1.1em; }
+.er-vorschau { margin: 0; line-height: 1.55; overflow-wrap: anywhere; }
+.er-menge-wert { font-weight: 700; color: var(--tinte); background: var(--flaeche); padding: 0 .25em; border-radius: var(--r-s); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.er-vorschau-fehler { display: inline-flex; gap: var(--s2); align-items: flex-start; color: var(--nein); font-weight: 600; }
+.er-schritt-zeit { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); align-items: end; }
+.er-wecker .feld-hilfe, .er-backhinweis { display: flex; gap: var(--s2); align-items: flex-start; }
+.er-wecker .feld-hilfe[hidden] { display: none; }
+.er-backhinweis { margin: 0; align-self: center; }
+.er-backhinweis .icon { color: var(--gold-tief); }
+.er-zusatz > summary { font-size: .95rem; }
+.er-pl-liste { display: grid; gap: var(--s2); margin: var(--s3) 0 0; }
+.er-pl-liste > div { display: grid; gap: .1rem var(--s3); grid-template-columns: minmax(0, 1fr); }
+.er-pl-liste dt { font-weight: 600; }
+.er-pl-liste dd { margin: 0; color: var(--tinte-2); }
+@media (min-width: 40rem) { .er-pl-liste > div { grid-template-columns: 9rem minmax(0, 1fr); } }
+.er-platzhalter { margin-bottom: var(--s4); }
+
+/* ───────── Tipps, Pannen ───────── */
+.er-tipps, .er-pannen { list-style: none; margin: 0 0 var(--s2); padding: 0; display: grid; gap: var(--s3); }
+.er-tipp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); align-items: end; }
+.er-panne { border: 1px solid var(--linie); border-radius: var(--r-m); margin: 0; padding: var(--s3); min-width: 0; display: grid; gap: var(--s3); }
+.er-panne > legend { padding: 0 var(--s2); font-weight: 650; }
+
+/* ───────── Foto ───────── */
+.er-foto-reihe { display: grid; gap: var(--s4); align-items: center; margin-bottom: var(--s4); }
+.er-foto-bild { width: min(100%, 18rem); aspect-ratio: 4 / 3; border-radius: var(--r-m); border: 1px solid var(--linie); }
+.er-foto-stand { margin: 0; }
+@media (min-width: 40rem) { .er-foto-reihe { grid-template-columns: 18rem minmax(0, 1fr); } }
+
+/* ───────── Prüfen und speichern ───────── */
+.er-pruef { border-color: var(--gold); }
+.er-alarm { display: flex; gap: var(--s2); align-items: flex-start; margin: 0 0 var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r-m); background: var(--nein-hauch); border: 1px solid var(--nein); border-left-width: 5px; color: var(--tinte); }
+.er-alarm > .icon { color: var(--nein); margin-top: .1em; }
+.er-status { display: flex; gap: var(--s2); align-items: flex-start; margin: 0 0 var(--s3); font-size: 1.05rem; }
+.er-status--offen > .icon { color: var(--achtung); }
+.er-status--ok > .icon { color: var(--ok); }
+.er-pliste-huelle { border-radius: var(--r-m); }
+.er-pliste-huelle:focus-visible { outline: 3px solid var(--fokus); outline-offset: 4px; }
+.er-pliste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.er-sprung { display: flex; gap: var(--s2); align-items: flex-start; width: 100%; min-height: var(--ziel); margin: 0; padding: .55rem var(--s3); border: 1px solid var(--linie); border-left: 4px solid var(--nein); border-radius: var(--r-s); background: var(--flaeche); color: var(--tinte); text-align: left; font-size: .95rem; line-height: 1.4; }
+button.er-sprung:hover { border-color: var(--tanne); text-decoration: underline; }
+.er-sprung > .icon { color: var(--nein); margin-top: .05em; }
+.er-pliste--hinweis .er-sprung { border-left-color: var(--info); }
+.er-pliste--hinweis .er-sprung > .icon { color: var(--info); }
+.er-sprung > span { overflow-wrap: anywhere; }
+.er-rechnung { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); margin: 0 0 var(--s3); }
+.er-rechnung > div { padding: var(--s2) var(--s3); border-radius: var(--r-m); background: var(--flaeche-2); border: 1px solid var(--linie); }
+.er-rechnung dt { font-size: .82rem; color: var(--tinte-2); }
+.er-rechnung dd { margin: 0; font-weight: 700; }
+.er-rechnung-breit { grid-column: 1 / -1; }
+.er-mit-symbol { display: flex; gap: var(--s2); align-items: flex-start; }
+.er-mit-symbol > .icon { color: var(--info); }
+.er-fuss { margin-block: var(--s5) var(--s3); }
+.er-fuss [hidden] { display: none; }
+.er-fehltext { display: flex; gap: var(--s2); align-items: flex-start; margin-top: var(--s1); }
+.er-fehltext .icon { width: 1.1em; height: 1.1em; margin-top: .15em; }
+
+/* ───────── Dialoge ───────── */
+.er-wahl { display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
+.er-naehr { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); align-items: end; }
+.er-kaesten { display: grid; gap: 0 var(--s4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
+.er-bestaetigt { margin-top: var(--s3); padding: var(--s2) var(--s3); border-radius: var(--r-m); background: var(--flaeche-2); border: 1px solid var(--linie); }
+.er-zd [hidden] { display: none; }
+.er-zw-suche { position: sticky; top: calc(-1 * var(--s5)); z-index: 1; padding-block: var(--s2); background: var(--flaeche); }
+.er-zw-zahl { margin: 0 0 var(--s3); }
+.er-zw-gruppe + .er-zw-gruppe { margin-top: var(--s4); }
+.er-zw-titel { font-size: 1rem; font-family: var(--schrift); font-weight: 700; color: var(--tinte-2); margin: 0 0 var(--s2); }
+.er-zw-ul, .er-me-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.er-zw-knopf { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem var(--s2); width: 100%; min-height: var(--ziel); padding: .45rem var(--s3); border: 1px solid var(--linie); border-radius: var(--r-s); background: var(--flaeche); color: var(--tinte); text-align: left; font-weight: 600; line-height: 1.3; }
+.er-zw-knopf:hover { border-color: var(--tanne); background: var(--tanne-hauch); }
+.er-zw-knopf > span:first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.er-zw-einheit { font-weight: 500; }
+.er-zw-neu { margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--linie); }
+.er-zw-neu .knopf { max-width: 100%; white-space: normal; }
+
+/* ───────── Kontrast: Flächen klar abgrenzen ───────── */
+:root[data-thema="kontrast"] .er-vorschau-huelle, :root[data-thema="kontrast"] .er-info { border: 1px solid var(--linie); }
+:root[data-thema="kontrast"] .er-menge-wert { outline: 1px solid var(--linie); }
+
+@media print {
+  .er-zeile-tun, .er-fuss, .er-aktionen { display: none !important; }
+}

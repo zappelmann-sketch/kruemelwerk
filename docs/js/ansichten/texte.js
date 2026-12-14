@@ -110,19 +110,21 @@ function datenschutz() {
         <li>dein <strong>Backplan</strong> samt Planung der Backtage und dem Stand im Backmodus</li>
         <li>die <strong>Einkaufsliste</strong> mit eigenen Posten, Häkchen, Vorrat und gewähltem Markt</li>
         <li><strong>eigene und gescannte Preise</strong></li>
+        <li>deine <strong>eigenen Rezepte und Zutaten</strong> samt einem angefangenen Entwurf</li>
         <li>der <strong>zuletzt gesuchte Ort</strong> (Name und Koordinaten) für die Marktsuche</li>
         <li>deine <strong>Wecker</strong>, dein <strong>Backtagebuch</strong> und deine <strong>Orden</strong></li>
         <li><strong>Familien-Bestellungen</strong> samt den Namen, Adressen und Nachrichten, die du dort eingibst</li>
         <li>Hinweise, die du <strong>schon gesehen</strong> hast, damit sie nicht wiederkommen</li>
         <li>auf Wunsch die <strong>Adresse der Liefer-Demo</strong> (nur wenn du „merken“ wählst)</li>
       </ul>
+      <p><strong>Fotos zu eigenen Rezepten</strong> liegen in der Bilddatenbank deines Browsers (<code>IndexedDB</code>, Datenbank <code>kruemelwerk-bilder</code>). Die App verkleinert jedes Foto auf deinem Gerät und zeichnet es dabei neu; Aufnahmeort und andere Zusatzangaben der Kamera gehen dabei verloren. Hochgeladen wird nichts.</p>
       <p>Zusätzlich merkt sich der <strong>Sitzungsspeicher</strong> (<code>sessionStorage</code>, Eintrag <code>kw.vorspann</code>) nur für die Dauer der Sitzung, dass der Vorspann beim Start schon lief. Er verschwindet, wenn du den Tab schließt.</p>
       <p><strong>Cookies setzt die App nicht.</strong> Diese Daten verlassen dein Gerät nicht; der Betreiber kann sie nicht sehen. Sie bleiben dort, bis du sie löschst. Das Speichern ist für die Funktionen, die du nutzen möchtest, unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG), deshalb brauchst du dafür keine Einwilligung.</p>
       <h3>Gesundheitsprofil</h3>
       <p>Wenn du im Gesundheitsprofil Unverträglichkeiten oder Erkrankungen einschaltest, bleiben diese Angaben <strong>ausschließlich im Browser deines Geräts</strong>. Sie werden nicht übertragen, nicht ausgewertet und nicht weitergegeben. Das Profil dient nur dazu, Rezepte auf deinem Gerät zu bewerten.</p>
       <h3>Löschen und sichern</h3>
       <p>Alles löschen: ${html`<a href="#/einstellungen">Einstellungen</a>`} → „Meine Daten“ → „Alles löschen“. Einzelne Bereiche kannst du dort getrennt zurücksetzen. Alternativ löschst du die Websitedaten dieser Seite in den Einstellungen deines Browsers.</p>
-      <p>Die <strong>Sicherungsdatei</strong> (Herunterladen und Einspielen unter „Meine Daten“) wird nur auf deinem Gerät erzeugt und gelesen. Sie geht nirgendwohin, solange du sie nicht selbst weitergibst.</p>` },
+      <p>Die <strong>Sicherungsdatei</strong> (Herunterladen und Einspielen unter „Meine Daten“) wird nur auf deinem Gerät erzeugt und gelesen. Sie geht nirgendwohin, solange du sie nicht selbst weitergibst. Dasselbe gilt für eine <strong>Rezeptdatei</strong> (unter „Meine Rezepte“): Sie enthält genau ein eigenes Rezept, seine eigenen Zutaten und das Foto, sonst nichts.</p>` },
     { id: 'dienste', titel: 'Dienste außerhalb der App – nur mit deiner Zustimmung', inhalt: html`
       <p>Für einige Funktionen braucht die App Hilfe von Diensten anderer Anbieter. <strong>Ohne deine Zustimmung geht keine Anfrage hinaus.</strong> Die App fragt, bevor sie zum ersten Mal einen dieser Dienste benutzt. Du kannst jederzeit in den ${html`<a href="#/einstellungen">Einstellungen</a>`} unter „Dienste außerhalb der App“ widerrufen.</p>
       <p><strong>Rechtsgrundlage:</strong> deine Einwilligung, Art. 6 Abs. 1 lit. a DSGVO. Technisch bedingt erfährt jeder dieser Anbieter bei einer Anfrage deine <strong>IP-Adresse</strong>. Die App sendet ohne Cookies und ohne Referrer; die Anbieter verarbeiten die Daten nach ihren eigenen Datenschutzbestimmungen.</p>

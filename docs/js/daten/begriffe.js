@@ -15,8 +15,16 @@ export const LAENDER = {
   DE: { name: 'Deutschland', sprache: 'de' }, AT: { name: 'Österreich', sprache: 'de' }, CH: { name: 'Schweiz', sprache: 'de' },
   IT: { name: 'Italien', sprache: 'it' }, GR: { name: 'Griechenland', sprache: 'el' }, TR: { name: 'Türkei', sprache: 'tr' },
   LB: { name: 'Libanon', sprache: 'ar' }, SE: { name: 'Schweden', sprache: 'sv' }, FI: { name: 'Finnland', sprache: 'fi' },
-  NL: { name: 'Niederlande', sprache: 'nl' }, GB: { name: 'Schottland', sprache: 'en' }, AR: { name: 'Argentinien', sprache: 'es' },
+  NL: { name: 'Niederlande', sprache: 'nl' }, GB: { name: 'Großbritannien', sprache: 'en' }, AR: { name: 'Argentinien', sprache: 'es' },
   US: { name: 'USA', sprache: 'en' },
+  FR: { name: 'Frankreich', sprache: 'fr' }, ES: { name: 'Spanien', sprache: 'es' }, PT: { name: 'Portugal', sprache: 'pt' }, BE: { name: 'Belgien', sprache: 'nl' },
+  DK: { name: 'Dänemark', sprache: 'da' }, NO: { name: 'Norwegen', sprache: 'nb' }, IS: { name: 'Island', sprache: 'is' }, LT: { name: 'Litauen', sprache: 'lt' },
+  PL: { name: 'Polen', sprache: 'pl' }, CZ: { name: 'Tschechien', sprache: 'cs' }, SK: { name: 'Slowakei', sprache: 'sk' }, HU: { name: 'Ungarn', sprache: 'hu' },
+  HR: { name: 'Kroatien', sprache: 'hr' }, RS: { name: 'Serbien', sprache: 'sr' }, RU: { name: 'Russland', sprache: 'ru' },
+  SY: { name: 'Syrien', sprache: 'ar' }, IQ: { name: 'Irak', sprache: 'ar' }, IR: { name: 'Iran', sprache: 'fa' }, EG: { name: 'Ägypten', sprache: 'ar' },
+  MA: { name: 'Marokko', sprache: 'ar' }, DZ: { name: 'Algerien', sprache: 'ar' }, IN: { name: 'Indien', sprache: 'hi' }, CN: { name: 'China', sprache: 'zh' },
+  ID: { name: 'Indonesien', sprache: 'id' }, PH: { name: 'Philippinen', sprache: 'fil' }, AU: { name: 'Australien', sprache: 'en' }, NZ: { name: 'Neuseeland', sprache: 'en' },
+  CA: { name: 'Kanada', sprache: 'en' }, MX: { name: 'Mexiko', sprache: 'es' }, BR: { name: 'Brasilien', sprache: 'pt' },
 };
 
 export const SCHWIERIGKEIT = { 1: 'einfach', 2: 'mittel', 3: 'anspruchsvoll' };
@@ -81,6 +89,7 @@ export const GERAETE = {
   gabel: { name: 'Gabel', icon: 'gabel', wozu: 'Zum Einstechen, Tauchen und Verzieren.' },
   lineal: { name: 'Lineal', icon: 'lineal', wozu: 'Für gleich große Stücke.' },
   model: { name: 'Holzmodel', icon: 'model', wozu: 'Prägt das Bild in den Teig – vorher gut bemehlen.' },
+  tatzenform: { name: 'Bärentatzen- oder Muschelförmchen', icon: 'model', wozu: 'Gibt den Teigkugeln ihre Form – vorher in Zucker tauchen, dann löst sich der Teig.' },
   backform: { name: 'Backform oder Backrahmen (ca. 30 × 20 cm)', icon: 'form', wozu: 'Für Schnitten und Gebäck in Schichten.' },
   thermometer: { name: 'Küchenthermometer', icon: 'thermometer', wozu: 'Für Sirup und zum Temperieren von Kuvertüre.' },
   blitzhacker: { name: 'Blitzhacker oder Mixer', icon: 'mixer', wozu: 'Zum Mahlen von Nüssen, Kandis oder Erythrit.' },
@@ -88,4 +97,9 @@ export const GERAETE = {
   palette: { name: 'Palette oder breites Messer', icon: 'palette', wozu: 'Zum Glattstreichen und Abheben.' },
   kuechentuch: { name: 'Sauberes Küchentuch', icon: 'tuch', wozu: 'Zum Abdecken, damit nichts austrocknet.' },
   gebaeckdose: { name: 'Blechdose', icon: 'dose', wozu: 'Gut schließend – jede Sorte in ihre eigene Dose.' },
+  lochtuelle: { name: 'Spritzbeutel mit Lochtülle (8–10 mm)', icon: 'spritzbeutel', wozu: 'Für runde Tupfen: Macarons, Baiser und Füllungen.' },
+  madeleineform: { name: 'Madeleine-Backform', icon: 'form', wozu: 'Mit muschelförmigen Mulden; gut gebuttert und bemehlt löst sich das Gebäck sauber.' },
+  muffinblech: { name: 'Muffinblech (12 Mulden)', icon: 'form', wozu: 'Für kleine Törtchen und Pasteten.' },
+  papierfoermchen: { name: 'Papierförmchen für Pralinen', icon: 'form', wozu: 'Halten Kugeln und Konfekt in Form und machen das Verschenken leicht.' },
+  glas: { name: 'Glas oder runder Ausstecher (6–8 cm)', icon: 'ausstecher', wozu: 'Zum Ausstechen von Kreisen, wenn kein passender Ausstecher im Haus ist.' },
 };

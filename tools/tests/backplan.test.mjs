@@ -260,13 +260,13 @@ describe('kalender', () => {
     assert.equal(fremd.ungeplant[0].id, 'z');
   });
 
-  test('alle 36 Rezepte auf einmal: wirft nicht, nichts doppelt, nichts verloren, immer gleich', () => {
+  test('alle Rezepte auf einmal: wirft nicht, nichts doppelt, nichts verloren, immer gleich', () => {
     const plan = REZEPTE.map((r, i) => ({ id: `p${i}`, rezept: r.id, stueck: r.ergibt.stueck }));
     for (const o of [basis, { ...basis, heute: '2026-12-14' }, { ...basis, heute: '2026-12-21' }, { ...basis, tage: ALLE_TAGE, ofen: 'umluft' }]) {
       const k = kalender(plan, o);
       const ids = [...eintraegeVon(k).map((e) => e.id), ...k.ungeplant.map((u) => u.id)];
-      assert.equal(ids.length, 36);
-      assert.equal(new Set(ids).size, 36);
+      assert.equal(ids.length, REZEPTE.length);
+      assert.equal(new Set(ids).size, REZEPTE.length);
       assert.ok(k.tage.every((t) => t.datum >= o.heute));
       assert.ok(eintraegeVon(k).every((e) => !e.vortag || e.vortag >= o.heute));
       assert.deepEqual(kalender(plan, o), k);

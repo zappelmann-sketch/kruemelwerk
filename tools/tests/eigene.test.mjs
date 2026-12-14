@@ -1,0 +1,208 @@
+// Tests für eigene Rezepte: Aufbereiten und Prüfen (docs/js/rechnen/eigene.js, pruefen.js), Einhängen in die Stammdaten,
+// ehrliche Bewertung bei fehlenden Angaben, Austauschdatei.
+import { test, describe, after } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  istEigeneId, neueKennung, gasStufe, zutatFertigen, zutatSaeubern, rezeptFertigen, rezeptBereiten, leeresRezept, alsVorlage,
+  eigeneZutatenVon, dateiInhalt, dateiLesen, GRENZEN, DATEI_GRENZE,
+} from '../../docs/js/rechnen/eigene.js';
+import { rezeptPruefen } from '../../docs/js/rechnen/pruefen.js';
+import { REZEPTE, REZEPT, EINGEBAUT, eigeneSetzen } from '../../docs/js/daten/rezepte/index.js';
+import { ZUTATEN, eigeneZutatenSetzen } from '../../docs/js/daten/zutaten.js';
+import { PROFILE } from '../../docs/js/daten/profile.js';
+import { bewerten } from '../../docs/js/rechnen/eignung.js';
+import { posten } from '../../docs/js/rechnen/mengen.js';
+import { naehrwerte, allergene } from '../../docs/js/rechnen/naehrwerte.js';
+import { kennzahlen } from '../../docs/js/rechnen/kennzahlen.js';
+import { kosten } from '../../docs/js/rechnen/kosten.js';
+import { einkaufsliste } from '../../docs/js/rechnen/einkauf.js';
+import { EIGENES_REZEPT, EIGENE_ZUTATEN } from '../beispiel-eigenes.mjs';
+
+const kopie = (o) => JSON.parse(JSON.stringify(o));
+const zutatenEin = (roh) => eigeneZutatenSetzen(Object.fromEntries(Object.entries(roh).map(([id, z]) => [id, zutatFertigen(z)])));
+const BEKANNT = { name: 'Reismehl vom Markt', einheit: 'g', regal: 'mehl', al: [], alBekannt: true, m: [], naehr: { kcal: 350, fett: 1, ges: 0.3, kh: 78, zucker: 0.5, ballast: 2, eiweiss: 7, salz: 0 } };
+
+zutatenEin(EIGENE_ZUTATEN);
+after(() => { eigeneSetzen([]); eigeneZutatenSetzen({}); });
+
+describe('Kennungen eigener Rezepte', () => {
+  test('nur Kennungen mit der Vorsilbe „mein-“ gelten als eigene', () => {
+    for (const id of ['mein-rezept', 'mein-omas-kipferl-2']) assert.equal(istEigeneId(id), true, id);
+    for (const id of ['zimtsterne', 'mein-', 'mein--x', 'Mein-rezept', 'mein-rezept ', 'mein-ä', '__proto__', 'mein-' + 'a'.repeat(70), null, 7]) assert.equal(istEigeneId(id), false, String(id));
+  });
+  test('aus dem Namen wird eine lesbare, freie Kennung', () => {
+    assert.equal(neueKennung('Omas Nusskipferl à la Crème'), 'mein-omas-nusskipferl-a-la-creme');
+    assert.equal(neueKennung('Käse-Füße & Söhne'), 'mein-kaese-fuesse-soehne');
+    assert.equal(neueKennung('   '), 'mein-rezept');
+    assert.equal(neueKennung('Zimtsterne', (id) => id === 'mein-zimtsterne'), 'mein-zimtsterne-2');
+    const lang = neueKennung('x'.repeat(300));
+    assert.ok(istEigeneId(lang), lang);
+  });
+  test('die Gasstufe folgt der Temperatur', () => {
+    assert.ok(gasStufe(150) < gasStufe(180));
+    assert.ok(gasStufe(180) <= gasStufe(200));
+  });
+});
+
+describe('Aufbereiten und Prüfen', () => {
+  test('das leere Rezept nennt, was fehlt', () => {
+    const { fehler } = rezeptBereiten(leeresRezept());
+    const felder = fehler.map((f) => f.feld);
+    for (const f of ['name', 'zutaten', 'schritte']) assert.ok(felder.some((x) => x === f || x.startsWith(f)), `${f} fehlt in ${felder.join(', ')}`);
+    for (const f of fehler) assert.ok(f.text && typeof f.text === 'string');
+  });
+  test('das Beispielrezept ist fehlerfrei und bekommt die Vorgaben', () => {
+    const { rezept, fehler, hinweise, werte } = rezeptBereiten(EIGENES_REZEPT);
+    assert.deepEqual(fehler, []);
+    assert.deepEqual(hinweise, []);
+    assert.equal(rezept.eigen, true);
+    assert.equal(rezept.id, 'mein-omas-nusskipferl');
+    assert.equal(rezept.ofen.umluft, 155);
+    assert.ok(rezept.ergibt.gewicht > 10 && rezept.ergibt.gewicht < 25, `Stückgewicht ${rezept.ergibt.gewicht}`);
+    assert.ok(rezept.schritte.some((s) => s.art === 'backen'));
+    assert.ok(werte.naehr.jeStueck.kcal > 50 && werte.naehr.jeStueck.kcal < 150);
+    assert.deepEqual(new Set(werte.allergene), new Set(['gluten', 'milch', 'nuss']));
+    assert.deepEqual(rezeptPruefen(rezept, { streng: false, kennung: rezept.id }).fehler, []);
+  });
+  test('unbekannte Felder, Geräte und Tags fallen heraus, zu lange Texte werden gekürzt', () => {
+    const roh = kopie(EIGENES_REZEPT);
+    Object.assign(roh, { boese: '<script>', name: 'N'.repeat(500), geraete: ['backblech', 'schuessel', 'gibtsnicht'], tags: ['verschenken', 'erfunden'] });
+    roh.ofen.unsinn = 1;
+    const r = rezeptFertigen(roh);
+    assert.equal('boese' in r, false);
+    assert.equal('unsinn' in r.ofen, false);
+    assert.equal(r.name.length, GRENZEN.name);
+    assert.deepEqual(r.geraete, ['backblech']);
+    assert.deepEqual(r.tags, ['verschenken']);
+  });
+  test('ein Rezept ohne Ofen wird als „ohne Backen“ geführt', () => {
+    const roh = kopie(EIGENES_REZEPT);
+    delete roh.ofen;
+    roh.schritte = roh.schritte.filter((s) => s.art !== 'backen').map((s) => ({ ...s, text: s.text.replace(' und setze sie auf {bleche}', '') }));
+    const { rezept, fehler } = rezeptBereiten(roh);
+    assert.deepEqual(fehler, []);
+    assert.equal(rezept.ofen, undefined);
+    assert.ok(rezept.tags.includes('ohne-backen'));
+    assert.equal(rezept.backverlust, 0);
+  });
+  test('ein Platzhalter für eine Zutat, die nicht im Rezept steht, ist ein Fehler am Schritt', () => {
+    const roh = kopie(EIGENES_REZEPT);
+    roh.schritte[0].text += ' Gib {zimt} dazu.';
+    const { fehler } = rezeptBereiten(roh);
+    assert.ok(fehler.some((f) => f.feld.startsWith('schritte.0')), JSON.stringify(fehler));
+  });
+  test('jedes mitgebrachte Rezept lässt sich als Vorlage abwandeln', () => {
+    for (const r of REZEPTE.slice(0, EINGEBAUT)) {
+      const { rezept, fehler } = rezeptBereiten({ ...alsVorlage(r), id: neueKennung(r.name) });
+      assert.deepEqual(fehler, [], `${r.id}: ${JSON.stringify(fehler)}`);
+      assert.equal(rezept.eigen, true);
+      assert.ok(rezept.name.startsWith(r.name));
+    }
+  });
+});
+
+describe('Einhängen in die Stammdaten', () => {
+  test('eigene Rezepte stehen hinter den mitgebrachten und überschreiben nichts', () => {
+    const { rezept } = rezeptBereiten(EIGENES_REZEPT);
+    eigeneSetzen([rezept, { ...rezept, id: 'zimtsterne' }, { ...rezept, id: 'fremd' }, null]);
+    assert.equal(REZEPTE.length, EINGEBAUT + 1);
+    assert.equal(REZEPTE[EINGEBAUT], rezept);
+    assert.equal(REZEPT[rezept.id], rezept);
+    assert.notEqual(REZEPT.zimtsterne.eigen, true);
+    assert.ok(kennzahlen(rezept));
+    eigeneSetzen([]);
+    assert.equal(REZEPTE.length, EINGEBAUT);
+    assert.equal(REZEPT[rezept.id], undefined);
+  });
+  test('eigene Zutaten überschreiben keine Stammzutat und verschwinden wieder', () => {
+    zutatenEin({ ...EIGENE_ZUTATEN, 'mein-reismehl': BEKANNT, butter: BEKANNT });
+    assert.equal(ZUTATEN['mein-reismehl'].name, 'Reismehl vom Markt');
+    assert.notEqual(ZUTATEN.butter.name, 'Reismehl vom Markt');
+    zutatenEin(EIGENE_ZUTATEN);
+    assert.equal(ZUTATEN['mein-reismehl'], undefined);
+    assert.ok(ZUTATEN['mein-dinkelgriess']);
+  });
+  test('eine eigene Zutat ohne Angaben ist als solche gekennzeichnet', () => {
+    const z = zutatFertigen(EIGENE_ZUTATEN['mein-dinkelgriess']);
+    assert.equal(z.eigen, true);
+    assert.equal(z.ohneAngaben, true);
+    assert.equal(z.ohneNaehr, true);
+    const b = zutatFertigen(BEKANNT);
+    assert.ok(!b.ohneAngaben && !b.ohneNaehr);
+    assert.equal(zutatSaeubern({ name: '' }), null);
+    assert.equal(zutatSaeubern({ name: 'Mohn', einheit: 'unsinn' })?.einheit ?? 'g', 'g');
+  });
+});
+
+describe('Ehrlich bei fehlenden Angaben', () => {
+  const { rezept } = rezeptBereiten(EIGENES_REZEPT);
+  test('Nährwerte und Allergene nennen die Zutat ohne Angaben', () => {
+    const zeilen = posten(rezept);
+    assert.deepEqual(naehrwerte(rezept, zeilen).unvollstaendig, ['Dinkelgrieß']);
+    assert.deepEqual(allergene(zeilen).unbekannt, ['Dinkelgrieß']);
+    assert.deepEqual(naehrwerte(REZEPT.zimtsterne, posten(REZEPT.zimtsterne)).unvollstaendig, []);
+    assert.deepEqual(allergene(posten(REZEPT.zimtsterne)).unbekannt, []);
+  });
+  test('kein Profil sagt „passt“, solange Angaben fehlen', () => {
+    for (const anpassen of [false, true]) for (const p of PROFILE) {
+      const u = bewerten(rezept, { aktiv: [p.id], anpassen });
+      assert.notEqual(u.stufe, 'ok', `${p.id}: ${u.stufe}`);
+      assert.ok(u.hinweise.length > 0, p.id);
+    }
+    assert.equal(bewerten(rezept, { aktiv: ['glutenfrei'], anpassen: true }).stufe, 'nein');
+    assert.equal(bewerten(rezept, { aktiv: ['nuss'], anpassen: true }).stufe, 'nein');
+  });
+  test('mit bestätigten Angaben und Nährwerten darf ein Profil wieder „passt“ sagen', () => {
+    zutatenEin({ 'mein-dinkelgriess': { ...BEKANNT, name: 'Dinkelgrieß', al: ['gluten'] } });
+    const frisch = rezeptBereiten(EIGENES_REZEPT).rezept;
+    assert.equal(bewerten(frisch, { aktiv: ['sesam'], anpassen: true }).stufe, 'ok');
+    assert.equal(bewerten(frisch, { aktiv: ['glutenfrei'], anpassen: true }).stufe, 'nein');
+    assert.deepEqual(naehrwerte(frisch, posten(frisch)).unvollstaendig, []);
+    zutatenEin(EIGENE_ZUTATEN);
+  });
+  test('Kosten und Einkaufsliste rechnen ohne Preis weiter und sagen es', () => {
+    const k = kosten(rezept, 40);
+    assert.ok(k.zutaten > 1 && k.zutaten < 15, JSON.stringify(k).slice(0, 200));
+    assert.equal(k.unsicher, true);
+    eigeneSetzen([rezept]);
+    const liste = einkaufsliste([{ id: 'p1', rezept: rezept.id, stueck: 40 }]);
+    assert.equal(liste.summen.ohnePreis, 1);
+    eigeneSetzen([]);
+  });
+});
+
+describe('Austauschdatei', () => {
+  const { rezept } = rezeptBereiten(EIGENES_REZEPT);
+  const FOTO = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==';
+  test('hin und zurück bleibt das Rezept gleich, die eigene Zutat reist mit', () => {
+    assert.deepEqual(eigeneZutatenVon(rezept), ['mein-dinkelgriess']);
+    const inhalt = dateiInhalt(EIGENES_REZEPT, EIGENE_ZUTATEN, FOTO);
+    const o = dateiLesen(inhalt);
+    assert.deepEqual(o.rezept, EIGENES_REZEPT);
+    assert.deepEqual(Object.keys(o.zutaten), ['mein-dinkelgriess']);
+    assert.equal(o.zutaten['mein-dinkelgriess'].alBekannt, false);
+    assert.equal(o.foto, FOTO);
+    assert.deepEqual(rezeptBereiten(o.rezept).fehler, []);
+  });
+  test('fremde, beschädigte und zu große Dateien werden mit verständlichem Text abgelehnt', () => {
+    const faelle = ['', 'kein json', '[]', '{"app":"anders"}', JSON.stringify({ app: 'kruemelwerk', art: 'rezept', v: 2, rezept: {} }),
+      JSON.stringify({ app: 'kruemelwerk', v: 1, daten: {} }), JSON.stringify({ app: 'kruemelwerk', art: 'rezept', v: 1, rezept: [] }), 'x'.repeat(DATEI_GRENZE + 1)];
+    for (const f of faelle) assert.throws(() => dateiLesen(f), (e) => e instanceof Error && e.message.length > 15 && !/JSON|Unexpected|undefined/.test(e.message), f.slice(0, 40));
+    assert.throws(() => dateiLesen(JSON.stringify({ app: 'kruemelwerk', v: 1, daten: {} })), /Sicherung/);
+  });
+  test('Zutaten mit fremder Kennung und Fotos in anderem Format kommen nicht durch', () => {
+    const o = dateiLesen(JSON.stringify({ app: 'kruemelwerk', art: 'rezept', v: 1, rezept: EIGENES_REZEPT,
+      zutaten: { butter: BEKANNT, '__proto__': BEKANNT, 'mein-reismehl': BEKANNT, 'mein-leer': { name: '' } }, foto: 'data:text/html;base64,PHNjcmlwdD4=' }));
+    assert.deepEqual(Object.keys(o.zutaten), ['mein-reismehl']);
+    assert.equal(o.foto, null);
+    assert.equal(dateiLesen(dateiInhalt(EIGENES_REZEPT, EIGENE_ZUTATEN, 'javascript:alert(1)')).foto, null);
+  });
+  test('ein verbogenes Rezept aus einer Datei wird beim Aufbereiten entschärft', () => {
+    const boese = { ...kopie(EIGENES_REZEPT), id: 'zimtsterne', eigen: false, zutaten: 'x', schritte: { length: 3 }, ergibt: { stueck: 1e9 }, ofen: { ober: 900 } };
+    const { rezept: r, fehler } = rezeptBereiten(boese);
+    assert.ok(fehler.length > 0);
+    assert.equal(r.eigen, true);
+    assert.ok(Array.isArray(r.zutaten) && Array.isArray(r.schritte));
+    assert.ok(r.ergibt.stueck <= GRENZEN.stueck);
+  });
+});

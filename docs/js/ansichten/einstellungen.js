@@ -2,7 +2,7 @@
 // einen Speichern-Knopf gibt es nicht. Die Ansicht wird nie ganz neu gezeichnet: Nach jeder Änderung (auch aus einer
 // eingespielten Sicherung oder aus einem zweiten Fenster) gleicht abgleichen() nur die Bedienelemente an.
 import { html, icon, an, $, $$, ansagen, melden, fragen, entprellen, bewegungErlaubt, stil } from '../kern/dom.js';
-import { lesen, setzen, abonnieren, STANDARD, exportieren, importieren, allesLoeschen, speicherVerfuegbar } from '../kern/speicher.js';
+import { lesen, setzen, abonnieren, STANDARD, SICHERUNG_GRENZE, exportieren, importieren, allesLoeschen, speicherVerfuegbar } from '../kern/speicher.js';
 import { themaErmitteln } from '../kern/einstellungen.js';
 import { DIENSTE, erlauben, erlaubt, einwilligen } from '../kern/extern.js';
 import { WECKTOENE, tonProbe } from '../teile/wecker.js';
@@ -95,6 +95,7 @@ const ZURUECK = [
   { id: 'preise', name: 'Eigene Preise', text: 'Löscht alle Preise, die du eingetragen oder gescannt hast. Die Richtpreise der App bleiben.', pfade: ['preise'] },
   { id: 'tagebuch', name: 'Tagebuch und Orden', text: 'Löscht alle Einträge im Backtagebuch und die gesammelten Orden. Orden, die auf Lieblingsrezepten, Backplan, Gesundheitsprofil oder Familie beruhen, kommen beim nächsten Blick ins Tagebuch wieder.', pfade: ['tagebuch', 'orden'], gesehen: ['kitzeln', 'puderzucker'] },
   { id: 'familie', name: 'Familie', text: 'Löscht den Namen deiner Theke und alle Bestellungen – eingegangene und abgeschickte.', pfade: ['familie'] },
+  { id: 'eigene', name: 'Eigene Rezepte', text: 'Löscht alle Rezepte und Zutaten, die du selbst angelegt hast, mit ihren Fotos und dem angefangenen Entwurf. Sie verschwinden auch aus Backplan und Lieblingsrezepten; im Backtagebuch bleibt der Name stehen. Das lässt sich nicht rückgängig machen – lade vorher eine Sicherung herunter, wenn du unsicher bist.', pfade: ['eigene'], endgueltig: true },
 ];
 
 // Was eine eingespielte Sicherung enthalten darf: erlaubte Werte und Bereiche. Alles andere steht danach wieder auf Standard.
@@ -299,7 +300,7 @@ function datenHtml() {
     </div>
     <div class="es-zeile es-sicherung" data-such="${glatt('sicherung backup export import herunterladen einspielen datei umzug geraet')}">
       <h3 class="es-name es-unter">Sicherung</h3>
-      <p class="es-hilfe">Eine Datei mit allem – zum Aufbewahren oder um auf ein anderes Gerät umzuziehen.</p>
+      <p class="es-hilfe">Eine Datei mit allem – auch mit deinen eigenen Rezepten und ihren Fotos –, zum Aufbewahren oder um auf ein anderes Gerät umzuziehen.</p>
       <div class="es-knoepfe">
         <button type="button" class="knopf" data-tun="sichern">${icon('herunter')} Sicherung herunterladen</button>
         <button type="button" class="knopf" data-tun="einspielen" aria-describedby="es-einspielen-t">${icon('hoch')} Sicherung einspielen</button>
@@ -311,11 +312,11 @@ function datenHtml() {
     <div class="es-zeile" data-such="${glatt(`zuruecksetzen loeschen ${ZURUECK.map((z) => z.name).join(' ')}`)}">
       <h3 class="es-name es-unter">Einzeln zurücksetzen</h3>
       <ul class="es-zurueck" role="list">${ZURUECK.map((z) => html`<li><div><p class="es-zurueck-name">${z.name}</p><p class="es-hilfe" id="es-zr-${z.id}-t">${z.text}</p></div>
-        <button type="button" class="knopf knopf--klein knopf--gefahr" data-zuruecksetzen="${z.id}" aria-describedby="es-zr-${z.id}-t">${icon('verlauf')} Zurücksetzen<span class="nur-vorlesen">: ${z.name}</span></button></li>`)}</ul>
+        <button type="button" class="knopf knopf--klein knopf--gefahr" data-zuruecksetzen="${z.id}" aria-describedby="es-zr-${z.id}-t">${icon(z.endgueltig ? 'muell' : 'verlauf')} ${z.endgueltig ? 'Löschen' : 'Zurücksetzen'}<span class="nur-vorlesen">: ${z.name}</span></button></li>`)}</ul>
     </div>
     <div class="es-zeile es-gefahrzone" data-such="${glatt('alles loeschen zuruecksetzen neu anfangen')}">
       <h3 class="es-name es-unter">Alles löschen</h3>
-      <p class="es-hilfe" id="es-alles-t">Löscht wirklich alles aus diesem Browser: Einstellungen, Backplan, Einkaufsliste, Preise, Tagebuch, Orden, Wecker und Bestellungen. Danach ist Krümelwerk wie am ersten Tag.</p>
+      <p class="es-hilfe" id="es-alles-t">Löscht wirklich alles aus diesem Browser: Einstellungen, Backplan, Einkaufsliste, Preise, eigene Rezepte mit Fotos, Tagebuch, Orden, Wecker und Bestellungen. Danach ist Krümelwerk wie am ersten Tag.</p>
       <button type="button" class="knopf knopf--gefahr" data-tun="alles" aria-describedby="es-alles-t">${icon('muell')} Alles löschen</button>
     </div>
     <p class="es-zeile klein" data-such="${glatt('backtagebuch tagebuch orden')}">${icon('buch')} Was du gebacken hast und welche Orden du gesammelt hast, steht im <a href="#/tagebuch">Backtagebuch</a>.</p>`;
@@ -491,15 +492,21 @@ export async function zeigen(ort, { frage = {} } = {}) {
     $('p', importFehler).textContent = text;
     if (text) ansagen(text, true);
   }
-  function herunterladen() {
+  async function herunterladen() {
     const name = `kruemelwerk-sicherung-${heuteText()}.json`;
-    const url = URL.createObjectURL(new Blob([exportieren()], { type: 'application/json' }));
+    // Fotos eigener Rezepte liegen nicht im Zustand, sondern im Bildspeicher des Browsers – sie reisen als Anhang mit
+    let fotos = {};
+    if ((lesen('eigene.rezepte') || []).some((r) => r && r.foto)) {
+      try { fotos = await (await import('../kern/eigene.js')).fotosFuerSicherung(); } catch { fotos = {}; }
+    }
+    const anzahl = Object.keys(fotos).length;
+    const url = URL.createObjectURL(new Blob([exportieren(anzahl ? { fotos } : {})], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url; a.download = name; a.hidden = true;
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     fehlerZeigen('');
-    melden(`Sicherung heruntergeladen: ${name}`);
+    melden(`Sicherung heruntergeladen: ${name}${anzahl ? ` – mit ${anzahl === 1 ? 'einem Foto' : `${anzahl} Fotos`}` : ''}`);
   }
   async function einspielen(f) {
     fehlerZeigen('');
@@ -507,11 +514,12 @@ export async function zeigen(ort, { frage = {} } = {}) {
     const nichtsVeraendert = ' Es wurde nichts verändert.';
     // Was nicht passt, erklärt importieren() selbst (fehler.message) – ohne dass sich etwas ändert. Vorab wird nur geprüft,
     // ob sich die Rückfrage lohnt; riesige Dateien liest die App gar nicht erst ein.
-    const text = f.size > 20 * 1024 * 1024 ? null : await f.text().catch(() => null);
+    const text = f.size > 64 * 1024 * 1024 ? null : await f.text().catch(() => null);
     if (text === null) return fehlerZeigen(`„${f.name}“ lässt sich nicht lesen oder ist viel zu groß für eine Krümelwerk-Sicherung.${nichtsVeraendert}`);
     let o = null;
     try { o = JSON.parse(text); } catch { /* importieren() erklärt den Fehler */ }
-    if (!istObjekt(o) || o.app !== 'kruemelwerk' || !istObjekt(o.daten) || Number(o.daten.v) > STANDARD.v || text.length > 4000000) {
+    if (istObjekt(o) && o.app === 'kruemelwerk' && o.art === 'rezept') return fehlerZeigen(`„${f.name}“ ist ein einzelnes Rezept und keine Sicherung. Einlesen kannst du es unter „Meine Rezepte“.${nichtsVeraendert}`);
+    if (!istObjekt(o) || o.app !== 'kruemelwerk' || !istObjekt(o.daten) || Number(o.daten.v) > STANDARD.v || text.length > SICHERUNG_GRENZE) {
       try { importieren(text); } catch (fehler) { return fehlerZeigen(`${fehler.message}${nichtsVeraendert}`); }
       melden('Sicherung eingespielt.');
       return;
@@ -523,18 +531,39 @@ export async function zeigen(ort, { frage = {} } = {}) {
     const vom = datumText(o.exportiert);
     const ja = await fragen({
       titel: 'Sicherung einspielen?',
-      text: `Die Sicherung${vom ? ` vom ${vom}` : ''} ersetzt alles, was jetzt in diesem Browser gespeichert ist: Einstellungen, Backplan, Einkaufsliste, Preise, Tagebuch, Orden und Familie. Was du seitdem geändert hast, geht verloren. Laufende Wecker laufen weiter.`,
+      text: `Die Sicherung${vom ? ` vom ${vom}` : ''} ersetzt alles, was jetzt in diesem Browser gespeichert ist: Einstellungen, Backplan, Einkaufsliste, Preise, eigene Rezepte mit ihren Fotos, Tagebuch, Orden und Familie. Was du seitdem geändert hast, geht verloren. Laufende Wecker laufen weiter.`,
       ja: 'Sicherung einspielen', gefahr: true,
     });
     if (!ja) { ansagen('Abgebrochen. Es wurde nichts verändert.'); return; }
     try { importieren(JSON.stringify({ app: 'kruemelwerk', daten })); } catch (fehler) { return fehlerZeigen(`${fehler.message}${nichtsVeraendert}`); }
-    melden(`Sicherung${vom ? ` vom ${vom}` : ''} eingespielt.${z.n ? ` ${z.n === 1 ? 'Eine Angabe war' : `${z.n} Angaben waren`} unbrauchbar und ${z.n === 1 ? 'steht' : 'stehen'} wieder auf dem Standardwert.` : ''}`);
+    // Fotos gehören zum eingespielten Stand: die bisherigen weg, die aus der Sicherung hinein
+    let fotos = 0;
+    try {
+      const e = await import('../kern/eigene.js');
+      await e.fotosAlleLoeschen();
+      if (istObjekt(o.fotos)) fotos = await e.fotosAusSicherung(o.fotos);
+    } catch { /* ohne Bildspeicher bleiben die Rezepte ohne Foto */ }
+    melden(`Sicherung${vom ? ` vom ${vom}` : ''} eingespielt.${fotos ? ` ${fotos === 1 ? 'Ein Foto ist' : `${fotos} Fotos sind`} wieder da.` : ''}${z.n ? ` ${z.n === 1 ? 'Eine Angabe war' : `${z.n} Angaben waren`} unbrauchbar und ${z.n === 1 ? 'steht' : 'stehen'} wieder auf dem Standardwert.` : ''}`);
   }
   async function zuruecksetzen(id) {
     const z = ZURUECK.find((x) => x.id === id);
     if (!z) return;
-    const ja = await fragen({ titel: `${z.name} zurücksetzen?`, text: z.text, ja: 'Zurücksetzen', gefahr: true });
+    const ja = await fragen({ titel: z.endgueltig ? `${z.name} löschen?` : `${z.name} zurücksetzen?`, text: z.text, ja: z.endgueltig ? 'Endgültig löschen' : 'Zurücksetzen', gefahr: true });
     if (!ja) return;
+    if (z.id === 'eigene') {
+      // rezeptLoeschen räumt Backplan, Lieblingsrezepte, gemerkte Mengen und das Foto mit auf
+      try {
+        const e = await import('../kern/eigene.js');
+        for (const r of kopie(lesen('eigene.rezepte')) || []) e.rezeptLoeschen(r.id);
+        await e.fotosAlleLoeschen();
+      } catch { /* der Zustand wird gleich trotzdem geleert */ }
+      setzen('eigene', kopie(STANDARD.eigene));
+      const preise = lesen('preise') || {};
+      const rest = Object.fromEntries(Object.entries(preise).filter(([id]) => !id.startsWith('mein-')));
+      if (Object.keys(rest).length !== Object.keys(preise).length) setzen('preise', rest);
+      melden('Eigene Rezepte: gelöscht.');
+      return;
+    }
     const alt = z.pfade.map((p) => [p, kopie(lesen(p))]);
     const altGesehen = kopie(lesen('gesehen')) || {};
     for (const p of z.pfade) setzen(p, kopie(STANDARD[p]));
@@ -546,9 +575,10 @@ export async function zeigen(ort, { frage = {} } = {}) {
     } } });
   }
   async function allesWeg() {
-    const ja = await fragen({ titel: 'Wirklich alles löschen?', text: 'Einstellungen, Backplan, Einkaufsliste, eigene Preise, Tagebuch, Orden, Wecker und alle Bestellungen verschwinden aus diesem Browser. Das lässt sich nicht rückgängig machen. Wenn du unsicher bist: Lade vorher eine Sicherung herunter.', ja: 'Ja, alles löschen', nein: 'Lieber nicht', gefahr: true });
+    const ja = await fragen({ titel: 'Wirklich alles löschen?', text: 'Einstellungen, Backplan, Einkaufsliste, eigene Preise, eigene Rezepte mit ihren Fotos, Tagebuch, Orden, Wecker und alle Bestellungen verschwinden aus diesem Browser. Das lässt sich nicht rückgängig machen. Wenn du unsicher bist: Lade vorher eine Sicherung herunter.', ja: 'Ja, alles löschen', nein: 'Lieber nicht', gefahr: true });
     if (!ja) return;
     allesLoeschen();
+    try { await (await import('../kern/eigene.js')).fotosAlleLoeschen(); } catch { /* kein Bildspeicher – dann liegt dort auch nichts */ }
     melden('Alles gelöscht. Krümelwerk ist wie am ersten Tag.');
   }
 

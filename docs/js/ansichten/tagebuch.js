@@ -5,7 +5,7 @@ import { html, icon, an, $, $$, ansagen, melden, dialog, stil } from '../kern/do
 import { lesen, setzen, aendern, abonnieren, neueId } from '../kern/speicher.js';
 import { REZEPTE, REZEPT } from '../daten/rezepte/index.js';
 import { LAENDER } from '../daten/begriffe.js';
-import { BILDER } from '../daten/bildnachweise.js';
+import { bildTag, bildFarbe } from '../kern/eigene.js';
 import { zahl } from '../rechnen/mengen.js';
 import { ordenStand, neuErreicht, bilanz, tagebuchLesen, sortieren, datumLesen, tagSchluessel, rezeptVon } from '../rechnen/orden.js';
 import { figur, sagen } from '../teile/kruemel.js';
@@ -18,11 +18,13 @@ const datumLang = (d) => (d ? d.toLocaleDateString('de-DE', { weekday: 'long', d
 const datumKurz = (d) => (d ? d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }) : 'ohne Datum');
 const monatText = (d) => (d ? d.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' }) : 'Ohne Datum');
 const sterneText = (n) => (n ? `${n} von 5 ${n === 1 ? 'Stern' : 'Sternen'}` : 'keine Wertung');
-const nameVon = (id) => (rezeptVon(id) ? rezeptVon(id).name : 'Rezept nicht mehr vorhanden');
+// Gelöschte eigene Rezepte: Ihr Name bleibt im Tagebuch-Eintrag stehen (kern/eigene.js, rezeptLoeschen).
+const gemerkt = (id) => { const t = rohListe().find((x) => istObjekt(x) && x.rezept === id && typeof x.name === 'string' && x.name); return t ? t.name.slice(0, 80) : ''; };
+const nameVon = (id) => (rezeptVon(id) ? rezeptVon(id).name : gemerkt(id) || 'Rezept nicht mehr vorhanden');
 const sprache = (r) => (r && LAENDER[r.land] && LAENDER[r.land].sprache !== 'de' ? LAENDER[r.land].sprache : null);
 const rezeptLink = (id) => {
   const r = rezeptVon(id);
-  if (!r) return html`<span class="tb-fehlt">Rezept nicht mehr vorhanden</span>`;
+  if (!r) return html`<span class="tb-fehlt">${gemerkt(id) || 'Rezept nicht mehr vorhanden'}</span>`;
   const l = sprache(r);
   return html`<a class="tippbar" href="#/rezept/${r.id}"${l ? html` lang="${l}"` : ''}>${r.name}</a>`;
 };
@@ -75,14 +77,13 @@ function eintragHtml(e) {
   const name = nameVon(e.rezept);
   const i = e.index;
   const iso = e.datum ? tagSchluessel(e.datum) : '';
-  const bild = r && BILDER[r.id];
   return html`<li class="tb-eintrag" data-index="${i}">
     <article class="tb-karte" aria-labelledby="tb-e-${i}-n">
-      <div class="tb-bild bildflaeche"${bild && bild.farbe ? html` style="background-color:${bild.farbe}"` : ''}>${icon('plaetzchen')}${r ? html`<img src="bilder/rezepte/${r.id}-k.webp" alt="" width="640" height="480" loading="lazy" decoding="async" data-ersatz>` : ''}</div>
+      <div class="tb-bild bildflaeche"${r ? bildFarbe(r.id) : ''}>${icon('plaetzchen')}${r ? bildTag(r.id) : ''}</div>
       <div class="tb-kopfzeile">
         <h4 class="tb-name" id="tb-e-${i}-n" tabindex="-1">${rezeptLink(e.rezept)}</h4>
         <p class="tb-meta">${e.datum ? html`<time datetime="${iso}">${datumLang(e.datum)}</time>` : 'ohne Datum'} · <b class="zahl">${zahl(e.stueck)}</b> Stück</p>
-        ${!r && e.rezept ? html`<p class="tb-hinweis klein leise">Gespeichert war „${e.rezept}“ – dieses Rezept gibt es in Krümelwerk nicht mehr.</p>` : ''}
+        ${!r && e.rezept ? html`<p class="tb-hinweis klein leise">${gemerkt(e.rezept) ? 'Ein eigenes Rezept, das inzwischen gelöscht ist.' : html`Gespeichert war „${e.rezept}“ – dieses Rezept gibt es in Krümelwerk nicht mehr.`}</p>` : ''}
       </div>
       <div class="tb-rest">
         ${sterneHtml(e, name)}
