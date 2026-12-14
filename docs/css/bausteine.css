@@ -28,7 +28,7 @@
   min-height: var(--ziel); padding: .55em 1.15em; border: 1.5px solid var(--k-rand); border-radius: var(--r-voll);
   background: var(--k-grund); color: var(--k-tinte); font-weight: 650; font-size: 1rem; line-height: 1.2; text-decoration: none; text-align: center;
   transition: transform var(--dauer) var(--kurve), box-shadow var(--dauer) var(--kurve), background-color var(--dauer), border-color var(--dauer);
-  -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
 }
 .knopf:hover { border-color: var(--tanne); box-shadow: var(--schatten-1); }
 .knopf:active { transform: translateY(1px) scale(.985); }

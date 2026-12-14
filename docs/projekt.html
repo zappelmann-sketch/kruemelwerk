@@ -360,7 +360,8 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
         <li>Hash-Router, jede Ansicht lädt ihr Skript und ihre Gestaltung erst bei Bedarf</li>
         <li>Zustand in <code>localStorage</code>, Abgleich zwischen offenen Fenstern, Sicherung als Datei</li>
         <li>Rechenkern ohne DOM – läuft auch in Node, deshalb die vielen Tests</li>
-        <li>Strichcodes mit dem <code>BarcodeDetector</code> des Browsers, Vorlesen mit der <code>SpeechSynthesis</code>, Wecker-Ton mit der Web Audio API</li>
+        <li>Strichcodes mit dem <code>BarcodeDetector</code> des Browsers – und wo es den nicht gibt (iPhone), mit einem eigenen Leser für EAN-13 und EAN-8</li>
+        <li>Vorlesen mit der <code>SpeechSynthesis</code> des Geräts, Wecker-Ton mit der Web Audio API, ganz ohne Tondateien</li>
         <li>Inhalts-Sicherheitsrichtlinie: Verbindungen nur zu den vier Diensten, denen man zustimmen kann</li>
       </ul>
     </div>

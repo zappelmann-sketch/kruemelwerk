@@ -43,12 +43,13 @@ const STATUS_KURZ = VON_KURZ(STATUS);
 // Steuerzeichen, Richtungs-Overrides und unsichtbare Füllzeichen (ZWJ/ZWNJ bleiben – sie gehören zu Emojis und Schriften).
 const zeichen = (liste) => liste.map(([a, b]) => (b ? String.fromCodePoint(a) + '-' + String.fromCodePoint(b) : String.fromCodePoint(a))).join('');
 const STEUER = new RegExp('[' + zeichen([[0x00, 0x1f], [0x7f, 0x9f], [0xad], [0x200b], [0x200e, 0x200f], [0x2028, 0x202e], [0x2060, 0x2064], [0x2066, 0x2069], [0xfeff]]) + ']', 'g');
-const EINSAM = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+// Halbe Zeichenpaare (einzelne Surrogate): Ganze Paare bleiben stehen, alles Einzelne fliegt raus. Ohne Rückwärtsblick, den ältere iPhones nicht kennen.
+const EINSAM = /([\uD800-\uDBFF][\uDC00-\uDFFF])|[\uD800-\uDFFF]/g;
 
 /** Text ohne Steuerzeichen und ohne überzählige Leerzeichen; kein Text → ''. */
 export function saeubern(s) {
   if (typeof s !== 'string') return '';
-  return s.replace(EINSAM, '').replace(STEUER, ' ').replace(/\s+/g, ' ').trim();
+  return s.replace(EINSAM, (treffer, paar) => paar || '').replace(STEUER, ' ').replace(/\s+/g, ' ').trim();
 }
 /** Länge in Zeichen, wie Menschen sie zählen (ein Emoji ist eins, nicht zwei). */
 export const laenge = (s) => [...String(s)].length;

@@ -189,7 +189,8 @@ export function oeffnungLesen(text) {
   const plan = { woche: Array(7).fill(null), feiertag: null, daten: {}, rund: false };
   // Regeln mit „;“ überschreiben frühere für dieselben Tage; „,“ nach einer Zeitangabe hängt eine Zusatzregel an.
   for (const regelText of t.split(';')) {
-    const teile = regelText.trim().split(/(?<=\d|off|closed)\s*,\s*(?=(?:Mo|Tu|We|Th|Fr|Sa|Su|PH|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b)/);
+    // Ohne Rückwärtsblick im Ausdruck (den kennen ältere iPhones nicht): erst die Trennstellen markieren, dann teilen.
+    const teile = regelText.trim().replace(/(\d|off|closed)\s*,\s*(?=(?:Mo|Tu|We|Th|Fr|Sa|Su|PH|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b)/g, '$1\u0000').split('\u0000');
     if (!regelText.trim()) continue;
     teile.forEach((regel, nr) => {
       if (plan === null) return;
