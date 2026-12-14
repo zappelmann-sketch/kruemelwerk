@@ -11,6 +11,16 @@ import { dauer, zahl } from '../rechnen/mengen.js';
 // Die Filter bleiben erhalten, solange die App offen ist – wer aus einem Rezept zurückkommt, findet seine Auswahl wieder.
 const filter = { text: '', kategorie: '', land: '', art: '', sortierung: 'empfohlen', favoriten: false, passend: false };
 
+// Wegweiser am Ende der Startseite: Adresse, Stimmungsbild, Titel, ein Satz dazu.
+const WEGE = [
+  ['#/plan', 'stimmung-backen', 'Backtag planen', 'Mehrere Sorten, ein Zeitplan: Bleche, Reihenfolge im Ofen und Uhrzeiten.'],
+  ['#/einkauf', 'stimmung-zutaten', 'Einkaufen mit Liste', 'Alle Zutaten zusammengezählt, mit Richtpreisen und Märkten in der Nähe.'],
+  ['#/ofen', 'stimmung-blech', 'Wecker und Ofen', 'Backwecker, die bimmeln, und eine Kamera, die auf die Bräunung achtet.'],
+  ['#/profil', 'stimmung-gewuerze', 'Backen, das dir bekommt', 'Allergien, Diabetes, vegan: Rezepte nach deinem Profil, mit Tauschvorschlägen.'],
+  ['#/familie', 'stimmung-teller', 'Für die Familie backen', 'Wünsche per Link sammeln und in den Backplan übernehmen.'],
+  ['#/tagebuch', 'stimmung-dose', 'Backtagebuch', 'Festhalten, was aus dem Ofen kam – mit Sternen, Notizen und Orden.'],
+];
+
 const ARTEN = {
   schnell: ['In einer Stunde fertig', (r, k) => k.gesamt <= 60],
   kinderleicht: ['Backen mit Kindern', (r) => r.kinder || (r.tags || []).includes('kinderleicht')],
@@ -146,6 +156,15 @@ export async function zeigen(ort) {
     <p class="treffer" id="treffer" role="status"></p>
     <ul class="rezeptliste" id="liste" role="list"></ul>
     <div id="nichts" hidden></div>
+  </section>
+  <section class="huelle abschnitt st-wege" aria-labelledby="wege-titel">
+    <div class="abschnitt-kopf"><h2 id="wege-titel">Die ganze Werkstatt</h2><p class="leise st-wege-satz">Mehr als Rezepte: Krümelwerk begleitet dich vom Einkauf bis zur Dose.</p></div>
+    <ul class="st-wege-liste" role="list">
+      ${WEGE.map(([ziel, bild, titel, satz]) => html`<li><a class="st-weg" href="${ziel}">
+        <span class="st-weg-bild bildflaeche"${BILDER[bild] ? html` style="background-color:${BILDER[bild].farbe}"` : ''}>${icon('plaetzchen')}<img src="bilder/stimmung/${bild}-k.webp" alt="" width="800" height="450" loading="lazy" decoding="async" data-ersatz></span>
+        <span class="st-weg-text"><strong>${titel}</strong><span>${satz}</span></span>
+      </a></li>`)}
+    </ul>
   </section>`;
 
   const liste = $('#liste', ort), treffer = $('#treffer', ort), nichts = $('#nichts', ort);

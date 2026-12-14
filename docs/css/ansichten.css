@@ -111,6 +111,27 @@ main { flex: 1; min-width: 0; }
 .rezeptliste { display: grid; gap: var(--s5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr)); margin: 0; padding: 0; list-style: none; }
 .rezeptliste > li { display: flex; }
 .rezeptliste .rezeptkarte { flex: 1; }
+
+/* Wegweiser am Ende der Startseite: Bildkacheln zu den anderen Bereichen */
+.st-wege { padding-top: var(--s5); }
+.st-wege-satz { margin: 0; max-width: 32rem; }
+.st-wege-liste { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); margin: 0; padding: 0; list-style: none; }
+.st-wege-liste > li { display: flex; }
+@media (min-width: 56rem) { .st-wege-liste { grid-template-columns: repeat(3, 1fr); } }
+.st-weg { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--r-l); box-shadow: var(--schatten-1); color: inherit; text-decoration: none; transition: transform .3s var(--kurve), box-shadow .3s var(--kurve), border-color .3s; }
+.st-weg:hover, .st-weg:focus-visible { transform: translateY(-4px); box-shadow: var(--schatten-2); border-color: var(--linie-stark); }
+.st-weg-bild { display: block; aspect-ratio: 16 / 9; flex: none; }
+.st-weg-bild img { transition: transform .8s var(--kurve); }
+.st-weg:hover .st-weg-bild img { transform: scale(1.05); }
+.st-weg-text { display: grid; gap: var(--s1); padding: var(--s4); }
+.st-weg-text strong { font-family: var(--schrift-titel); font-size: 1.2rem; font-weight: 600; line-height: 1.25; color: var(--tinte); }
+.st-weg-text > span { font-size: .95rem; color: var(--tinte-2); }
+.st-weg:hover strong { color: var(--tanne); }
+@media (max-width: 35.99rem) {
+  .st-weg { flex-direction: row; }
+  .st-weg-bild { aspect-ratio: auto; width: 34%; min-height: 6.5rem; }
+  .st-weg-text { flex: 1; align-content: center; padding: var(--s3) var(--s4); }
+}
 .rezeptkarte-unter { margin: 0; font-size: .92rem; color: var(--tinte-2); line-height: 1.4; }
 .land { display: inline-flex; align-items: center; gap: .4em; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-tief); }
 .stufe { display: inline-flex; align-items: center; gap: 3px; }
