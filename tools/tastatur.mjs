@@ -139,6 +139,14 @@ try {
   await page.key('Escape'); await page.sleep(400);
   pruefe('Maske: Esc schließt die Zutatenwahl', await page.eval(`!document.querySelector('dialog[open]')`));
   pruefe('Maske: Danach liegt der Fokus wieder auf „Zutat hinzufügen“', (await id()) === 'er-zt-neu-0', await aktiv());
+  // Enter im Suchfeld nimmt den besten Treffer: „Butter“ ergibt Butter, nicht die Butterkekse aus der ersten Abteilung
+  await page.key('Enter'); await page.sleep(500);
+  for (const t of 'Butter') { await page.key(t); await page.sleep(50); }
+  await page.sleep(300);
+  await page.key('Enter'); await page.sleep(700);
+  const neueZeile = await page.eval(`(() => { const z = [...document.querySelectorAll('[id^="er-zeile-0-"]')].pop(); return z ? (z.textContent + ' ' + [...z.querySelectorAll('input, select')].map((e) => e.value).join(' ')).replace(/\\s+/g, ' ').trim().slice(0, 80) : ''; })()`);
+  pruefe('Maske: Enter im Suchfeld wählt bei „Butter“ die Butter, nicht die Butterkekse', /Butter/.test(neueZeile) && !/Butterkekse/.test(neueZeile), neueZeile);
+  await page.eval(`document.getElementById('er-zt-neu-0').focus()`);
   // „Neue Zutat anlegen“ aus der Wahl: der Zutaten-Dialog öffnet, Esc schließt ihn
   await page.key('Enter'); await page.sleep(500);
   for (const t of 'Quark') { await page.key(t); await page.sleep(50); }

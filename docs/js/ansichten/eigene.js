@@ -1074,7 +1074,18 @@ async function maske(ort, teilId, frage) {
     zeigenListe();
     such.addEventListener('input', zeigenListe);
     such.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); const erstes = liste.querySelector('[data-wahl]'); if (erstes && such.value.trim()) { gewaehlt = erstes.dataset.wahl; d.schliessen('ok'); } }
+      if (e.key === 'Enter') {
+        // Enter nimmt den besten Treffer, nicht den ersten der Liste: Die Liste ist nach Abteilungen geordnet, da stünde bei
+        // „Butter“ sonst „Butterkekse“ vorn. Erst der genaue Name, dann der kürzeste Name, der so anfängt, sonst der erste.
+        e.preventDefault();
+        const q = glaetten(such.value.trim());
+        const knoepfe = [...liste.querySelectorAll('[data-wahl]')];
+        if (!q || !knoepfe.length) return;
+        const nameVon = (b) => glaetten(ZUTATEN[b.dataset.wahl].name);
+        const beginnt = knoepfe.filter((b) => nameVon(b).startsWith(q)).sort((a, b) => nameVon(a).length - nameVon(b).length);
+        const bestes = knoepfe.find((b) => nameVon(b) === q) || beginnt[0] || knoepfe[0];
+        gewaehlt = bestes.dataset.wahl; d.schliessen('ok');
+      }
       else if (e.key === 'ArrowDown') { const erstes = liste.querySelector('button'); if (erstes) { e.preventDefault(); erstes.focus(); } }
     });
     liste.addEventListener('click', (e) => {
