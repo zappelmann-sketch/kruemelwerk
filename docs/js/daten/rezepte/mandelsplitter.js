@@ -10,7 +10,7 @@ export default {
   geschichte: 'Mandelsplitter sind ein schlichtes Konfekt, das man in Deutschland aus Konditoreien ebenso kennt wie aus vielen Familienküchen in der Adventszeit. Ihren Namen haben sie von den gerösteten Mandelstiften, die wie Splitter kreuz und quer aus der Schokolade ragen. Gute Kuvertüre und frisch geröstete Mandeln sind schon das ganze Geheimnis.',
   ergibt: { stueck: 40, gewicht: 11 },
   backverlust: 0,
-  zeiten: { arbeit: 40, ruhe: 50 },
+  zeiten: { arbeit: 45, ruhe: 50 },
   zutaten: [
     { gruppe: 'Für die Mandelsplitter', posten: [
       { z: 'mandeln-gestiftelt', m: 200 },

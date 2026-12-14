@@ -30,7 +30,7 @@ export default {
       { z: 'hagelzucker', m: 50, haftet: 0.8 },
     ] },
   ],
-  geraete: ['kuechenwaage', 'ruehrschuessel', 'handmixer', 'kleine-schuessel', 'gabel', 'frischhaltefolie', 'nudelholz', 'backpapier', 'backblech', 'backpinsel', 'messer', 'lineal', 'kuchengitter', 'gebaeckdose'],
+  geraete: ['kuechenwaage', 'ruehrschuessel', 'handmixer', 'kleine-schuessel', 'gabel', 'frischhaltefolie', 'nudelholz', 'backpapier', 'backblech', 'backpinsel', 'messer', 'lineal', 'gebaeckdose'],
   schritte: [
     { art: 'kneten', titel: 'Zimt-Butterteig kneten',
       text: 'Mische {weizenmehl-405}, {brauner-zucker}, {zimt} und {salz} in der Rührschüssel. Gib {butter} in Würfeln und {eigelb} dazu; das Eiweiß hebst du in einer kleinen Schüssel für den Belag auf. Knete alles mit den Knethaken, zum Schluss kurz mit den Händen, zu einem glatten Teig.',
@@ -59,7 +59,7 @@ export default {
       geraete: ['messer', 'lineal'], minuten: 10, timer: { name: 'Platte kurz abkühlen', minuten: 5 } },
     { art: 'abkuehlen', titel: 'Auskühlen lassen',
       text: 'Lass die Streifen auf dem Blech vollständig auskühlen und löse sie erst dann vom Papier. Warm sind sie noch weich und brechen leicht, kalt werden sie knusprig.',
-      geraete: ['kuchengitter'] },
+      geraete: ['backblech'] },
     { art: 'verpacken', titel: 'In die Dose',
       text: 'Schichte die Jan-Hagel-Streifen mit Backpapier zwischen den Lagen in eine gut schließende Blechdose, getrennt von weichem Gebäck.',
       geraete: ['gebaeckdose', 'backpapier'] },

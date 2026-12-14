@@ -60,7 +60,7 @@ export default {
       text: 'Lass die Plätzchen 2 Minuten auf dem Blech fest werden und hebe sie dann mit der Palette auf das Kuchengitter. Sie müssen ganz kalt sein, bevor du sie stapelst.',
       geraete: ['palette', 'kuchengitter'], timer: { name: 'Plätzchen fest werden lassen', minuten: 2 } },
     { art: 'fuellen', titel: 'Mit heißem Gelee stapeln',
-      text: 'Bringe {johannisbeergelee} in einem Topf unter Rühren einmal kurz zum Sprudeln, bis es glatt und flüssig ist; ein kleiner Rest bleibt für später im Topf. Gib auf jeden großen Stern einen halben Teelöffel Gelee, setze einen mittleren Stern versetzt darauf, sodass die Zacken in die Lücken zeigen, dann wieder etwas Gelee und obenauf einen kleinen Stern. Drücke jede Terrasse sanft an.',
+      text: 'Bringe {johannisbeergelee} in einem Topf unter Rühren einmal kurz zum Sprudeln, bis es glatt und flüssig ist; ein kleiner Rest bleibt für später im Topf. Gib auf jeden großen Stern einen kleinen Klecks Gelee (etwa einen drittel Teelöffel), setze einen mittleren Stern versetzt darauf, sodass die Zacken in die Lücken zeigen, dann wieder etwas Gelee und obenauf einen kleinen Stern. Drücke jede Terrasse sanft an.',
       nimm: ['johannisbeergelee'], geraete: ['topf', 'teeloeffel'], minuten: 25,
       warnung: 'Heißes Gelee klebt und verbrennt die Haut. Kinder setzen die Sterne auf, das Gelee gibt ein Erwachsener darauf.' },
     { art: 'verzieren', titel: 'Bestäuben und krönen',
@@ -76,7 +76,7 @@ export default {
     'Statt Johannisbeergelee nehme ich gern Himbeerkonfitüre ohne Kerne. Konfitüre mit Kernen streiche ich vorher durch ein Sieb.',
   ],
   pannen: [
-    { problem: 'Die Sterne verrutschen beim Stapeln und die Türmchen kippen.', loesung: 'Das Gelee war zu flüssig oder zu viel. Einen Moment im Topf abkühlen lassen, bis es dicklich vom Löffel fließt, und nur einen halben Teelöffel je Stufe nehmen.' },
+    { problem: 'Die Sterne verrutschen beim Stapeln und die Türmchen kippen.', loesung: 'Das Gelee war zu flüssig oder zu viel. Einen Moment im Topf abkühlen lassen, bis es dicklich vom Löffel fließt, und nur einen kleinen Klecks je Stufe nehmen.' },
     { problem: 'Die kleinen Sterne sind dunkel, die großen noch hell.', loesung: 'Verschiedene Größen lagen auf einem Blech. Jede Größe auf ein eigenes Blech legen und das Blech mit den kleinen Sternen früher herausnehmen.' },
     { problem: 'Die Zacken sind im Ofen rund und breit geworden.', loesung: 'Der Teig war zu warm. Das belegte Blech vor dem Backen 10 Minuten kalt stellen und Bleche immer erst abkühlen lassen, bevor du sie neu belegst.' },
   ],

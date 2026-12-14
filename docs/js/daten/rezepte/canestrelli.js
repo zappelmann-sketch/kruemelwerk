@@ -17,7 +17,7 @@ export default {
   },
   zutaten: [
     { gruppe: 'Für den Teig', posten: [
-      { z: 'eigelb', m: 3, hinweis: 'von hart gekochten Eiern' },
+      { z: 'eigelb', m: 3, hinweis: 'von hart gekochten Eiern', halb: 'zerdrücken und abwiegen' },
       { z: 'zitronenschale', m: 1, e: 'tl', hinweis: 'von einer Bio-Zitrone' },
       { z: 'butter', m: 200, hinweis: 'weich' },
       { z: 'puderzucker', m: 100, k: 'puderzucker-teig' },

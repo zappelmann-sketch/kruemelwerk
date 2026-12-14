@@ -7,6 +7,7 @@ import { ZUTATEN } from '../daten/zutaten.js';
 import { KETTEN } from '../daten/preise.js';
 import { einkaufsliste, vergleich, alsText, qrText, ladenText, zahlLesen, planZuText, planAusText, standText, packungText, GUETE, EINHEIT, MAX_STUECK } from '../rechnen/einkauf.js';
 import { geld, zahl } from '../rechnen/mengen.js';
+import { istEigeneId } from '../rechnen/eigene.js';
 
 const offen = new Set();          // aufgeklappte Artikel (bleibt, solange die App offen ist)
 let modus = false;                // Einkaufsmodus
@@ -28,7 +29,11 @@ const zustand = () => {
   };
 };
 const berechnen = (z) => einkaufsliste(z.plan, { profil: z.profil, vorrat: z.vorrat, eigenePreise: z.preise, markt: z.markt, abgehakt: z.abgehakt, eigene: z.eigene });
-const handyLink = (plan) => `${location.origin}${location.pathname}#/einkauf?plan=${planZuText(plan)}`;
+// Eigene Rezepte („mein-…“) gibt es nur auf diesem Gerät – auf einem anderen stünde unter derselben Kennung ein fremdes Rezept
+// oder gar keins. Deshalb reisen sie nicht im Link mit; der Dialog sagt, wie viele fehlen.
+const teilbar = (plan) => liste_(plan).filter((p) => p && !istEigeneId(p.rezept));
+const eigeneImPlan = (plan) => liste_(plan).filter((p) => p && istEigeneId(p.rezept) && REZEPT[p.rezept]).length;
+const handyLink = (plan) => `${location.origin}${location.pathname}#/einkauf?plan=${planZuText(teilbar(plan))}`;
 const liste_ = (x) => (Array.isArray(x) ? x : []);          // alte oder von Hand geänderte Sicherung: Liste erwartet, etwas anderes gefunden
 const positiv = (x) => { const n = Number(x); return Number.isFinite(n) && n > 0 ? n : null; };
 const domId = (id) => id.replace(/[^a-z0-9-]/gi, '_');
@@ -361,7 +366,9 @@ export async function zeigen(ort, { frage = {} }) {
     try { ({ qrSvg } = await import('../teile/qr.js')); } catch { qrSvg = null; }
     const bild = (inhalt, titel) => { try { const s = qrSvg ? String(qrSvg(inhalt, { klasse: 'ek-qr-bild', titel }) || '') : ''; return s ? roh(s) : null; } catch { return null; } };
     const q = qrText(liste, { laden: lesen('liste.laden') });
-    const url = plan.length ? handyLink(plan) : '';
+    const url = planZuText(teilbar(plan)) ? handyLink(plan) : '';
+    const ohne = eigeneImPlan(plan);
+    const ohneText = ohne ? `${ohne === 1 ? 'Dein eigenes Rezept fehlt' : `Deine ${ohne} eigenen Rezepte fehlen`} im Link: Eigene Rezepte gibt es nur auf diesem Gerät – auf dem Handy stünde unter demselben Namen sonst ein anderes Rezept oder gar keins. Nimm sie als Datei mit („Meine Rezepte“ → „Als Datei speichern“) oder die Liste als Text.` : '';
     let art = 'text';
     const knoepfe = html`<div class="reihe reihe--eng ek-qr-tun">
         <button type="button" class="knopf knopf--klein" data-dlg="kopieren">${icon('kopieren')} Als Text kopieren</button>
@@ -378,9 +385,12 @@ export async function zeigen(ort, { frage = {} }) {
         ${knoepfe}`;
     };
     const inhaltLink = () => {
-      if (!url) return html`<p>Im Backplan steht noch kein Rezept – ein Link hätte nichts mitzunehmen. Nimm die Liste als Text.</p>`;
+      if (!url) {
+        return html`<p>${ohne ? `Im Backplan ${ohne === 1 ? 'steht nur dein eigenes Rezept' : `stehen nur deine ${ohne} eigenen Rezepte`} – die gibt es nur auf diesem Gerät, ein Link hätte also nichts mitzunehmen. Nimm die Liste als Text.`
+          : 'Im Backplan steht noch kein Rezept – ein Link hätte nichts mitzunehmen. Nimm die Liste als Text.'}</p>`;
+      }
       const qr = bild(url, 'QR-Code mit dem Link zu deiner Einkaufsliste');
-      return html`${qr ? html`<div class="ek-qr">${qr}</div>
+      return html`${ohne ? html`<div class="hinweis hinweis--achtung">${icon('info')}<p>${ohneText}</p></div>` : ''}${qr ? html`<div class="ek-qr">${qr}</div>
         <p>Richte die Kamera deines Handys auf den Code und öffne den Link. Krümelwerk fragt dort, ob es den Backplan übernehmen soll – die Einkaufsliste rechnet sich auf dem Handy dann von selbst.</p>`
         : html`<p>Öffne diesen Link auf deinem Handy – zum Beispiel, indem du ihn dir selbst schickst. Krümelwerk fragt dort, ob es den Backplan übernehmen soll.</p>`}
         <div class="feld"><label for="ek-link">Link zur Liste</label><input class="eingabe" id="ek-link" readonly value="${url}"></div>
@@ -409,7 +419,7 @@ export async function zeigen(ort, { frage = {} }) {
       } else if (b.dataset.dlg === 'kopieren') kopieren(text());
       else if (b.dataset.dlg === 'teilen') teilen();
       else if (b.dataset.dlg === 'datei') datei();
-      else if (b.dataset.dlg === 'link') kopieren(url, 'Link kopiert.');
+      else if (b.dataset.dlg === 'link') kopieren(url, ohne ? `Link kopiert – ohne ${ohne === 1 ? 'dein eigenes Rezept' : `deine ${ohne} eigenen Rezepte`}, die es nur auf diesem Gerät gibt.` : 'Link kopiert.');
     });
   }
 

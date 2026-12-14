@@ -861,5 +861,25 @@ export const BILDER = {
     "aenderung": "zugeschnitten und verkleinert",
     "farbe": "#75706a",
     "alt": "Helle, rissige runde Drömmar-Plätzchen auf Backpapier auf einem Blech."
+  },
+  "ghriba": {
+    "titel": "File:Ghribia (algerian cookie).jpg",
+    "urheber": "وهراني",
+    "lizenz": "CC BY-SA 4.0",
+    "lizenzUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "quelle": "https://commons.wikimedia.org/wiki/File:Ghribia_(algerian_cookie).jpg",
+    "aenderung": "zugeschnitten und verkleinert",
+    "farbe": "#bcaea1",
+    "alt": "Sieben runde Ghriba mit rissiger Oberfläche und rotem Gewürztupfer auf einem weißen Teller"
+  },
+  "gazellenhoernchen": {
+    "titel": "File:Kaab el ghazal Moroccan almond crescent pastries on baking tray.jpg",
+    "urheber": "الحمازي",
+    "lizenz": "CC BY-SA 4.0",
+    "lizenzUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "quelle": "https://commons.wikimedia.org/wiki/File:Kaab_el_ghazal_Moroccan_almond_crescent_pastries_on_baking_tray.jpg",
+    "aenderung": "zugeschnitten und verkleinert",
+    "farbe": "#d3a75e",
+    "alt": "Halbmondförmige, gefüllte Gazellenhörnchen in Reihen auf einem Backblech"
   }
 };

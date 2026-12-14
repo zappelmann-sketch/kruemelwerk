@@ -44,7 +44,7 @@ export default {
     { art: 'kochen', titel: 'Im Topf abrösten',
       text: 'Gib die Masse in einen breiten Topf, am besten mit beschichtetem Boden, und rühre sie bei kleiner bis mittlerer Hitze ständig mit dem Kochlöffel um. Nach 10 bis 15 Minuten ist sie etwas zusammengefallen, zäh und hellbraun und löst sich vom Topfboden. Nimm sie dann sofort vom Herd.',
       geraete: ['topf', 'kochloeffel'], minuten: 15,
-      tipp: 'Rühre immer auch über den Boden und in die Ecken, was dort ansetzt, wird schnell bitter. Große Mengen röstest du in Portionen ab: In einem zu vollen Topf brennt die Masse unten an, bevor sie oben gar ist.',
+      tipp: 'Rühre immer auch über den Boden und in die Ecken: Was dort ansetzt, wird schnell bitter. Große Mengen röstest du in Portionen ab: In einem zu vollen Topf brennt die Masse unten an, bevor sie oben gar ist.',
       warnung: 'Die Masse wird sehr heiß und klebt wie Karamell. Nicht mit den Fingern prüfen; Kinder bleiben in diesem Schritt vom Herd weg.' },
     { art: 'formen', titel: 'Häufchen setzen',
       text: 'Stich mit zwei Teelöffeln walnussgroße Häufchen von der noch warmen Masse ab und setze sie mit 3 cm Abstand auf die Bleche. Sie dürfen ruhig unregelmäßig und zerklüftet aussehen – daher der Name.',
@@ -61,7 +61,7 @@ export default {
       geraete: ['gebaeckdose'] },
   ],
   omasTipps: [
-    'Für Brutti ma buoni sammle ich die Eiweiß, die beim Plätzchenbacken übrig bleiben. Im Kühlschrank halten sie drei Tage, eingefroren drei Monate.',
+    'Für Brutti ma buoni sammle ich die Eiweiße, die beim Plätzchenbacken übrig bleiben. Im Kühlschrank halten sie drei Tage, eingefroren drei Monate.',
     'Ein Teil Mandeln statt Haselnüsse schmeckt auch gut. Dann werden sie etwas milder.',
     'Eine Messerspitze Zimt in der Masse passt wunderbar in die Weihnachtszeit.',
   ],

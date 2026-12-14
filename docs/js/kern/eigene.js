@@ -2,14 +2,23 @@
 // IndexedDB des Browsers – nichts davon verlässt das Gerät. Dieses Modul hängt beides in REZEPTE, REZEPT und ZUTATEN ein,
 // sobald es geladen ist, und nach jeder Änderung neu; danach kennt jede Ansicht die eigenen Rezepte wie die eingebauten.
 // Die Regeln (Aufbereiten, Prüfen, Dateiformat) stehen ohne DOM in rechnen/eigene.js und rechnen/pruefen.js.
-import { lesen, setzen, abonnieren } from './speicher.js';
+import { lesen, setzen, abonnieren, sofortSchreiben, speicherGrund } from './speicher.js';
 import { html, roh } from './dom.js';
 import { REZEPT, eigeneSetzen } from '../daten/rezepte/index.js';
 import { ZUTATEN, eigeneZutatenSetzen } from '../daten/zutaten.js';
 import { BILDER } from '../daten/bildnachweise.js';
-import { rezeptBereiten, zutatFertigen, zutatSaeubern, istEigeneId, neueKennung, eigeneZutatenVon, dateiInhalt, dateiLesen, GRENZEN } from '../rechnen/eigene.js';
+import {
+  rezeptBereiten, zutatFertigen, zutatSaeubern, istEigeneId, neueKennung, eigeneZutatenVon, dateiInhalt, dateiLesen, entwurfKuerzen, zutatGleich,
+  zutatenUmbenennen, GRENZEN,
+} from '../rechnen/eigene.js';
 
 export { istEigeneId };
+
+// Hat der Browser eine Änderung nicht angenommen (sofortSchreiben() → false), wird sie zurückgenommen und ehrlich gemeldet –
+// nichts gilt als gespeichert, was nach dem Neuladen fehlen würde.
+const nichtGespeichert = (was) => `${was} ist nicht gespeichert – ${speicherGrund()}.`;
+const nameVon = (r) => (r && typeof r.name === 'string' && r.name ? r.name : (r && r.id) || '');
+const istObjekt = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 
 // ── Einhängen ────────────────────────────────────────────────────────────────────────────────────────────────────────
 let stand = [];
@@ -41,8 +50,10 @@ function einhaengen() {
 export const eigeneListe = () => stand;
 /** Das gespeicherte Rezept zum Bearbeiten (Kopie), auch wenn es Fehler hat. */
 export const eigenesRoh = (id) => { const r = (lesen('eigene.rezepte') || []).find((x) => x && x.id === id); return r ? JSON.parse(JSON.stringify(r)) : null; };
-/** Die eigenen Zutaten des Geräts: [{ id, name, einheit, … wie gespeichert }] nach Namen sortiert. */
-export const eigeneZutaten = () => Object.entries(lesen('eigene.zutaten') || {}).filter(([id]) => istEigeneId(id)).map(([id, zt]) => ({ id, ...zt })).sort((a, b) => String(a.name).localeCompare(String(b.name), 'de'));
+/** Die eigenen Zutaten des Geräts: [{ id, name, einheit, … gesäubert wie zutatSaeubern() }] nach Namen sortiert; Unbrauchbares fehlt. */
+export const eigeneZutaten = () => Object.entries(lesen('eigene.zutaten') || {}).filter(([id]) => istEigeneId(id))
+  .map(([id, zt]) => { let s = null; try { s = zutatSaeubern(zt); } catch { s = null; } return s && { id, ...s }; }).filter(Boolean)
+  .sort((a, b) => a.name.localeCompare(b.name, 'de'));
 
 // ── Fotos (IndexedDB) ────────────────────────────────────────────────────────────────────────────────────────────────
 const DB = 'kruemelwerk-bilder', LAGER = 'rezepte';
@@ -119,19 +130,34 @@ export const fotoUrl = (id, klein = true) => { const u = urls.get(id); return u 
  * 1200 × 900 und 600 × 450 Pixel, als JPEG. Das Bild wird dabei neu gezeichnet – Aufnahmeort und Kameradaten der Datei gehen nicht mit.
  * → { gross: Blob, klein: Blob }; wirft einen Fehler mit verständlichem Text, wenn die Datei kein lesbares Bild ist.
  */
+// Über so vielen Pixeln wird ein Bild nie ganz entpackt (30 000 × 30 000 Pixel wären rund 3,6 GB im Arbeitsspeicher).
+const MAX_PIXEL = 40e6;
 export async function fotoVerkleinern(datei) {
   if (!(datei instanceof Blob)) throw new Error('Das ist keine Bilddatei.');
   if (datei.size > 40 * 1024 * 1024) throw new Error('Das Foto ist zu groß (mehr als 40 MB).');
   const url = URL.createObjectURL(datei);
+  let verkleinert = null;
   try {
-    const bild = await new Promise((ja, nein) => {
+    // Das Laden liest nur die Maße; entpackt wird ein Bild erst beim Zeichnen.
+    let bild = await new Promise((ja, nein) => {
       const i = new Image();
       i.onload = () => ja(i);
       i.onerror = () => nein(new Error('Diese Datei lässt sich nicht als Bild lesen.'));
       i.src = url;
     });
-    const bw = bild.naturalWidth, bh = bild.naturalHeight;
+    let bw = bild.naturalWidth, bh = bild.naturalHeight;
     if (!(bw > 0 && bh > 0)) throw new Error('Diese Datei lässt sich nicht als Bild lesen.');
+    if (bw * bh > MAX_PIXEL) {
+      // Sehr große Bilder lässt der Browser schon beim Entpacken verkleinern (createImageBitmap mit resizeWidth) – auf gerade so
+      // viel, dass der 4:3-Ausschnitt noch 1200 × 900 Pixel füllt. Kann er das nicht, lieber abbrechen als den Tab abstürzen lassen.
+      const zuViel = new Error(`Das Foto hat zu viele Pixel (${Math.round(bw * bh / 1e6)} Millionen) – so große Bilder kann dieser Browser nicht sicher verkleinern. Verkleinere es vorher oder nimm ein anderes Foto.`);
+      if (typeof createImageBitmap !== 'function') throw zuViel;
+      const breite = Math.ceil(bw * Math.max(1200 / bw, 900 / bh));
+      try { verkleinert = await createImageBitmap(datei, { resizeWidth: breite, resizeQuality: 'high', imageOrientation: 'from-image' }); } catch { verkleinert = null; }
+      // Ein Browser, der resizeWidth übergeht, liefert das ganze Bild – das wird nicht gezeichnet.
+      if (!verkleinert || !(verkleinert.width > 0) || verkleinert.width > 2 * breite) throw zuViel;
+      bild = verkleinert; bw = verkleinert.width; bh = verkleinert.height;
+    }
     const zeichnen = (w, h) => new Promise((ja, nein) => {
       const c = document.createElement('canvas');
       c.width = w; c.height = h;
@@ -145,7 +171,10 @@ export async function fotoVerkleinern(datei) {
       c.toBlob((b) => (b ? ja(b) : nein(new Error('Das Foto ließ sich nicht umrechnen.'))), 'image/jpeg', 0.84);
     });
     return { gross: await zeichnen(1200, 900), klein: await zeichnen(600, 450) };
-  } finally { URL.revokeObjectURL(url); }
+  } finally {
+    URL.revokeObjectURL(url);
+    if (verkleinert && typeof verkleinert.close === 'function') verkleinert.close();
+  }
 }
 
 const alsDataUrl = (blob) => new Promise((ja, nein) => { const l = new FileReader(); l.onload = () => ja(String(l.result)); l.onerror = () => nein(l.error); l.readAsDataURL(blob); });
@@ -165,9 +194,9 @@ function ausDataUrl(url) {
 export function rezeptBild(id, klein = true) {
   if (istEigeneId(id)) return { src: fotoUrl(id, klein), eigen: true, farbe: '', alt: (REZEPT[id] && REZEPT[id].fotoAlt) || '', urheber: '', lizenz: '' };
   const b = BILDER[id];
-  // Für manche Rezepte gibt es kein freies Foto – dann bleibt die Bildfläche mit dem Plätzchen-Zeichen stehen (kein Fehlabruf)
+  // Ohne Bildnachweis bleibt die Bildfläche mit dem Plätzchen-Zeichen stehen (kein Fehlabruf)
   if (!b) return { src: '', eigen: false, farbe: '', alt: '', urheber: '', lizenz: '' };
-  return { src: `bilder/rezepte/${id}${klein ? '-k' : ''}.webp`, eigen: false, farbe: b.farbe || '', alt: b.alt || '', urheber: b.urheber || '', lizenz: b.lizenz || '', symbol: b.symbol || '' };
+  return { src: `bilder/rezepte/${id}${klein ? '-k' : ''}.webp`, eigen: false, farbe: b.farbe || '', alt: b.alt || '', urheber: b.ki ? '' : b.urheber || '', lizenz: b.lizenz || '', symbol: b.symbol || '', ki: !!b.ki };   // ki: mit KI erzeugt, weil es kein freies Foto gab
 }
 /**
  * Das <img> eines Rezepts für eine Bildfläche, als HTML. Leer, wenn ein eigenes Rezept kein Foto hat – dann bleibt das
@@ -186,23 +215,39 @@ export const bildFarbe = (id) => { const f = !istEigeneId(id) && BILDER[id] && B
 /**
  * Speichert ein eigenes Rezept (neu oder geändert). roh: Rezept aus der Maske; ohne gültige id wird eine aus dem Namen vergeben.
  * foto: undefined = bleibt, wie es ist · null = Foto entfernen · { gross: Blob, klein: Blob } = neues Foto (von fotoVerkleinern)
- * → { id, fehler, hinweise, fotoFehler? } – bei Fehlern wird nichts gespeichert. fotoFehler: Das Rezept ist gespeichert, das Foto nicht.
+ * → { id, fehler, hinweise, fotoFehler?, listeVoll?, speicherFehler? } – bei Fehlern ist nichts gespeichert.
+ *   fotoFehler: Das Rezept ist gespeichert, das Foto nicht. listeVoll: Es gibt schon GRENZEN.rezepte eigene Rezepte.
+ *   speicherFehler: Der Browser hat das Rezept nicht angenommen (voll oder gesperrt) – der alte Stand gilt weiter.
  */
 export async function rezeptSpeichern(rohRezept, foto) {
   const liste = lesen('eigene.rezepte') || [];
   const q = rohRezept && typeof rohRezept === 'object' ? rohRezept : {};
-  const id = istEigeneId(q.id) ? q.id : neueKennung(q.name, (k) => k in REZEPT || liste.some((r) => r.id === k));
+  // Kennungen gelöschter Rezepte, die noch im Backtagebuch stehen, bleiben vergeben – sonst hingen die alten Einträge am neuen Rezept.
+  const tagebuch = lesen('tagebuch') || [];
+  const id = istEigeneId(q.id) ? q.id : neueKennung(q.name, (k) => k in REZEPT || liste.some((r) => r.id === k) || tagebuch.some((t) => t && t.rezept === k));
   const alt = liste.find((r) => r.id === id);
-  if (!alt && liste.length >= GRENZEN.rezepte) return { id: '', fehler: [{ feld: '', text: `Mehr als ${GRENZEN.rezepte} eigene Rezepte fasst Krümelwerk nicht.` }], hinweise: [] };
+  if (!alt && liste.length >= GRENZEN.rezepte) return { id: '', fehler: [{ feld: '', text: `Mehr als ${GRENZEN.rezepte} eigene Rezepte fasst Krümelwerk nicht.` }], hinweise: [], listeVoll: true };
   const zeit = new Date().toISOString();
   const b = rezeptBereiten({ ...q, id, foto: foto === undefined ? !!(alt && alt.foto) : !!foto, erstellt: (alt && alt.erstellt) || zeit, geaendert: zeit });
   if (b.fehler.length) return { id, fehler: b.fehler, hinweise: b.hinweise };
+  // Erst der Zustand, dann das Foto: So hängt nie ein Foto an einem Rezept, das der Browser gar nicht angenommen hat.
+  const ersetzen = (rz) => { const jetzt = lesen('eigene.rezepte') || []; return jetzt.some((r) => r.id === id) ? jetzt.map((r) => (r.id === id ? rz : r)) : [...jetzt, rz]; };
+  setzen('eigene.rezepte', ersetzen(b.rezept));
+  if (!sofortSchreiben()) {
+    setzen('eigene.rezepte', liste);
+    return { id, fehler: [{ feld: '', text: nichtGespeichert(`„${b.rezept.name}“`) }], hinweise: b.hinweise, speicherFehler: true };
+  }
   let fotoFehler = false;
   if (foto) {
-    try { await fotoSchreiben(id, foto); } catch (e) { console.error(e); fotoFehler = true; b.rezept.foto = false; delete b.rezept.fotoAlt; }
+    try { await fotoSchreiben(id, foto); } catch (e) {
+      console.error(e);
+      fotoFehler = true;
+      const ohne = { ...b.rezept, foto: false };
+      delete ohne.fotoAlt;
+      setzen('eigene.rezepte', ersetzen(ohne));
+      sofortSchreiben();
+    }
   } else if (foto === null) fotoLoeschen(id).catch(() => {});
-  const jetzt = lesen('eigene.rezepte') || [];
-  setzen('eigene.rezepte', jetzt.some((r) => r.id === id) ? jetzt.map((r) => (r.id === id ? b.rezept : r)) : [...jetzt, b.rezept]);
   return { id, fehler: [], hinweise: b.hinweise, fotoFehler };
 }
 
@@ -215,7 +260,7 @@ export function rezeptLoeschen(id) {
   const r = liste.find((x) => x && x.id === id);
   if (!r) return false;
   const tagebuch = lesen('tagebuch') || [];
-  if (tagebuch.some((t) => t.rezept === id)) setzen('tagebuch', tagebuch.map((t) => (t.rezept === id ? { ...t, name: String(r.name || '') } : t)));
+  if (tagebuch.some((t) => t.rezept === id)) setzen('tagebuch', tagebuch.map((t) => (t.rezept === id ? { ...t, name: typeof r.name === 'string' ? r.name : '' } : t)));
   setzen('eigene.rezepte', liste.filter((x) => x !== r));
   const plan = lesen('plan') || [];
   if (plan.some((p) => p.rezept === id)) setzen('plan', plan.filter((p) => p.rezept !== id));
@@ -248,42 +293,70 @@ export function alleRezepteLoeschen() {
   return namen.size;
 }
 
-/** Kopie eines eigenen Rezepts samt Foto. → Kennung der Kopie oder '' */
+/**
+ * Kopie eines eigenen Rezepts samt Foto. → Kennung der Kopie oder '' (Rezept unvollständig). Wirft einen Fehler mit
+ * verständlichem Text, wenn die Liste voll ist oder der Browser die Kopie nicht annimmt.
+ */
 export async function rezeptVerdoppeln(id) {
   const r = eigenesRoh(id);
   if (!r) return '';
   let foto = null;
   if (r.foto) { try { foto = await fotoLesen(id); } catch { foto = null; } }
-  const erg = await rezeptSpeichern({ ...r, id: '', name: `${String(r.name).slice(0, GRENZEN.name - 8)} (Kopie)`, erstellt: undefined }, foto);
+  const erg = await rezeptSpeichern({ ...r, id: '', name: `${String(nameVon(r)).slice(0, GRENZEN.name - 8)} (Kopie)`, erstellt: undefined }, foto);
+  if (erg.speicherFehler || erg.listeVoll) throw new Error(erg.fehler[0].text);
   return erg.fehler.length ? '' : erg.id;
 }
 
 /**
  * Legt eine eigene Zutat an oder ändert sie (id einer vorhandenen). roh wie zutatFertigen() in rechnen/eigene.js.
  * preis: { preis (Euro), menge (Packung in g, ml oder Stück) } oder null – landet als eigener Preis in der Einkaufsliste.
- * → Kennung der Zutat, oder '' wenn der Name fehlt oder die Liste voll ist.
+ * → Kennung der Zutat, oder '' wenn der Name fehlt oder die Liste voll ist. Wirft einen Fehler mit verständlichem Text, wenn
+ * sich die Einheit ändern soll, obwohl Rezepte die Zutat schon verwenden, oder wenn der Browser die Zutat nicht annimmt.
  */
 export function zutatSpeichern(rohZutat, id = '', preis = undefined) {
   const sauber = zutatSaeubern(rohZutat);
   if (!sauber) return '';
-  const alle = { ...(lesen('eigene.zutaten') || {}) };
+  const vorher = lesen('eigene.zutaten') || {};
+  const alle = { ...vorher };
   if (!istEigeneId(id) || !Object.hasOwn(alle, id)) {
     if (Object.keys(alle).length >= GRENZEN.zutaten) return '';
     id = neueKennung(sauber.name, (k) => Object.hasOwn(ZUTATEN, k) || Object.hasOwn(alle, k));
+  } else {
+    // In den Rezepten stehen die Mengen in der bisherigen Einheit – aus 200 g würden still 200 Stück oder 200 ml.
+    const fest = einheitGesperrt(id);
+    if (fest && fest !== sauber.einheit) throw new Error(`Die Einheit lässt sich nicht mehr ändern – „${sauber.name}“ steckt schon in: ${zutatVerwendetIn(id).join(', ')}.`);
   }
   alle[id] = sauber;
+  const preiseVorher = lesen('preise') || {};
   setzen('eigene.zutaten', alle);
   if (preis !== undefined) {
-    const preise = { ...(lesen('preise') || {}) };
+    const preise = { ...preiseVorher };
     const p = Number(preis && preis.preis), m = Number(preis && preis.menge);
     if (p > 0 && m > 0 && Number.isFinite(p) && Number.isFinite(m)) preise[id] = { preis: Math.round(p * 100) / 100, menge: m, markt: '', datum: new Date().toISOString().slice(0, 10), name: sauber.name };
     else delete preise[id];
     setzen('preise', preise);
   }
+  if (!sofortSchreiben()) {
+    setzen('eigene.zutaten', vorher);
+    if (preis !== undefined) setzen('preise', preiseVorher);
+    throw new Error(nichtGespeichert(`„${sauber.name}“`));
+  }
   return id;
 }
 /** Namen der eigenen Rezepte, die eine eigene Zutat verwenden – solange es welche gibt, lässt sich die Zutat nicht löschen. */
-export const zutatVerwendetIn = (id) => (lesen('eigene.rezepte') || []).filter((r) => r && eigeneZutatenVon(r).includes(id)).map((r) => String(r.name || ''));
+export const zutatVerwendetIn = (id) => (lesen('eigene.rezepte') || []).filter((r) => r && eigeneZutatenVon(r).includes(id)).map(nameVon);
+/**
+ * Die Einheit ('g' | 'ml' | 'stk') einer eigenen Zutat, die schon in Rezepten steckt – die lässt sich nicht mehr ändern,
+ * weil die Mengen dort in ihr stehen. '' wenn die Zutat unbenutzt ist (oder es sie nicht gibt).
+ */
+export function einheitGesperrt(id) {
+  const alle = lesen('eigene.zutaten') || {};
+  if (!istEigeneId(id) || !Object.hasOwn(alle, id) || !zutatVerwendetIn(id).length) return '';
+  const zt = alle[id];
+  let s = null;
+  try { s = zutatSaeubern(zt); } catch { s = null; }
+  return s ? s.einheit : '';
+}
 export function zutatLoeschen(id) {
   const alle = lesen('eigene.zutaten') || {};
   if (!Object.hasOwn(alle, id) || zutatVerwendetIn(id).length) return false;
@@ -338,40 +411,100 @@ export async function rezeptTeilen(id) {
 
 /**
  * Liest eine Rezeptdatei ein und speichert das Rezept als eigenes. Vorhandene Rezepte werden nie überschrieben: Gibt es die
- * Kennung schon, entsteht ein weiteres Rezept. Eigene Zutaten aus der Datei kommen dazu, vorhandene bleiben unverändert.
+ * Kennung schon, entsteht ein weiteres Rezept. Eigene Zutaten aus der Datei kommen dazu, vorhandene bleiben unverändert. Steht
+ * hier unter derselben Kennung eine andere Zutat (Einheit, Nährwerte, Allergene, Merkmale weichen ab), bekommt die aus der Datei
+ * eine neue Kennung und den Zusatz „(eingelesen)“ – sonst rechnete das Rezept mit der falschen Zutat.
  * Das Foto wird neu gezeichnet, nie unbesehen übernommen.
- * → { id, name, fehler, hinweise, neueZutaten: [Namen], roh } – bei Fehlern ist nichts gespeichert; roh ist dann der Inhalt für die Maske.
- * Wirft einen Fehler mit verständlichem Text, wenn die Datei kein Krümelwerk-Rezept ist.
+ * → { id, name, fehler, hinweise, neueZutaten: [Namen], roh, zutaten, foto }
+ *   Bei Fehlern ist nichts verändert. Hilft ein Entwurf weiter (das Rezept ist nur unvollständig), ist roh der gekürzte Entwurf
+ *   für die Maske, zutaten sind die neuen Zutaten und foto das Foto dazu – entwurfAusDatei() legt alles an. Sonst ist roh null.
+ * Wirft einen Fehler mit verständlichem Text, wenn die Datei kein Krümelwerk-Rezept ist (auch dann ist nichts verändert).
  */
 export async function rezeptAusDatei(inhalt) {
   const d = dateiLesen(inhalt);
-  const alle = { ...(lesen('eigene.zutaten') || {}) };
-  const neueZutaten = [];
-  for (const [id, zt] of Object.entries(d.zutaten)) {
-    if (Object.hasOwn(alle, id) || Object.hasOwn(ZUTATEN, id) || Object.keys(alle).length >= GRENZEN.zutaten) continue;
-    alle[id] = zt;
-    neueZutaten.push(zt.name);
+  const vorher = lesen('eigene.zutaten') || {};
+  let erg, q, foto = null;
+  const dazu = {}, neueZutaten = [];
+  try {
+    const alle = { ...vorher }, umbenannt = {};
+    const vergeben = (k) => Object.hasOwn(ZUTATEN, k) || Object.hasOwn(alle, k) || Object.hasOwn(d.zutaten, k) || Object.values(umbenannt).includes(k);
+    for (const [id, zt] of Object.entries(d.zutaten)) {
+      const da = Object.hasOwn(alle, id);
+      if (da && zutatGleich(alle[id], zt)) continue;                       // dieselbe Zutat gibt es hier schon
+      let ziel = id, neu = zt;
+      if (da || Object.hasOwn(ZUTATEN, id)) {
+        ziel = neueKennung(zt.name, vergeben);
+        umbenannt[id] = ziel;
+        neu = { ...zt, name: `${zt.name.slice(0, GRENZEN.zutatName - 13)} (eingelesen)` };
+      }
+      if (Object.keys(alle).length >= GRENZEN.zutaten) continue;          // dann bleibt die Zutat unbekannt – das meldet die Prüfung
+      alle[ziel] = neu; dazu[ziel] = neu;
+      neueZutaten.push(neu.name);
+    }
+    if (d.foto) { try { foto = await fotoVerkleinern(ausDataUrl(d.foto)); } catch { foto = null; } }
+    const liste = lesen('eigene.rezepte') || [];
+    q = { ...zutatenUmbenennen(d.rezept, umbenannt), erstellt: undefined };
+    if (!istEigeneId(q.id) || liste.some((r) => r.id === q.id)) q.id = '';
+    // Gleicher Name wie ein vorhandenes Rezept: kenntlich machen, damit in der Liste nicht zwei gleiche Einträge stehen
+    if (typeof q.name === 'string' && liste.some((r) => r && r.name === q.name)) q.name = `${q.name.slice(0, GRENZEN.name - 13)} (eingelesen)`;
+    // Die neuen Zutaten müssen eingehängt sein, bevor das Rezept geprüft wird; rezeptSpeichern() schreibt sie mit dem Rezept.
+    if (neueZutaten.length) setzen('eigene.zutaten', alle);
+    erg = await rezeptSpeichern(q, foto);
+  } catch (e) {
+    console.error(e);
+    if (lesen('eigene.zutaten') !== vorher) setzen('eigene.zutaten', vorher);
+    throw new Error('Beim Einlesen ist etwas schiefgegangen.');
   }
-  if (neueZutaten.length) setzen('eigene.zutaten', alle);
-  let foto = null;
-  if (d.foto) { try { foto = await fotoVerkleinern(ausDataUrl(d.foto)); } catch { foto = null; } }
-  const liste = lesen('eigene.rezepte') || [];
-  const q = { ...d.rezept, erstellt: undefined };
-  if (!istEigeneId(q.id) || liste.some((r) => r.id === q.id)) q.id = '';
-  // Gleicher Name wie ein vorhandenes Rezept: kenntlich machen, damit in der Liste nicht zwei gleiche Einträge stehen
-  if (typeof q.name === 'string' && liste.some((r) => r && r.name === q.name)) q.name = `${q.name.slice(0, GRENZEN.name - 13)} (eingelesen)`;
-  const erg = await rezeptSpeichern(q, foto);
-  return { ...erg, name: String(d.rezept.name || '').slice(0, GRENZEN.name), neueZutaten, roh: erg.fehler.length ? q : null };
+  const name = typeof d.rezept.name === 'string' ? d.rezept.name.slice(0, GRENZEN.name) : '';
+  if (!erg.fehler.length) return { ...erg, name, neueZutaten, roh: null, zutaten: {}, foto: null };
+  // Nicht gespeichert: Die neuen Zutaten gehen wieder heraus – entwurfAusDatei() legt sie an, wenn ein Entwurf entsteht.
+  if (neueZutaten.length) setzen('eigene.zutaten', vorher);
+  const entwurf = !erg.listeVoll && !erg.speicherFehler;
+  return { ...erg, name, neueZutaten: [], roh: entwurf ? entwurfKuerzen(q) : null, zutaten: entwurf ? dazu : {}, foto: entwurf ? foto : null };
 }
 
-/** Fotos aller eigenen Rezepte als Data-URLs ({ Kennung: 'data:image/jpeg;base64,…' }) – für die Sicherung in den Einstellungen. */
-export async function fotosFuerSicherung() {
-  const aus = {};
+/**
+ * Legt ein unvollständiges Rezept aus einer Datei (Ergebnis von rezeptAusDatei() mit roh) als Entwurf der Eingabemaske an,
+ * samt den neuen Zutaten und dem Foto. Ein bisheriger Entwurf wird ersetzt. Wirft einen Fehler mit verständlichem Text, wenn
+ * der Browser den Entwurf nicht annimmt – dann ist nichts verändert. → { fotoFehler } (true: der Entwurf steht, das Foto nicht)
+ */
+export async function entwurfAusDatei(erg) {
+  const vorher = { zutaten: lesen('eigene.zutaten') || {}, entwurf: lesen('eigene.entwurf') };
+  const dazu = Object.entries(istObjekt(erg.zutaten) ? erg.zutaten : {}).filter(([id, zt]) => istEigeneId(id) && !Object.hasOwn(vorher.zutaten, id) && zutatSaeubern(zt));
+  if (dazu.length) setzen('eigene.zutaten', { ...vorher.zutaten, ...Object.fromEntries(dazu) });
+  setzen('eigene.entwurf', { bearbeitet: '', rezept: entwurfKuerzen(erg.roh), foto: erg.foto ? 'neu' : 'bleibt', zeit: new Date().toISOString() });
+  if (!sofortSchreiben()) {
+    setzen('eigene.entwurf', vorher.entwurf);
+    if (dazu.length) setzen('eigene.zutaten', vorher.zutaten);
+    throw new Error(nichtGespeichert(`Der Entwurf für „${typeof erg.name === 'string' && erg.name ? erg.name : 'das Rezept'}“`));
+  }
+  let fotoFehler = false;
+  if (erg.foto) {
+    try { await fotoSchreiben(ENTWURF, erg.foto); } catch {
+      fotoFehler = true;
+      setzen('eigene.entwurf', { ...lesen('eigene.entwurf'), foto: 'bleibt' });
+      sofortSchreiben();
+    }
+  }
+  // Ein Foto eines früheren Entwurfs gehört nicht zu diesem
+  if (!erg.foto || fotoFehler) fotoLoeschen(ENTWURF).catch(() => {});
+  return { fotoFehler };
+}
+
+/**
+ * Fotos aller eigenen Rezepte als Data-URLs – für die Sicherung in den Einstellungen. klein: die 600 × 450 Pixel großen statt der großen.
+ * → { fotos: { Kennung: 'data:image/jpeg;base64,…' }, fehlen: [Namen der Rezepte, deren Foto sich nicht lesen ließ] }
+ */
+export async function fotosFuerSicherung({ klein = false } = {}) {
+  const fotos = {}, fehlen = [];
   for (const r of lesen('eigene.rezepte') || []) {
     if (!r || !r.foto) continue;
-    try { const f = await fotoLesen(r.id); if (f) aus[r.id] = await alsDataUrl(f.gross); } catch { /* dieses Foto fehlt dann in der Sicherung */ }
+    try {
+      const f = await fotoLesen(r.id);
+      if (f) fotos[r.id] = await alsDataUrl(klein ? f.klein : f.gross); else fehlen.push(nameVon(r));
+    } catch { fehlen.push(nameVon(r)); }
   }
-  return aus;
+  return { fotos, fehlen };
 }
 /** Fotos aus einer Sicherung zurückholen ({ Kennung: Data-URL }); jedes wird neu gezeichnet. → Anzahl der übernommenen Fotos */
 export async function fotosAusSicherung(fotos) {

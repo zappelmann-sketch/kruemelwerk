@@ -6,13 +6,13 @@ Der Abgabe-Post braucht zwingend ein Ergebnis und einen KI-Nachweis. Beides steh
 
 ## Pflicht 1 – Ergebnis
 
-**Krümelwerk – Die Plätzchen-Werkstatt**: 36 Weihnachtsplätzchen aus 13 Ländern, aufs Gramm genau umgerechnet auf jede Stückzahl von 1 bis 5000. Mit Schritt-für-Schritt-Backmodus, Backwecker, Backplan, Einkaufszettel mit Richtpreisen, Märkten in der Nähe, Barcode-Scanner, Ofenkamera, Gesundheitsprofilen, Bestellservice für die Familie und dem Maskottchen Krümel. Läuft im Browser am Rechner, auf dem iPhone und auf Android – ohne Installation, ohne Konto.
+**Krümelwerk – Die Plätzchen-Werkstatt**: 101 Weihnachtsplätzchen aus 31 Ländern, aufs Gramm genau umgerechnet auf jede Stückzahl von 1 bis 5000 – und eine Eingabemaske für eigene Rezepte, die danach überall in der App mitrechnen. Mit Schritt-für-Schritt-Backmodus, Backwecker, Backplan, Einkaufszettel mit Richtpreisen, Märkten in der Nähe, Barcode-Scanner, Ofenkamera, Gesundheitsprofilen, Bestellservice für die Familie und dem Maskottchen Krümel. Läuft im Browser am Rechner, auf dem iPhone und auf Android – ohne Installation, ohne Konto.
 
 - App: https://zappelmann-sketch.github.io/kruemelwerk/
 - Quelltext: https://github.com/zappelmann-sketch/kruemelwerk
 - Projektseite mit allen Punkten: https://zappelmann-sketch.github.io/kruemelwerk/projekt.html
 - Bilder für den Discord-Post liegen direkt in diesem Ordner: [discord-bild-1-app.jpg](discord-bild-1-app.jpg) (Startseite) und [discord-bild-2-ki-nachweis.jpg](discord-bild-2-ki-nachweis.jpg) (KI-Nachweis)
-- Weitere Bilder: Ordner [ergebnis](ergebnis/) – Startseite (`01`), Rezept mit Mengenrechner (`02`), Backmodus (`03`), Backplan und Tagesablauf (`04`, `05`), Einkaufszettel und Liefer-Demo (`06`, `07`), Wecker, Ofen und Ofenkamera (`08`, `09`), Gesundheitsprofil (`10`), Familie (`11`), Einstellungen (`12`) und die App am Handy (`13`)
+- Weitere Bilder: Ordner [ergebnis](ergebnis/) – Startseite (`01`), Rezept mit Mengenrechner (`02`), Backmodus (`03`), Backplan und Tagesablauf (`04`, `05`), Einkaufszettel und Liefer-Demo (`06`, `07`), Wecker, Ofen und Ofenkamera (`08`, `09`), Gesundheitsprofil (`10`), Familie (`11`), Einstellungen (`12`), die App am Handy (`13`), eigene Rezepte mit Eingabemaske (`14`, `15`) und die Sammlung mit 101 Sorten (`16`)
 
 ## Pflicht 2 – KI-Nachweis
 
@@ -24,7 +24,7 @@ Der Abgabe-Post braucht zwingend ein Ergebnis und einen KI-Nachweis. Beides steh
 ## Freiwillig – Werkzeuge
 
 - Claude Code in VS Code, Modell Claude Fable 5.2 als Leitung
-- 22 Agenten, nie mehr als vier gleichzeitig: Claude Sonnet 5.5 für Recherche, Lektorat, Tests und Rechtstexte, Claude Opus 5.5 für Rezepte, Ansichten und das Code-Review
+- 36 Agenten, nie mehr als vier gleichzeitig: Claude Sonnet 5.5 für Recherche, Bildsuche, Tests und Rechtstexte, Claude Opus 5.5 für Rezepte, Lektorat, Ansichten und die Code-Reviews
 - reines HTML, CSS und JavaScript als ES-Module – kein Framework, kein Build-Schritt; als einzige Bibliothek ein QR-Code-Generator
 - Node.js und Microsoft Edge im kopflosen Betrieb für die automatischen Prüfungen, axe-core für die Barriere-Prüfung
 - GitHub Pages zum Ausliefern
@@ -33,9 +33,11 @@ Der Abgabe-Post braucht zwingend ein Ergebnis und einen KI-Nachweis. Beides steh
 
 Ein einziger eingesprochener Prompt hat die Richtung vorgegeben, ein kurzer Nachtrag hat Agenten erlaubt. Die KI hat zuerst recherchieren lassen (frei lizenzierte Fotos ohne Menschen, Richtpreise, Nährwerte und Allergene, Liefer- und Ofendienste), dann als Leitung das Fundament, den Rechenkern und ein Handbuch geschrieben. Drei Agenten haben nach dem Handbuch je zwölf Rezepte geschrieben, zwei Lektorate haben gegengelesen, und ein Prüfer rechnet bei jedem Rezept die Teigbilanz nach. Die Ansichten entstanden parallel bei der Leitung und bei Agenten. Zum Schluss haben vier Agenten den ganzen Code gegengelesen und mehrere Dutzend Fehler behoben; danach lief jede Ansicht im kopflosen Edge durch sechs Varianten (Desktop, Handy, dunkel, Kontrast, Schrift 160 %, 320 Pixel), bis es keinen Befund mehr gab.
 
+Ein zweiter Auftrag kam am Tag danach: eigene Rezepte über eine Eingabemaske und 101 statt 36 Sorten. Sechs Agenten haben 65 weitere Rezepte geschrieben, zwei haben sie gegengelesen, zwei haben Fotos gesucht. Für 19 Sorten gab es kein frei lizenziertes Foto ohne Menschen und Marken. Die KI ließ dafür zuerst Zeichnungen anfertigen; der Nutzer lehnte sie ab, weil er nur realistische Bilder will. Diese Sorten stehen deshalb bisher ohne Bild in der App. Die Eingabemaske hat ein Agent nach einem Vertrag der Leitung gebaut; ein Review fand 23 Schwachstellen (vor allem: Die App darf nie „passt“ sagen, wenn ihr Angaben fehlen), die behoben und mit Tests abgesichert sind.
+
 Der Nutzer hatte ein Budget je Fünf-Stunden-Fenster vorgegeben. Die KI hat ihren Verbrauch selbst gemessen, rechtzeitig pausiert und sich per Wecker für das nächste Fenster selbst geweckt.
 
-Stand der Prüfung: 773 Tests des Rechenkerns grün, 36 Rezepte ohne Fehler im Prüfer, 168 Seitenaufrufe ohne Befund (mit axe-core, WCAG 2.2 AA), Tastaturprüfung ohne Befund. Nicht automatisch prüfbar sind Kamera, Standort, Vorlesen, Ton und Sprachbefehle – die brauchen ein echtes Gerät.
+Stand der Prüfung: 1.412 Tests des Rechenkerns grün, 101 Rezepte ohne Fehler im Prüfer, 216 Seitenaufrufe ohne Befund (mit axe-core, WCAG 2.2 AA), Tastaturprüfung ohne Befund. Nicht automatisch prüfbar sind Kamera, Standort, Vorlesen, Ton und Sprachbefehle – die brauchen ein echtes Gerät.
 
 ## Vor dem Posten prüfen
 

@@ -4,21 +4,21 @@
 // andere (Vorschau, Prüfung) wird nachgeführt, damit Fokus und Schreibmarke bleiben. Geprüft und gerechnet wird laufend mit
 // rezeptBereiten(); gespeichert wird nur über kern/eigene.js.
 import { html, roh, esc, icon, an, $, $$, melden, ansagen, dialog, fragen, stil, bewegungErlaubt } from '../kern/dom.js';
-import { lesen, setzen, abonnieren, sichern } from '../kern/speicher.js';
+import { lesen, setzen, abonnieren, sichern, sofortSchreiben, speicherGrund } from '../kern/speicher.js';
 import { gehe } from '../kern/router.js';
 import { kuechenEinstellungen } from '../kern/einstellungen.js';
 import { REZEPTE, REZEPT } from '../daten/rezepte/index.js';
 import { ZUTATEN, REGALE, ALLERGENE, MASSE } from '../daten/zutaten.js';
 import { KATEGORIEN, LAENDER, SCHWIERIGKEIT, SCHRITTE, GERAETE } from '../daten/begriffe.js';
 import { TAGS } from '../rechnen/pruefen.js';
-import { leeresRezept, alsVorlage, rezeptBereiten, GRENZEN, MERKMALE_EIGEN, NAEHR_FELDER } from '../rechnen/eigene.js';
+import { leeresRezept, alsVorlage, rezeptBereiten, entwurfKuerzen, zutatSaeubern, GRENZEN, MERKMALE_EIGEN, NAEHR_FELDER } from '../rechnen/eigene.js';
 import { posten, textFuellen, bleche, gewicht, zahl } from '../rechnen/mengen.js';
 import { naehrwerte, allergene } from '../rechnen/naehrwerte.js';
 import { glaetten, passtZuSuche } from '../rechnen/kennzahlen.js';
 import {
   eigeneListe, eigenesRoh, eigeneZutaten, rezeptSpeichern, rezeptLoeschen, rezeptVerdoppeln, zutatSpeichern, zutatVerwendetIn,
-  zutatLoeschen, fotoVerkleinern, fotoSchreiben, fotoLesen, fotoLoeschen, ENTWURF, bildTag, rezeptAlsDatei, rezeptAusDatei,
-  istEigeneId, einrichten, herunterladen,
+  zutatLoeschen, fotoVerkleinern, fotoSchreiben, fotoLesen, fotoLoeschen, ENTWURF, bildTag, rezeptAlsDatei, rezeptAusDatei, entwurfAusDatei,
+  einheitGesperrt, istEigeneId, einrichten, herunterladen,
 } from '../kern/eigene.js';
 
 // ───────── Feste Texte ─────────
@@ -42,7 +42,8 @@ const OFEN_PLATZHALTER = /\{(?:temp(?::\d+)?|backzeit|bleche)\}/;
 // ───────── Kleine Helfer ─────────
 const kopie = (o) => JSON.parse(JSON.stringify(o));
 const istObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
-const txt = (v) => (typeof v === 'string' ? v : v == null ? '' : String(v));
+// Nur Texte und Zahlen werden zu Text – ein Objekt aus einer präparierten Datei ({ toString: 1 }) brächte String() zum Werfen.
+const txt = (v) => (typeof v === 'string' ? v : typeof v === 'number' && Number.isFinite(v) ? String(v) : '');
 /** Zahl aus einer Eingabe mit deutschem Komma; null, wenn leer oder keine Zahl. */
 function zahlLesen(v) {
   if (typeof v === 'number') return Number.isFinite(v) ? v : null;
@@ -51,9 +52,9 @@ function zahlLesen(v) {
   const n = Number(s);
   return Number.isFinite(n) ? n : null;
 }
-const zahlZeigen = (v) => (v == null || v === '' ? '' : typeof v === 'number' ? String(v).replace('.', ',') : String(v));
+const zahlZeigen = (v) => (typeof v === 'number' ? (Number.isFinite(v) ? String(v).replace('.', ',') : '') : txt(v));
 const fid = (pfad) => 'er-f-' + pfad.replace(/\./g, '-');
-const optionen = (paare, wert) => paare.map(([v, t]) => html`<option value="${v}"${String(v) === String(wert ?? '') ? roh(' selected') : ''}>${t}</option>`);
+const optionen = (paare, wert) => paare.map(([v, t]) => html`<option value="${v}"${String(v) === txt(wert) ? roh(' selected') : ''}>${t}</option>`);
 const pflicht = () => html` <span class="er-pflicht">(Pflicht)</span>`;
 const frei = () => html` <span class="er-frei">(freiwillig)</span>`;
 function pfadLesen(o, pfad) { return pfad.split('.').reduce((x, k) => (x == null ? undefined : x[k]), o); }
@@ -68,6 +69,7 @@ function pfadSetzen(o, pfad, wert) {
 }
 function pfadLoeschen(o, pfad) { const t = pfad.split('.'); const x = pfadLesen(o, t.slice(0, -1).join('.')); if (x && typeof x === 'object') delete x[t[t.length - 1]]; }
 function datumText(iso) {
+  if (typeof iso !== 'string') return '';
   const d = new Date(iso);
   if (!Number.isFinite(d.getTime())) return '';
   return `${d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}, ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr`;
@@ -113,10 +115,14 @@ export async function zeigen(ort, { teile, frage }) {
  * beiFertig(id) läuft nach dem Speichern (nachdem der Dialog geschlossen ist).
  */
 function zutatDialog({ id = '', start = {}, beiFertig = null } = {}) {
-  const z = { name: '', einheit: 'g', regal: 'back', al: [], alBekannt: false, m: [], naehr: null, mehrzahl: '', ...start };
+  // Gespeicherte Werte nur gesäubert übernehmen – eine Sicherung kann alles Mögliche enthalten
+  const z = { name: txt(istObj(start) ? start.name : ''), einheit: 'g', regal: 'back', al: [], alBekannt: false, m: [], naehr: null, mehrzahl: '', ...(zutatSaeubern(start) || {}) };
   const preis = id ? (lesen('preise') || {})[id] : null;
   const gJe = z.einheit !== 'g' && z.gJe != null ? zahlZeigen(z.gJe) : '';
   const regale = Object.entries(REGALE).filter(([k]) => k !== 'haus');
+  // Steckt die Zutat schon in Rezepten, stehen dort Mengen in ihrer Einheit – die lässt sich dann nicht mehr umstellen.
+  const fest = id ? einheitGesperrt(id) : '';
+  const drin = fest ? zutatVerwendetIn(id).map((n) => `„${n}“`).join(', ') : '';
   let ergebnis = '';
   const d = dialog({
     titel: id ? 'Eigene Zutat ändern' : 'Eigene Zutat anlegen', breit: true, klasse: 'er-dialog',
@@ -124,7 +130,8 @@ function zutatDialog({ id = '', start = {}, beiFertig = null } = {}) {
       <div class="feld"><label for="er-zd-name">Name${pflicht()}</label>
         <input class="eingabe" id="er-zd-name" type="text" maxlength="${GRENZEN.zutatName}" value="${z.name}" autocomplete="off" aria-required="true" placeholder="z. B. Dinkelmehl Type 630"></div>
       <fieldset class="er-fs"><legend>Wie gibst du die Menge im Rezept an?</legend>
-        <div class="er-wahl">${[['g', 'in Gramm'], ['ml', 'in Milliliter'], ['stk', 'in Stück']].map(([v, t]) => html`<label class="kasten"><input type="radio" name="er-zd-einheit" value="${v}"${z.einheit === v ? roh(' checked') : ''}><span>${t}</span></label>`)}</div>
+        ${fest ? html`<p class="feld-hilfe er-mit-symbol" id="er-zd-einheit-h">${icon('schloss')}<span>Die Einheit bleibt ${GRUND_LANG[fest]}: Die Zutat steckt schon in ${drin}, und dort stehen die Mengen in ${GRUND_LANG[fest]}.</span></p>` : ''}
+        <div class="er-wahl">${[['g', 'in Gramm'], ['ml', 'in Milliliter'], ['stk', 'in Stück']].map(([v, t]) => html`<label class="kasten"><input type="radio" name="er-zd-einheit" value="${v}"${z.einheit === v ? roh(' checked') : ''}${fest && v !== fest ? roh(' disabled') : ''}${fest ? roh(' aria-describedby="er-zd-einheit-h"') : ''}><span>${t}</span></label>`)}</div>
       </fieldset>
       <div class="feld" data-zd-nur="ml"${z.einheit === 'ml' ? '' : roh(' hidden')}>
         <label for="er-zd-ml">1 ml wiegt … g</label>
@@ -176,9 +183,15 @@ function zutatDialog({ id = '', start = {}, beiFertig = null } = {}) {
     el.querySelector('[data-zd-einheit]').textContent = GRUND_LANG[e.target.value];
   });
   el.addEventListener('click', (e) => { if (e.target instanceof Element && e.target.closest('[data-zd="speichern"]')) speichern(); });
+  // Der Verweis auf die Fehlerliste kommt zu einem vorhandenen Hilfetext dazu, statt ihn zu verdrängen
+  const fehlerVerweis = (f, an_) => {
+    const ids = (f.getAttribute('aria-describedby') || '').split(/\s+/).filter((x) => x && x !== 'er-zd-fehler');
+    if (an_) ids.push('er-zd-fehler');
+    if (ids.length) f.setAttribute('aria-describedby', ids.join(' ')); else f.removeAttribute('aria-describedby');
+  };
   function speichern() {
     const fehler = [];
-    for (const f of el.querySelectorAll('[aria-invalid="true"]')) f.removeAttribute('aria-invalid');
+    for (const f of el.querySelectorAll('[aria-invalid="true"]')) { f.removeAttribute('aria-invalid'); fehlerVerweis(f, false); }
     const name = wert('#er-zd-name');
     if (name.length < 2) fehler.push(['er-zd-name', 'Gib der Zutat einen Namen (mindestens zwei Zeichen).']);
     const einheit = (el.querySelector('input[name="er-zd-einheit"]:checked') || {}).value || 'g';
@@ -214,22 +227,23 @@ function zutatDialog({ id = '', start = {}, beiFertig = null } = {}) {
     }
     const ort = el.querySelector('#er-zd-fehler');
     if (fehler.length) {
-      for (const [feldId] of fehler) { const f = el.querySelector('#' + feldId); if (f) { f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', 'er-zd-fehler'); } }
+      for (const [feldId] of fehler) { const f = el.querySelector('#' + feldId); if (f) { f.setAttribute('aria-invalid', 'true'); fehlerVerweis(f, true); } }
       ort.innerHTML = String(html`<div class="hinweis hinweis--nein" role="alert">${icon('warnung')}<div><p><strong>Noch nicht gespeichert:</strong></p><ul>${fehler.map(([, t]) => html`<li>${t}</li>`)}</ul></div></div>`);
       const erstes = el.querySelector('#' + fehler[0][0]);
       if (erstes) { if (erstes.closest('[hidden]')) erstes.closest('[hidden]').hidden = false; erstes.focus(); }
       return;
     }
-    const neuId = zutatSpeichern({
-      name, einheit, gJe, mehrzahl: wert('#er-zd-mehr'), regal: el.querySelector('#er-zd-regal').value,
-      naehr: teils ? naehr : null,
-      al: [...el.querySelectorAll('input[name="er-zd-al"]:checked')].map((x) => x.value), alBekannt: el.querySelector('#er-zd-bekannt').checked,
-      m: [...el.querySelectorAll('input[name="er-zd-m"]:checked')].map((x) => x.value),
-    }, id, preisNeu);
-    if (!neuId) {
-      ort.innerHTML = String(html`<div class="hinweis hinweis--nein" role="alert">${icon('warnung')}<div><p>Die Zutat ließ sich nicht speichern – mehr als ${GRENZEN.zutaten} eigene Zutaten fasst Krümelwerk nicht.</p></div></div>`);
-      return;
-    }
+    const nichtGespeichert = (text) => { ort.innerHTML = String(html`<div class="hinweis hinweis--nein" role="alert">${icon('warnung')}<div><p>${text}</p></div></div>`); };
+    let neuId = '';
+    try {
+      neuId = zutatSpeichern({
+        name, einheit, gJe, mehrzahl: wert('#er-zd-mehr'), regal: el.querySelector('#er-zd-regal').value,
+        naehr: teils ? naehr : null,
+        al: [...el.querySelectorAll('input[name="er-zd-al"]:checked')].map((x) => x.value), alBekannt: el.querySelector('#er-zd-bekannt').checked,
+        m: [...el.querySelectorAll('input[name="er-zd-m"]:checked')].map((x) => x.value),
+      }, id, preisNeu);
+    } catch (e) { nichtGespeichert(e.message); return; }      // Speicher voll oder Einheit gesperrt – der Text sagt es
+    if (!neuId) { nichtGespeichert(`Die Zutat ließ sich nicht speichern – mehr als ${GRENZEN.zutaten} eigene Zutaten fasst Krümelwerk nicht.`); return; }
     ergebnis = neuId;
     d.schliessen('ok');
   }
@@ -359,17 +373,18 @@ async function uebersicht(ort) {
     const text = datei.size > 12 * 1024 * 1024 ? null : await datei.text().catch(() => null);
     if (text == null) { fehlerZeigen(`„${datei.name}“ lässt sich nicht lesen oder ist viel zu groß für ein Krümelwerk-Rezept. Es wurde nichts verändert.`); return; }
     let erg;
+    // rezeptAusDatei() ändert bei einem Fehler nichts und erklärt ihn auf Deutsch
     try { erg = await rezeptAusDatei(text); } catch (e) { fehlerZeigen(`${e.message} Es wurde nichts verändert.`); return; }
     if (erg.fehler.length) {
-      if (!erg.roh) { fehlerZeigen(erg.fehler[0].text); return; }
+      if (!erg.roh) { fehlerZeigen(`${erg.fehler[0].text} Es wurde nichts verändert.`); return; }
       const alt = lesen('eigene.entwurf');
       if (istObj(alt) && istObj(alt.rezept)) {
         const ja = await fragen({ titel: 'Entwurf ersetzen?', text: 'Das Rezept aus der Datei ist noch nicht vollständig und kommt als Entwurf in die Eingabemaske. Dein bisheriger Entwurf wird dabei ersetzt.', ja: 'Ersetzen und weiter' });
         if (!ja) { ansagen('Abgebrochen. Es wurde nichts verändert.'); return; }
       }
-      setzen('eigene.entwurf', { bearbeitet: '', rezept: erg.roh, foto: 'bleibt', zeit: new Date().toISOString() });
-      fotoLoeschen(ENTWURF).catch(() => {});
-      melden(`„${erg.name || 'Das Rezept'}“ ist noch nicht ganz vollständig. Ergänze in der Maske, was fehlt, und speichere es dann.`);
+      let ent;
+      try { ent = await entwurfAusDatei(erg); } catch (e) { fehlerZeigen(`${e.message} Es wurde nichts verändert.`); return; }
+      melden(`„${erg.name || 'Das Rezept'}“ ist noch nicht ganz vollständig. Ergänze in der Maske, was fehlt, und speichere es dann.${ent.fotoFehler ? ' Das Foto aus der Datei ließ sich nicht zwischenspeichern.' : ''}`, { dauer: ent.fotoFehler ? 9000 : undefined });
       gehe('eigene/neu');
       return;
     }
@@ -392,7 +407,8 @@ async function uebersicht(ort) {
         melden('Der Entwurf ist verworfen.');
       } else if (tun === 'kopie') {
         const name = (eigeneListe().find((x) => x.id === id) || {}).name || '';
-        const neuId = await rezeptVerdoppeln(id);
+        let neuId = '';
+        try { neuId = await rezeptVerdoppeln(id); } catch (fehler) { melden(fehler.message, { dauer: 9000 }); return; }
         if (neuId) melden(`Kopie von „${name}“ angelegt.`, { aktion: { text: 'Bearbeiten', fn: () => gehe(`eigene/${neuId}`) } });
         else melden('Die Kopie ließ sich nicht anlegen – vervollständige das Rezept zuerst.');
       } else if (tun === 'datei') {
@@ -419,45 +435,24 @@ async function uebersicht(ort) {
 /** Rezept (leer, Vorlage, gespeichert, Entwurf oder aus einer Datei) in die Form bringen, mit der die Maske arbeitet. */
 function normalisieren(q, id) {
   const leer = leeresRezept();
-  const f = istObj(q) ? kopie(q) : {};
+  // Nur bekannte Felder mit passendem Typ, Texte auf die Grenzen gekürzt (rechnen/eigene.js) – so stürzt die Maske an keinem
+  // Rohwert aus einer Datei, einer Sicherung oder einem alten Entwurf ab, und nichts Fremdes wandert in den nächsten Entwurf.
+  const f = entwurfKuerzen(q);
   const r = { ...leer, ...f, id };
-  for (const k of ['name', 'untertitel', 'region', 'geschichte', 'fotoAlt']) r[k] = txt(r[k]);
-  if (!Object.hasOwn(LAENDER, r.land)) r.land = 'DE';
-  if (!Object.hasOwn(KATEGORIEN, r.kategorie)) r.kategorie = 'muerbe';
-  r.schwierigkeit = [1, 2, 3].includes(Number(r.schwierigkeit)) ? Number(r.schwierigkeit) : 1;
-  r.kinder = r.kinder === true;
-  r.ergibt = { ...leer.ergibt, ...(istObj(f.ergibt) ? f.ergibt : {}) };
-  r.zeiten = { ...leer.zeiten, ...(istObj(f.zeiten) ? f.zeiten : {}) };
-  const ofenMischen = (o) => ({
-    ...leer.ofen, ...o,
-    minuten: Array.isArray(o.minuten) ? [o.minuten[0] ?? '', o.minuten[1] ?? ''] : [...leer.ofen.minuten],
-    braeunung: { ...leer.ofen.braeunung, ...(istObj(o.braeunung) ? o.braeunung : {}) },
-  });
   // Die Ofenangaben bleiben in der Maske immer stehen; mitOfen sagt, ob gebacken wird (beim Prüfen und Speichern fällt ofen sonst weg).
-  r.mitOfen = typeof f.mitOfen === 'boolean' ? f.mitOfen : istObj(f.ofen);
-  r.ofen = ofenMischen(istObj(f.ofen) ? f.ofen : {});
-  const gruppen = (Array.isArray(f.zutaten) ? f.zutaten : leer.zutaten).filter(istObj)
-    .map((g) => ({ ...g, gruppe: txt(g.gruppe), posten: (Array.isArray(g.posten) ? g.posten : []).filter((p) => istObj(p) && typeof p.z === 'string' && /^[a-z0-9-]{1,64}$/.test(p.z)) }));
-  r.zutaten = gruppen.length ? gruppen : [{ gruppe: '', posten: [] }];
+  const o = f.ofen || {};
+  r.ofen = { ...leer.ofen, ...o, minuten: o.minuten ? [...o.minuten] : [...leer.ofen.minuten], braeunung: { ...leer.ofen.braeunung, ...(o.braeunung || {}) } };
+  if (!r.zutaten.length) r.zutaten = [{ gruppe: '', posten: [] }];
   const vergeben = new Set();
   for (const g of r.zutaten) {
     for (const p of g.posten) {
-      let k = typeof p.k === 'string' && /^[a-z0-9-]{1,64}$/.test(p.k) ? p.k : p.z;
+      let k = p.k || p.z;
       for (let n = 2; vergeben.has(k); n++) k = `${p.z}-${n}`;
       p.k = k; vergeben.add(k);
-      if (p.m == null) p.m = '';
     }
   }
-  r.schritte = (Array.isArray(f.schritte) ? f.schritte : []).filter(istObj).map((s) => {
-    const art = Object.hasOwn(SCHRITTE, s.art) ? s.art : 'vorbereiten';
-    const titel = txt(s.titel);
-    return { ...s, art, titel: titel === SCHRITTE[art].name ? '' : titel, text: txt(s.text) };
-  });
-  r.omasTipps = (Array.isArray(f.omasTipps) ? f.omasTipps : []).map(txt);
-  r.pannen = (Array.isArray(f.pannen) ? f.pannen : []).filter(istObj).map((p) => ({ problem: txt(p.problem), loesung: txt(p.loesung) }));
-  r.lagerung = { ...leer.lagerung, ...(istObj(f.lagerung) ? f.lagerung : {}) };
-  r.tags = (Array.isArray(f.tags) ? f.tags : []).filter((t) => typeof t === 'string' && Object.hasOwn(TAG_NAMEN, t));
-  r.geraete = (Array.isArray(f.geraete) ? f.geraete : []).filter((g) => typeof g === 'string' && Object.hasOwn(GERAETE, g));
+  r.schritte = f.schritte.map((s) => ({ ...s, titel: s.titel === SCHRITTE[s.art].name ? '' : s.titel }));
+  r.tags = f.tags.filter((t) => Object.hasOwn(TAG_NAMEN, t));
   return r;
 }
 
@@ -494,6 +489,10 @@ async function maske(ort, teilId, frage) {
 
   let geaendert = false, versucht = false, gespeichertGerade = false;
   let entwurfUhr = null, pruefUhr = null, ansageUhr = null;
+  // weg: Die Ansicht ist aufgeräumt. Was danach noch zurückkommt (Foto, Dialog, Rückfrage), ändert nichts mehr.
+  let weg = false;
+  const dialoge = new Set();
+  const merken = (d) => { dialoge.add(d); d.el.addEventListener('close', () => dialoge.delete(d)); return d; };
   let stand = { fehler: [], hinweise: [], rechnung: null, b: null };
   const backen = () => form.mitOfen === true;
   const titelName = gespeichert ? txt(gespeichert.name) : '';
@@ -812,10 +811,20 @@ async function maske(ort, teilId, frage) {
   geraeteZahl();
 
   // ───── Entwurf ─────
+  let entwurfGewarnt = false;
   function entwurfSichern() {
     clearTimeout(entwurfUhr); entwurfUhr = null;
     if (!geaendert || gespeichertGerade) return;
+    const vorher = lesen('eigene.entwurf');
     setzen('eigene.entwurf', { bearbeitet, rezept: kopie(form), foto: fotoZustand, zeit: new Date().toISOString() });
+    // Nimmt der Browser den Entwurf nicht an, gilt der alte Stand weiter – und das wird einmal ehrlich gesagt.
+    if (!sofortSchreiben()) {
+      setzen('eigene.entwurf', vorher);
+      if (!entwurfGewarnt) {
+        entwurfGewarnt = true;
+        melden(`Dein Entwurf lässt sich gerade nicht zwischenspeichern – ${speicherGrund()}. Was du hier einträgst, geht verloren, wenn du die Seite verlässt, ohne das Rezept zu speichern.`, { dauer: 12000 });
+      }
+    }
   }
   const entwurfPlanen = () => { clearTimeout(entwurfUhr); entwurfUhr = setTimeout(entwurfSichern, 400); };
   async function entwurfWeg() {
@@ -825,6 +834,7 @@ async function maske(ort, teilId, frage) {
     await fotoLoeschen(ENTWURF).catch(() => {});
   }
   function veraendert() {
+    if (weg) return;          // die Ansicht ist schon verlassen – ein später Rückruf schreibt keinen Entwurf mehr
     geaendert = true;
     entwurfPlanen();
     clearTimeout(pruefUhr); pruefUhr = setTimeout(aktualisieren, 220);
@@ -960,7 +970,8 @@ async function maske(ort, teilId, frage) {
     }
   }
 
-  const markiere = (x) => `<b class="er-menge-wert">${esc(x)}</b>`;
+  // art 'n': Der Wert stammt aus dem schon maskierten Schritt-Text ({n:2|Stern|Sterne}) – nicht noch einmal maskieren
+  const markiere = (x, art) => `<b class="er-menge-wert">${art === 'n' ? x : esc(x)}</b>`;
   function vorschauHtml(i) {
     const st = form.schritte[i];
     if (!txt(st.text).trim()) return html`<span class="leise">Hier erscheint dein Text mit den eingesetzten Mengen.</span>`;
@@ -1031,7 +1042,7 @@ async function maske(ort, teilId, frage) {
   // ───── Zutaten wählen ─────
   function zutatWaehlen(titel, beiWahl) {
     let gewaehlt = '', neuName = null;
-    const d = dialog({
+    const d = merken(dialog({
       titel, breit: true, klasse: 'er-dialog er-zw',
       inhalt: html`<div class="suche er-zw-suche" role="search">${icon('suche')}<label class="nur-vorlesen" for="er-zw-such">Zutat suchen</label>
           <input class="eingabe" id="er-zw-such" type="search" autocomplete="off" spellcheck="false" placeholder="Suchen, z. B. Butter" aria-describedby="er-zw-zahl"></div>
@@ -1039,10 +1050,11 @@ async function maske(ort, teilId, frage) {
         <div id="er-zw-liste" class="er-zw-liste"></div>`,
       fuss: html`<button type="button" class="knopf" data-schliessen="">Abbrechen</button>`,
       beiSchliessen: () => {
+        if (weg) return;
         if (gewaehlt) beiWahl(gewaehlt);
-        else if (neuName != null) zutatDialog({ start: { name: neuName }, beiFertig: (id) => beiWahl(id, true) });
+        else if (neuName != null) merken(zutatDialog({ start: { name: neuName }, beiFertig: (id) => { if (!weg) beiWahl(id, true); } }));
       },
-    });
+    }));
     const such = d.el.querySelector('#er-zw-such'), liste = d.el.querySelector('#er-zw-liste'), zahlEl = d.el.querySelector('#er-zw-zahl');
     const alle = Object.entries(ZUTATEN).map(([id, z]) => ({ id, z, text: `${z.name} ${z.kurz || ''} ${z.mehr || ''}` })).sort((a, b) => a.z.name.localeCompare(b.z.name, 'de'));
     function zeigenListe() {
@@ -1091,7 +1103,7 @@ async function maske(ort, teilId, frage) {
     const ende = marke.length === 2 && marke.every(Number.isFinite) ? Math.min(Math.max(marke[1], start), feld.value.length) : start;
     const zeilen = form.zutaten.flatMap((g) => g.posten);
     let platz = '';
-    const d = dialog({
+    const d = merken(dialog({
       titel: 'Menge einfügen', klasse: 'er-dialog',
       inhalt: html`<div class="stapel">
         <p class="klein">Krümelwerk setzt den Platzhalter an der Schreibmarke ein. Im Rezept steht dort später die Menge – umgerechnet auf die Stückzahl, die gebacken wird.</p>
@@ -1111,7 +1123,7 @@ async function maske(ort, teilId, frage) {
         </ul></div>`,
       fuss: html`<button type="button" class="knopf" data-schliessen="">Abbrechen</button>`,
       beiSchliessen: () => {
-        if (!platz) return;
+        if (!platz || weg) return;
         const vorher = feld.value;
         const neuText = vorher.slice(0, start) + platz + vorher.slice(ende);
         if (neuText.length > GRENZEN.schrittText) { melden('Der Text wäre zu lang. Kürze ihn zuerst ein wenig.'); feld.focus(); return; }
@@ -1123,7 +1135,7 @@ async function maske(ort, teilId, frage) {
         aktualisieren();
         ansagen(`${platz} eingefügt.`);
       },
-    });
+    }));
     d.el.addEventListener('click', (e) => {
       const b = e.target instanceof Element ? e.target.closest('[data-platz], [data-fest]') : null;
       if (!b) return;
@@ -1139,10 +1151,12 @@ async function maske(ort, teilId, frage) {
     fotoMeldung('');
     if (!datei) return;
     let foto;
-    try { foto = await fotoVerkleinern(datei); } catch (e) { fotoMeldung(e.message); return; }
+    try { foto = await fotoVerkleinern(datei); } catch (e) { if (!weg) fotoMeldung(e.message); return; }
+    if (weg) return;          // inzwischen woanders: kein Foto in einen fremden Entwurf, keine Vorschau ohne Seite
     fotoNeu = foto; fotoZustand = 'neu';
     let gemerkt = true;
     try { await fotoSchreiben(ENTWURF, foto); } catch { gemerkt = false; }
+    if (weg) return;
     neuZeichnen(fotoOrt, fotoHtml(), 'er-foto-wahl');
     veraendert();
     if (!gemerkt) fotoMeldung('Das Foto ist da, lässt sich aber nicht im Entwurf zwischenspeichern. Speichere das Rezept, bevor du die Seite verlässt.', 'achtung');
@@ -1176,6 +1190,12 @@ async function maske(ort, teilId, frage) {
     speichertGerade = false;
     knopf.removeAttribute('aria-disabled');
     if (erg.fehler.length) {
+      if (weg) { melden(`Das Rezept ist nicht gespeichert: ${erg.fehler[0].text}`, { dauer: 9000 }); return; }
+      if (erg.speicherFehler) {
+        // Kein fehlendes Feld, sondern der Browser hat abgelehnt: das ehrlich sagen, ohne Sprung in die Fehlerliste
+        $('#er-alarm', ort).innerHTML = String(html`<p class="er-alarm" role="alert">${icon('warnung')}<span><strong>${erg.fehler[0].text}</strong></span></p>`);
+        return;
+      }
       const { gMap, sMap } = abbild();
       stand.fehler = erg.fehler.map((x) => ({ feld: formPfad(x.feld, gMap, sMap), text: textAnpassen(x.text, sMap) }));
       setzeHtml($('#er-pruefung', ort), pruefungHtml());
@@ -1186,11 +1206,12 @@ async function maske(ort, teilId, frage) {
       return;
     }
     gespeichertGerade = true;
-    await entwurfWeg();
+    // Nur den eigenen Entwurf abräumen: Wer ein Rezept ohne Änderung speichert, lässt den Entwurf eines anderen stehen.
+    if (weiter || geaendert) await entwurfWeg();
     const name = (REZEPT[erg.id] && REZEPT[erg.id].name) || txt(form.name).trim();
     if (erg.fotoFehler) melden(`„${name}“ ist gespeichert – aber ohne Foto: Der Bildspeicher dieses Browsers hat es nicht angenommen.`, { dauer: 9000 });
     else melden(`„${name}“ ist gespeichert und steht jetzt überall in Krümelwerk.`);
-    gehe(`rezept/${erg.id}`);
+    if (!weg) gehe(`rezept/${erg.id}`);
   }
 
   // ───── Ereignisse ─────
@@ -1216,6 +1237,7 @@ async function maske(ort, teilId, frage) {
     const muster = new RegExp(`\\{${p.k.replace(/[-]/g, '\\-')}(?:[*:][^}]*)?\\}`);
     const in_ = form.schritte.map((s_, i) => (muster.test(s_.text || '') || muster.test(s_.tipp || '') || muster.test(s_.warnung || '') ? i + 1 : 0)).filter(Boolean);
     if (in_.length && !(await fragen({ titel: 'Zutat entfernen?', text: `„${name}“ steht in Schritt ${in_.join(', ')} als Platzhalter {${p.k}}. Entfernst du die Zeile, musst du den Platzhalter dort auch löschen.`, ja: 'Entfernen', gefahr: true }))) return;
+    if (weg) return;
     form.zutaten[gi].posten.splice(pi, 1);
     const rest = form.zutaten[gi].posten.length;
     zutatenNeu(rest ? `er-zt-${gi}-${Math.min(pi, rest - 1)}` : `er-zt-neu-${gi}`);
@@ -1300,6 +1322,7 @@ async function maske(ort, teilId, frage) {
       } else if (tun === 'gruppe-weg') {
         const g = form.zutaten[gi];
         if (g.posten.length && !(await fragen({ titel: 'Gruppe entfernen?', text: `Gruppe ${gi + 1}${g.gruppe ? ` („${g.gruppe}“)` : ''} enthält ${g.posten.length === 1 ? 'eine Zutat' : `${g.posten.length} Zutaten`}. Sie werden mit entfernt.`, ja: 'Entfernen', gefahr: true }))) return;
+        if (weg) return;
         form.zutaten.splice(gi, 1);
         zutatenNeu(`er-zt-neu-${Math.max(0, gi - 1)}`);
         veraendert();
@@ -1321,6 +1344,7 @@ async function maske(ort, teilId, frage) {
       } else if (tun === 'schritt-weg') {
         const st = form.schritte[si];
         if ((txt(st.text).trim() || txt(st.tipp).trim()) && !(await fragen({ titel: 'Schritt entfernen?', text: `Schritt ${si + 1} und sein Text werden entfernt.`, ja: 'Entfernen', gefahr: true }))) return;
+        if (weg) return;
         form.schritte.splice(si, 1);
         const n = form.schritte.length;
         schritteNeu(n ? `er-st-${Math.min(si, n - 1)}-weg` : 'er-schritt-neu');
@@ -1354,6 +1378,7 @@ async function maske(ort, teilId, frage) {
       } else if (tun === 'speichern') speichern();
       else if (tun === 'verwerfen') {
         if (!(await fragen({ titel: 'Entwurf verwerfen?', text: bearbeitet ? 'Deine Änderungen gehen verloren. Das gespeicherte Rezept bleibt, wie es ist.' : 'Alles, was du hier eingetragen hast, geht verloren.', ja: 'Verwerfen', gefahr: true }))) return;
+        if (weg) return;
         await entwurfWeg();
         melden('Der Entwurf ist verworfen.');
         gehe('eigene');
@@ -1376,6 +1401,8 @@ async function maske(ort, teilId, frage) {
       window.removeEventListener('pagehide', beimVerlassen);
       clearTimeout(pruefUhr); clearTimeout(ansageUhr);
       entwurfSichern();
+      weg = true;
+      for (const d of [...dialoge]) d.schliessen('');
       if (vorschauUrl) URL.revokeObjectURL(vorschauUrl);
     },
   };

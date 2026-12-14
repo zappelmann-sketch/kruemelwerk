@@ -89,7 +89,7 @@ export default {
   ],
   lagerung: { ort: 'Im Kühlschrank in einer gut schließenden Dose, Lagen mit Backpapier trennen.', tage: 7, einfrieren: 'Sehr gut, bis zu 3 Monate. Im Kühlschrank auftauen lassen.' },
   anpassung: {
-    glutenfrei: { ok: true, hinweis: 'Glutenfreie Butterkekse nehmen. Sonst enthält das Rezept kein Mehl; Puddingpulver und Schokolade auf „glutenfrei“ prüfen.' },
+    glutenfrei: { ok: false, hinweis: 'Die Butterkekse im Boden enthalten Weizen, und für sie gibt es hier keinen Tausch. Wer glutenfreie Butterkekse kauft, kann sie in gleicher Menge nehmen; dann auch Puddingpulver und Schokolade auf „glutenfrei“ prüfen.' },
     milchfrei: { ok: false, hinweis: 'Butter, Sahne und Butterkekse bringen Milch in alle drei Schichten. Ein milchfreier Nachbau braucht für jede davon Ersatz und ist nicht erprobt.' },
     zuckerarm: { ok: false, hinweis: 'Die Vanillecreme besteht zum größten Teil aus Puderzucker. Mit Erythrit wird sie körnig und schmeckt kühlend.' },
     eifrei: { ok: true, hinweis: 'Statt der Eier je Ei 3 Esslöffel Milch in die warme Schokoladenbutter rühren. Der Boden wird etwas bröseliger, hält nach dem Kühlen aber gut.' },

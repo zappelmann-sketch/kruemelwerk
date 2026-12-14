@@ -17,7 +17,7 @@ export default {
   },
   zutaten: [
     { gruppe: 'Für den Teig', posten: [
-      { z: 'eigelb', m: 2, k: 'eigelb-gekocht', hinweis: 'von hart gekochten Eiern' },
+      { z: 'eigelb', m: 2, k: 'eigelb-gekocht', hinweis: 'von hart gekochten Eiern', halb: 'zerdrücken und abwiegen' },
       { z: 'eigelb', m: 2, k: 'eigelb-roh', hinweis: 'roh' },
       { z: 'zucker', m: 125 },
       { z: 'butter', m: 250, hinweis: 'weich' },

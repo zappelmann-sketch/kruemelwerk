@@ -13,7 +13,7 @@ export default {
   backverlust: 0.28,
   zeiten: { arbeit: 45, ruhe: 60 },
   ofen: {
-    ober: 110, umluft: 90, gas: '1, Tür einen Spalt offen', schiene: 'mittlere Schiene', minuten: [120, 150], proBlech: 25, mehrereBleche: true,
+    ober: 110, umluft: 90, gas: '1, Tür einen Spalt offen', schiene: 'mittlere Schiene', minuten: [120, 150], proBlech: 30, mehrereBleche: true,
     braeunung: { stufe: 1, text: 'Die Windbäckerei bleibt schneeweiß, höchstens ein Hauch Elfenbein ist erlaubt. Fertig ist sie, wenn sie sich vom Papier löst und beim Klopfen hohl klingt.' },
   },
   zutaten: [

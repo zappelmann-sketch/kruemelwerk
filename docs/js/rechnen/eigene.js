@@ -189,8 +189,9 @@ export function rezeptFertigen(roh) {
   const ofen = ofenFertigen(q.ofen);
   if (ofen) r.ofen = ofen;
   // Ohne Backen verdampft nichts; mit Backen gilt die Vorgabe des Rechenkerns, wenn nichts anderes angegeben ist.
+  // Eine 0 beim Backen stammt aus der Zeit ohne Ofen (Rezept umgestellt) – dann ebenfalls die Vorgabe.
   const verlust = zahl(q.backverlust, 0, 0.6, null);
-  if (!ofen) r.backverlust = 0; else if (verlust != null) r.backverlust = verlust;
+  if (!ofen) r.backverlust = 0; else if (verlust != null && verlust > 0) r.backverlust = verlust;
   r.schritte = schritteFertigen(q.schritte, r);
   r.geraete = [...new Set([...liste(q.geraete, 30), ...r.schritte.flatMap((s) => s.geraete || [])].filter((g) => typeof g === 'string' && Object.hasOwn(GERAETE, g)))];
   const arbeit = r.schritte.filter((s) => !['kuehlen', 'ruhen', 'backen', 'abkuehlen', 'trocknen'].includes(s.art)).reduce((sum, s) => sum + (s.minuten || 0), 0);
@@ -241,6 +242,83 @@ export function leeresRezept() {
   };
 }
 
+/**
+ * Entwurf für die Eingabemaske aus beliebiger Eingabe (Rezeptdatei, gespeicherter Entwurf, Sicherung): nur bekannte Felder,
+ * Texte auf die GRENZEN gekürzt, Listen begrenzt, Auswahlwerte nur aus den Stammdaten, Zahlen als Zahl oder '' (= fehlt noch).
+ * Anders als rezeptFertigen() ergänzt es keine Vorgaben und wirft nichts weg, was der Mensch noch ergänzen soll
+ * (Zeilen ohne Menge, Schritte ohne Text). Ohne Kennung, Foto und Zeitstempel – die setzt erst das Speichern.
+ */
+export function entwurfKuerzen(roh) {
+  const q = istObjekt(roh) ? roh : {};
+  const t = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
+  const z = (v) => zahl(v, -Infinity, Infinity, '');
+  const kennung = (v) => typeof v === 'string' && /^[a-z0-9-]{1,64}$/.test(v);
+  const o = (v) => (istObjekt(v) ? v : {});
+  const r = {
+    name: t(q.name, GRENZEN.name), untertitel: t(q.untertitel, GRENZEN.untertitel),
+    land: typeof q.land === 'string' && Object.hasOwn(LAENDER, q.land) ? q.land : 'DE', region: t(q.region, GRENZEN.region),
+    kategorie: typeof q.kategorie === 'string' && Object.hasOwn(KATEGORIEN, q.kategorie) ? q.kategorie : 'muerbe',
+    schwierigkeit: ganz(q.schwierigkeit, 1, 3, 1),
+    kinder: q.kinder === true, geschichte: t(q.geschichte, GRENZEN.geschichte),
+    ergibt: { stueck: z(o(q.ergibt).stueck) }, zeiten: { arbeit: z(o(q.zeiten).arbeit), ruhe: z(o(q.zeiten).ruhe) },
+    mitOfen: typeof q.mitOfen === 'boolean' ? q.mitOfen : istObjekt(q.ofen),
+  };
+  const aussprache = t(q.aussprache, 60);
+  if (aussprache) r.aussprache = aussprache;
+  if (istObjekt(q.ofen)) {
+    const f = q.ofen, br = o(f.braeunung), min = Array.isArray(f.minuten) ? f.minuten : [];
+    r.ofen = {
+      ober: z(f.ober), umluft: z(f.umluft), schiene: t(f.schiene, 40) || 'mittlere Schiene', minuten: [z(min[0]), z(min[1])], proBlech: z(f.proBlech),
+      mehrereBleche: f.mehrereBleche !== false,
+      braeunung: { stufe: [1, 2, 3, 4, 5].includes(br.stufe) ? br.stufe : 3, text: t(br.text, GRENZEN.zusatz) },
+    };
+    const gas = t(f.gas, 12);
+    if (gas) r.ofen.gas = gas;
+  }
+  const verlust = zahl(q.backverlust, 0, 0.6, null);
+  if (verlust != null) r.backverlust = verlust;
+  r.zutaten = liste(q.zutaten, GRENZEN.gruppen).filter(istObjekt).map((g) => ({
+    gruppe: t(g.gruppe, GRENZEN.gruppe),
+    posten: liste(g.posten, GRENZEN.postenJeGruppe).filter((p) => istObjekt(p) && kennung(p.z)).map((p) => {
+      const zeile = { z: p.z, m: z(p.m) };
+      if (typeof p.e === 'string' && Object.hasOwn(MASSE, p.e)) zeile.e = p.e;
+      if (kennung(p.k)) zeile.k = p.k;
+      const hinweis = t(p.hinweis, GRENZEN.zutatHinweis);
+      if (hinweis) zeile.hinweis = hinweis;
+      if (p.optional === true) zeile.optional = true;
+      const haftet = zahl(p.haftet, 0.01, 1, null);
+      if (haftet != null) zeile.haftet = haftet;
+      return zeile;
+    }),
+  }));
+  r.schritte = liste(q.schritte, GRENZEN.schritte).filter(istObjekt).map((s) => {
+    const st = { art: typeof s.art === 'string' && Object.hasOwn(SCHRITTE, s.art) ? s.art : 'vorbereiten', titel: t(s.titel, GRENZEN.schrittTitel), text: t(s.text, GRENZEN.schrittText) };
+    const nimm = liste(s.nimm, 60).filter(kennung);
+    if (nimm.length) st.nimm = nimm;
+    const geraete = liste(s.geraete, 20).filter((x) => typeof x === 'string' && Object.hasOwn(GERAETE, x));
+    if (geraete.length) st.geraete = geraete;
+    const minuten = z(s.minuten);
+    if (minuten !== '') st.minuten = minuten;
+    if (istObjekt(s.timer)) st.timer = { name: t(s.timer.name, 60), minuten: z(s.timer.minuten) };
+    for (const feld of ['tipp', 'warnung']) { const x = t(s[feld], GRENZEN.zusatz); if (x) st[feld] = x; }
+    if (s.backen === true) st.backen = true;
+    return st;
+  });
+  r.geraete = liste(q.geraete, 30).filter((x) => typeof x === 'string' && Object.hasOwn(GERAETE, x));
+  r.omasTipps = liste(q.omasTipps, GRENZEN.tipps).map((x) => t(x, GRENZEN.tipp));
+  r.pannen = liste(q.pannen, GRENZEN.pannen).filter(istObjekt).map((p) => ({ problem: t(p.problem, GRENZEN.problem), loesung: t(p.loesung, GRENZEN.loesung) }));
+  const lager = o(q.lagerung);
+  r.lagerung = { ort: t(lager.ort, GRENZEN.lagerOrt), tage: z(lager.tage) };
+  const reife = z(lager.reife);
+  if (reife !== '') r.lagerung.reife = reife;
+  const frieren = t(lager.einfrieren, GRENZEN.lagerOrt);
+  if (frieren) r.lagerung.einfrieren = frieren;
+  r.tags = [...new Set(liste(q.tags, 20).filter((x) => typeof x === 'string' && TAGS.includes(x)))];
+  const fotoAlt = t(q.fotoAlt, GRENZEN.fotoAlt);
+  if (fotoAlt) r.fotoAlt = fotoAlt;
+  return r;
+}
+
 /** Kopie eines (eingebauten oder eigenen) Rezepts als Vorlage für ein eigenes: ohne Kennung, mit „(meine Art)“ am Namen. */
 export function alsVorlage(rezept) {
   const k = JSON.parse(JSON.stringify(rezept));
@@ -254,8 +332,29 @@ export const DATEI_ART = 'rezept';
 const FOTO_MUSTER = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 export const DATEI_GRENZE = 9000000;     // Zeichen; ein Rezept mit Foto liegt bei 0,2 bis 0,5 MB
 
-/** Welche eigenen Zutaten braucht dieses Rezept? → Kennungen */
-export const eigeneZutatenVon = (rezept) => [...new Set((rezept.zutaten || []).flatMap((g) => (g.posten || []).map((p) => p.z)).filter(istEigeneId))];
+/** Welche eigenen Zutaten braucht dieses Rezept (auch roh, etwa aus einer Sicherung)? → Kennungen */
+export const eigeneZutatenVon = (rezept) => [...new Set(liste(istObjekt(rezept) ? rezept.zutaten : null, 1000).flatMap((g) => liste(istObjekt(g) ? g.posten : null, 1000).map((p) => (istObjekt(p) ? p.z : null))).filter(istEigeneId))];
+
+/**
+ * Sagen zwei eigene Zutaten (roh oder gesäubert) dasselbe über Einheit, Gewicht je ml/Stück, Nährwerte, Allergene und Merkmale?
+ * Name, Abteilung und Bestätigung zählen nicht. Beim Einlesen entscheidet das, ob eine Zutat gleicher Kennung dieselbe ist.
+ */
+export function zutatGleich(a, b) {
+  const kern = (roh) => { const z = zutatSaeubern(roh); return z ? JSON.stringify([z.einheit, z.gJe ?? null, [...z.al].sort(), [...z.m].sort(), z.naehr]) : null; };
+  const x = kern(a);
+  return x !== null && x === kern(b);
+}
+
+/**
+ * Ersetzt Zutaten-Kennungen in den Zeilen eines (rohen) Rezepts: neu = { alteKennung: neueKennung }. Der Zeilenschlüssel bleibt
+ * dabei, wie er war – so stimmen die Platzhalter in den Schritten weiter ({mein-nougat} meint die Zeile, nicht die Zutat).
+ */
+export function zutatenUmbenennen(rezept, neu) {
+  if (!istObjekt(rezept) || !Array.isArray(rezept.zutaten) || !istObjekt(neu)) return rezept;
+  const zeile = (p) => (istObjekt(p) && typeof p.z === 'string' && Object.hasOwn(neu, p.z)
+    ? { ...p, k: typeof p.k === 'string' && /^[a-z0-9-]{1,64}$/.test(p.k) ? p.k : p.z, z: neu[p.z] } : p);
+  return { ...rezept, zutaten: rezept.zutaten.map((g) => (istObjekt(g) && Array.isArray(g.posten) ? { ...g, posten: g.posten.map(zeile) } : g)) };
+}
 
 /**
  * Inhalt einer Rezeptdatei: das Rezept, die eigenen Zutaten, die es braucht (aus dem Zustand: { id: roh }), und das Foto als Data-URL.
@@ -276,7 +375,7 @@ export function dateiLesen(inhalt) {
   try { o = JSON.parse(inhalt); } catch { throw new Error('Die Datei lässt sich nicht lesen – sie ist beschädigt oder kein Krümelwerk-Rezept.'); }
   if (!istObjekt(o) || o.app !== 'kruemelwerk') throw new Error('Das ist keine Datei aus Krümelwerk.');
   if (o.art !== DATEI_ART || !istObjekt(o.rezept)) throw new Error(istObjekt(o.daten) ? 'Das ist eine vollständige Krümelwerk-Sicherung – sie wird in den Einstellungen eingespielt.' : 'In der Datei steckt kein Rezept.');
-  if (Number(o.v) > 1) throw new Error('Dieses Rezept stammt aus einer neueren Version von Krümelwerk und lässt sich hier nicht einlesen.');
+  if (zahl(o.v, -Infinity, Infinity, 1) > 1) throw new Error('Dieses Rezept stammt aus einer neueren Version von Krümelwerk und lässt sich hier nicht einlesen.');
   const zutaten = {};
   for (const [id, roh] of Object.entries(istObjekt(o.zutaten) ? o.zutaten : {}).slice(0, 80)) {
     if (!istEigeneId(id)) continue;

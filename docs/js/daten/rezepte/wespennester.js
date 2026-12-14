@@ -74,7 +74,7 @@ export default {
   ],
   lagerung: { ort: 'In einer eigenen, gut schließenden Dose, kühl und trocken.', tage: 21, einfrieren: 'Nicht geeignet – Baiser wird beim Auftauen klebrig.' },
   anpassung: {
-    glutenfrei: { ok: true, hinweis: 'Die Masse enthält kein Mehl. Glutenfreie Backoblaten nehmen oder die Nester direkt aufs Backpapier setzen. Schokolade und Vanillezucker auf „glutenfrei“ prüfen.' },
+    glutenfrei: { ok: true, hinweis: 'Die Masse enthält kein Mehl, Gluten steckt nur in den Backoblaten. Glutenfreie Oblaten nehmen oder die Nester direkt aufs Backpapier setzen. Schokolade und Vanillezucker auf „glutenfrei“ prüfen.' },
     milchfrei: { ok: true, hinweis: 'Das Rezept kommt ohne Butter und Milch aus. Eine Zartbitterschokolade mit dem Hinweis „vegan“ wählen.' },
     zuckerarm: { ok: false, hinweis: 'Der Zucker macht den Eischnee standfest und das Baiser knusprig. Mit Erythrit fällt die Masse zusammen, und die Nester bleiben klebrig.' },
     eifrei: { ok: false, hinweis: 'Der Eischnee ist das Gerüst der Wespennester und lässt sich nicht ersetzen.' },

@@ -47,7 +47,7 @@ export default {
       text: 'Heize den Backofen auf {temp} vor und belege {bleche} mit Backpapier. Verquirle das Eigelb zum Bestreichen mit {milch:d} in der kleinen Schüssel mit der Gabel, bis keine Schlieren mehr zu sehen sind. Stelle {hagelzucker} bereit.',
       nimm: ['milch', 'hagelzucker'], geraete: ['backblech', 'backpapier', 'kleine-schuessel', 'gabel'] },
     { art: 'formen', titel: 'Stränge rollen und zum S legen',
-      text: 'Schneide den Teig in {stueck} gleich große Stücke. Rolle jedes Stück auf der unbemehlten Arbeitsfläche mit den flachen Händen zu einem bleistiftdicken Strang von etwa 12 cm Länge. Lege ihn als S auf das Blech und rolle die Enden dabei leicht ein. Lass zwischen den S 2 cm Abstand.',
+      text: 'Schneide den Teig in {stueck} gleich große Stücke. Rolle jedes Stück auf der unbemehlten Arbeitsfläche mit den flachen Händen zu einem gut 1 cm dicken Strang von etwa 12 cm Länge. Lege ihn als S auf das Blech und rolle die Enden dabei leicht ein. Lass zwischen den S 2 cm Abstand.',
       geraete: ['messer', 'backblech'], minuten: 30,
       tipp: 'Reißt der Strang beim Rollen, ist der Teig zu kalt. Lass ihn 5 Minuten liegen; warme Hände machen ihn schnell wieder geschmeidig.' },
     { art: 'bestreichen', titel: 'Mit Eigelb und Hagelzucker',

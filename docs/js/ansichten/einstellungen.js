@@ -494,19 +494,40 @@ export async function zeigen(ort, { frage = {} } = {}) {
   }
   async function herunterladen() {
     const name = `kruemelwerk-sicherung-${heuteText()}.json`;
-    // Fotos eigener Rezepte liegen nicht im Zustand, sondern im Bildspeicher des Browsers – sie reisen als Anhang mit
-    let fotos = {};
-    if ((lesen('eigene.rezepte') || []).some((r) => r && r.foto)) {
-      try { fotos = await (await import('../kern/eigene.js')).fotosFuerSicherung(); } catch { fotos = {}; }
+    // Fotos eigener Rezepte liegen nicht im Zustand, sondern im Bildspeicher des Browsers – sie reisen als Anhang mit. Wäre die
+    // Datei damit größer, als sich eine Sicherung einspielen lässt (SICHERUNG_GRENZE), kommen die kleinen Fotos hinein, notfalls keine.
+    const mitFotos = (lesen('eigene.rezepte') || []).filter((r) => r && r.foto).length;
+    let text = exportieren(), art = 'ohne', anzahl = 0, fehlen = [];
+    if (mitFotos) {
+      try {
+        const e = await import('../kern/eigene.js');
+        for (const klein of [false, true]) {
+          const f = await e.fotosFuerSicherung({ klein });
+          fehlen = f.fehlen;
+          anzahl = Object.keys(f.fotos).length;
+          if (!anzahl) break;
+          text = exportieren({ fotos: f.fotos });
+          if (text.length <= SICHERUNG_GRENZE) { art = klein ? 'klein' : 'gross'; break; }
+        }
+        if (art === 'ohne') { text = exportieren(); if (anzahl) art = 'zuGross'; }
+      } catch { text = exportieren(); art = 'ohne'; fehlen = []; anzahl = 0; }
     }
-    const anzahl = Object.keys(fotos).length;
-    const url = URL.createObjectURL(new Blob([exportieren(anzahl ? { fotos } : {})], { type: 'application/json' }));
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url; a.download = name; a.hidden = true;
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     fehlerZeigen('');
-    melden(`Sicherung heruntergeladen: ${name}${anzahl ? ` – mit ${anzahl === 1 ? 'einem Foto' : `${anzahl} Fotos`}` : ''}`);
+    // Die Meldung sagt immer, was die Datei wirklich enthält
+    const fotoText = (n) => (n === 1 ? 'einem Foto' : `${n} Fotos`);
+    let was = '';
+    if (art === 'gross') was = ` – mit ${fotoText(anzahl)}.`;
+    else if (art === 'klein') was = ` – mit ${fotoText(anzahl)} in kleiner Fassung (600 × 450 Pixel): In voller Größe wäre die Sicherung zu groß zum Einspielen.`;
+    else if (art === 'zuGross') was = ' – ohne Fotos: Selbst verkleinert wären sie zu groß für eine Sicherung. Einzelne Rezepte mit Foto speicherst du unter „Meine Rezepte“ als Datei.';
+    else if (mitFotos) was = ' – ohne Fotos: Der Bildspeicher dieses Browsers ließ sich nicht lesen.';
+    if (fehlen.length && art !== 'ohne') was += ` ${fehlen.length === 1 ? 'Ein Foto ließ sich nicht lesen und fehlt' : `${fehlen.length} Fotos ließen sich nicht lesen und fehlen`}: ${fehlen.map((n) => `„${n}“`).join(', ')}.`;
+    else if (fehlen.length) was = ` – ohne Fotos: ${fehlen.length === 1 ? 'Das Foto ließ sich nicht lesen' : `Die ${fehlen.length} Fotos ließen sich nicht lesen`} (${fehlen.map((n) => `„${n}“`).join(', ')}).`;
+    melden(`Sicherung heruntergeladen: ${name}${was}`, { dauer: was.length > 40 ? 10000 : undefined });
   }
   async function einspielen(f) {
     fehlerZeigen('');

@@ -280,7 +280,10 @@ function main() {
   const jeModell = {};
   for (const a of agents) for (const m of Object.keys(a.usage)) if (PREISE[m]) jeModell[PREISE[m].name] = (jeModell[PREISE[m].name] || 0) + 1;
   const modellSatz = Object.entries(jeModell).map(([n, z]) => `${z} mit ${n}`).join(', ');
-  const agentRows = agents.map((a) => `<tr><th scope="row">${esc(a.name)}</th><td>${esc(a.description)}</td><td>${modelle(a.usage)}</td><td class="z">${zeit(a.from)} – ${uhr(a.to)}</td><td class="r">${num(a.tools)}</td></tr>`).join('\n');
+  // Was das Protokoll allein nicht zeigt: Ergebnisse, die der Nutzer verworfen hat
+  const ANMERKUNG = { zeichner: 'vom Nutzer abgelehnt und verworfen – er will nur realistische Bilder' };
+  const aufgabe = (a) => a.description + (ANMERKUNG[a.name] ? ` – ${ANMERKUNG[a.name]}` : '');
+  const agentRows = agents.map((a) => `<tr><th scope="row">${esc(a.name)}</th><td>${esc(aufgabe(a))}</td><td>${modelle(a.usage)}</td><td class="z">${zeit(a.from)} – ${uhr(a.to)}</td><td class="r">${num(a.tools)}</td></tr>`).join('\n');
   const html = `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KI-Nachweis – Krümelwerk</title>
@@ -353,7 +356,7 @@ ${agentRows}
     promptAnzahl: prompts.length,
     prompts: prompts.slice(0, 1).map((p, i) => ({ nr: i + 1, zeit: zeit(p.ts), nachgereicht: !!p.queued, text: p.text })),
     anfragen: sum.n, werkzeugaufrufe: toolCount, antworten: events.filter((e) => e.kind === 'assistant').length,
-    agenten: agents.map((a) => ({ name: a.name, aufgabe: a.description, werkzeugaufrufe: a.tools })),
+    agenten: agents.map((a) => ({ name: a.name, aufgabe: aufgabe(a), werkzeugaufrufe: a.tools })),
     token: { eingabe: sum.in, cacheGeschrieben: sum.w5m + sum.w1h, cacheGelesen: sum.read, ausgabe: sum.out },
     kosten: { usd: Math.round(total * 100) / 100, vollstaendig: known, zeilen: lines },
   };

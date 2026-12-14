@@ -73,7 +73,7 @@ export default {
       nimm: ['mehl-rollen'], geraete: ['nudelholz', 'glas', 'muffinblech'], minuten: 15,
       tipp: 'Reißt ein Boden, drück einfach ein Stück Teigrest auf die Stelle. Unter der Füllung sieht es niemand.' },
     { art: 'fuellen', titel: 'Füllen und Sterne aufsetzen',
-      text: 'Gib in jede Teigmulde einen gehäuften Teelöffel Mincemeat, nur bis knapp unter den Rand. Rolle den übrigen Teig aus, stich Sterne von etwa 6 cm aus und lege je einen auf die Füllung. Bestreiche die Sterne dünn mit {milch:d}.',
+      text: 'Verteile das Mincemeat mit dem Teelöffel gleichmäßig auf die Teigmulden, nur bis knapp unter den Rand. Rolle den übrigen Teig aus, stich Sterne von etwa 6 cm aus und lege je einen auf die Füllung. Bestreiche die Sterne dünn mit {milch:d}.',
       nimm: ['milch'], geraete: ['teeloeffel', 'nudelholz', 'ausstecher', 'backpinsel'], minuten: 15,
       tipp: 'Sterne ausstechen und auflegen ist die liebste Aufgabe der Kinder.' },
     { art: 'backen', titel: 'Goldgelb backen',

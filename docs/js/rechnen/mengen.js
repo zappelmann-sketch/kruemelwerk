@@ -58,11 +58,12 @@ function kuechenmass(zt, menge, mass) {
  * Menge einer Zutat als Text.
  * @param {string} id      Zutat
  * @param {number} menge   in Grundeinheit der Zutat (g, ml oder Stück)
- * @param {object} o       { mass: bevorzugtes Küchenmaß, loeffel: Küchenmaße erlaubt, lang: Maße ausschreiben }
+ * @param {object} o       { mass: bevorzugtes Küchenmaß, loeffel: Küchenmaße erlaubt, lang: Maße ausschreiben,
+ *                           halb: was mit einem angebrochenen Stück zu tun ist, wenn die Zutatenzeile es anders will als die Zutat }
  * @returns {{ zahl: string, name: string, zusatz: string, n?: number, mass?: string, halb?: string }}
  *          zahl = „2½ TL“, name = „Zimt“, zusatz = „≈ 6,5 g“; n und mass nur bei Küchenmaßen; halb = Gewicht eines angebrochenen Stücks
  */
-export function mengeTeile(id, menge, { mass = null, loeffel = true, lang = false, kurz = false } = {}) {
+export function mengeTeile(id, menge, { mass = null, loeffel = true, lang = false, kurz = false, halb: halbTun = null } = {}) {
   const zt = ZUTATEN[id];
   if (!zt) throw new Error('Unbekannte Zutat: ' + id);
   let name = kurz && zt.kurz ? zt.kurz : zt.name;
@@ -75,7 +76,8 @@ export function mengeTeile(id, menge, { mass = null, loeffel = true, lang = fals
     // Angebrochenes Stück: Das Gewicht nennt, was wirklich gebraucht wird – „½ Ei“ ist nur die gerundete Anzeige.
     // Wer für 20 Stück 0,2 Eier braucht, soll 10 g abwiegen, nicht die 25 g eines halben Eis.
     const halb = n % 1 !== 0 && zt.gJe > 5 ? `≈ ${gewicht(menge * zt.gJe)}` : '';
-    return { zahl: bruch(n, 0.5), name, zusatz: halb && zt.halb ? `${halb} – ${zt.halb}` : halb, halb };
+    const tun = halbTun || zt.halb;
+    return { zahl: bruch(n, 0.5), name, zusatz: halb && tun ? `${halb} – ${tun}` : halb, halb };
   }
   const einheit = zt.einheit === 'ml' ? volumen : gewicht;
   const k = mass && loeffel && zt.mass && zt.mass[mass] ? kuechenmass(zt, menge, mass) : null;
@@ -91,7 +93,7 @@ export function mengeText(id, menge, o) { const t = mengeTeile(id, menge, o); re
 /**
  * Alle Zutatenzeilen eines Rezepts für eine Stückzahl, mit angewandten Tauschen.
  * tausch: { '<zutat>': { zu: '<zutat>', faktor: 1 } }
- * Jede Zeile: { k, z, original, gruppe, menge (Grundeinheit), gramm, mass, hinweis, haftet, optional, getauscht, vorher }
+ * Jede Zeile: { k, z, original, gruppe, menge (Grundeinheit), gramm, mass, hinweis, halb, haftet, optional, getauscht, vorher }
  * vorher: nur bei getauschten Zeilen – die Zutat, wie das Rezept sie nennt: { z, menge (Grundeinheit), mass }
  */
 export function posten(rezept, { stueck = rezept.ergibt.stueck, tausch = null } = {}) {
@@ -109,7 +111,7 @@ export function posten(rezept, { stueck = rezept.ergibt.stueck, tausch = null } 
       const mass = p.e && (!t || (zt.mass && zt.mass[p.e])) ? p.e : null;
       aus.push({
         k: p.k || p.z, z, original: p.z, gruppe: g.gruppe, menge: grund, gramm: grund * (zt.gJe ?? 1),
-        mass, hinweis: p.hinweis || '', haftet: p.haftet ?? 1, optional: !!p.optional, getauscht: !!t,
+        mass, hinweis: p.hinweis || '', halb: t ? '' : p.halb || '', haftet: p.haftet ?? 1, optional: !!p.optional, getauscht: !!t,
         vorher: t ? { z: p.z, menge: roh, mass: p.e || null } : null,
       });
     }
@@ -154,7 +156,8 @@ export function backzeitText(rezept) {
  *   {n:2|Rolle|Rollen}  „1 Rolle“ / „4 Rollen“ (Anzahl mit passendem Hauptwort)
  *   {temp}              Backtemperatur            {temp:160}       andere Temperatur (Ober-/Unterhitze) umgerechnet
  *   {backzeit}          „10 bis 12 Minuten“
- * kontext: { zeilen (von posten()), stueck, einstellungen }; markiere(text) umschließt eingesetzte Mengen (z. B. mit <b>).
+ * kontext: { zeilen (von posten()), stueck, einstellungen }; markiere(text, art) umschließt eingesetzte Mengen (z. B. mit <b>);
+ * art ist 'n' bei {n:…}, dessen Wörter aus dem Text selbst stammen (in schon maskiertem Text also nicht noch einmal maskieren).
  *
  * Getauschte Zutaten (Gesundheitsprofil): Der Satz bleibt so, wie das Rezept ihn schreibt – mit der Original-Zutat und
  * ihrer Menge –, und am Ende steht „Getauscht: Statt 1 Ei nimmst du 45 ml Milch.“ Den Ersatz in den Satz zu setzen,
@@ -186,7 +189,8 @@ export function textFuellen(text, rezept, kontext, markiere = (s) => s) {
     if (inhalt.startsWith('n:')) {
       const [zahlText, ein, mehr] = inhalt.slice(2).split('|');
       const n = Math.max(1, Math.round(Number(zahlText) * f));
-      return markiere(ein ? `${de(n)} ${n === 1 ? ein : mehr || ein}` : de(n));
+      // 'n': Die Wörter stammen aus dem Text selbst – wer ihn vorher maskiert hat, maskiert sie nicht noch einmal
+      return markiere(ein ? `${de(n)} ${n === 1 ? ein : mehr || ein}` : de(n), 'n');
     }
     const m = /^([a-z0-9-]+)(?:\*([0-9.]+))?(?::([mdn]))?$/.exec(inhalt);
     if (!m) throw new Error(`Rezept ${rezept.id}: Platzhalter {${inhalt}} nicht verstanden`);

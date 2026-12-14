@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Erzeugt aus rohbilder/quellen.json die zugeschnittenen WebP-Bilder, die Bildnachweise
-(docs/js/daten/bildnachweise.js) und Kontaktbögen (rohbilder/uebersicht-N.jpg).
+(docs/js/daten/bildnachweise.js) und Kontaktbögen (rohbilder/uebersicht-N.jpg). Für Sorten ohne frei lizenziertes Foto
+liegt ein mit KI erzeugtes Bild in rohbilder/ki/<id>.png (Alternativtexte in rohbilder/ki-bilder.json).
 Aufruf ohne Argumente aus dem Projektordner:  python tools/bilder.py"""
 import io, json, os, glob, site, sys
 sys.path.append(site.getusersitepackages())   # mit „python -I“ gestartet (empfohlen bei fremden Bilddateien) fehlt sonst Pillow
@@ -87,6 +88,31 @@ def main():
         if q.get("symbol"):
             nachweise[q["id"]]["symbol"] = q["symbol"]   # Foto eines sehr ähnlichen Gebäcks – die App kennzeichnet es als Symbolbild
         print("ok", q["id"], q["qualitaet"])
+    # KI-Bilder: Für Sorten ohne frei lizenziertes Foto liegt ein mit KI erzeugtes Bild in rohbilder/ki/<id>.png (auch .jpg/.webp).
+    # Alternativtext und Fokus stehen in rohbilder/ki-bilder.json; die App kennzeichnet diese Bilder als KI-generiert.
+    kdatei = pfad("rohbilder", "ki-bilder.json")
+    if os.path.exists(kdatei):
+        for ident, k in json.load(open(kdatei, encoding="utf-8")).items():
+            if ident in nachweise:
+                print("FOTO VORHANDEN, KI-Bild übersprungen:", ident); continue
+            roh = next((d for d in (pfad("rohbilder", "ki", ident + e) for e in (".png", ".jpg", ".jpeg", ".webp")) if os.path.exists(d)), None)
+            if not roh:
+                print("KI-BILD FEHLT:", ident); continue
+            im = lade(roh)
+            ordner = pfad("docs", "bilder", "rezepte")
+            gross, klein = ZIELE["rezept"]
+            farbe = None
+            for (b, h, qual), suffix in ((gross, ""), (klein, "-k")):
+                z = zuschnitt(im, b, h, k.get("fokus", [0.5, 0.5]))
+                z.save(os.path.join(ordner, f"{ident}{suffix}.webp"), "WEBP", quality=qual, method=6)
+                if suffix == "":
+                    farbe = mittelfarbe(z)
+                    kacheln.append((ident, z.resize((400, 300), Image.LANCZOS)))
+            nachweise[ident] = {
+                "ki": True, "titel": "KI-generiertes Bild", "urheber": k.get("werkzeug", "ChatGPT (OpenAI)"), "lizenz": "KI-generiert",
+                "lizenzUrl": "", "quelle": "", "aenderung": "zugeschnitten und verkleinert", "farbe": farbe, "alt": k["alt"],
+            }
+            print("ok", ident, "KI-Bild")
     os.makedirs(pfad("docs", "js", "daten"), exist_ok=True)
     with open(pfad("docs", "js", "daten", "bildnachweise.js"), "w", encoding="utf-8", newline="\n") as f:
         f.write("// automatisch erzeugt von tools/bilder.py\n")

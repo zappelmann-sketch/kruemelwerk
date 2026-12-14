@@ -137,6 +137,8 @@ describe('mengeTeile / mengeText', () => {
     assert.deepEqual(mengeTeile('ei', 0.2), { zahl: '½', name: 'Ei (Größe M)', zusatz: '≈ 10 g – verquirlen und abwiegen', halb: '≈ 10 g' });
     assert.equal(mengeTeile('eigelb', 0.73).zusatz, '≈ 14 g – verquirlen und abwiegen');
     assert.equal(mengeTeile('eiweiss', 1.33).zusatz, '≈ 41 g – verquirlen und abwiegen');
+    // Die Zutatenzeile kann es anders wollen: Hart gekochtes Eigelb lässt sich nicht verquirlen.
+    assert.equal(mengeTeile('eigelb', 1.5, { halb: 'zerdrücken und abwiegen' }).zusatz, '≈ 29 g – zerdrücken und abwiegen');
     assert.equal(mengeTeile('ei', 0.01).halb, '≈ 0,5 g');
   });
   test('Stück-Zutat: ab 3½ gibt es keine halben Stücke mehr', () => {

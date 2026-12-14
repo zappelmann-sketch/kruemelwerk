@@ -26,7 +26,7 @@ function zeigen(r, stueck) {
   let gruppe = null;
   for (const p of zeilen) {
     if (p.gruppe !== gruppe) { gruppe = p.gruppe; console.log(`  [${gruppe}]`); }
-    const t = mengeTeile(p.z, p.menge, { mass: p.mass, loeffel: einstellungen.loeffel });
+    const t = mengeTeile(p.z, p.menge, { mass: p.mass, loeffel: einstellungen.loeffel, halb: p.halb });
     console.log(`    ${t.zahl} ${t.name}${t.zusatz ? ` (${t.zusatz})` : ''}${p.hinweis ? ` – ${p.hinweis}` : ''}`);
   }
   r.schritte.forEach((s, i) => {

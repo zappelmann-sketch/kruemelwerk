@@ -36,7 +36,8 @@ export function rechnen(r, stueck) {
   const kontext = { zeilen, stueck, einstellungen: e };
   return { e, profil, urteil, zeilen, kontext, naehr: naehrwerte(r, zeilen, stueck), allergene: allergene(zeilen), bleche: bleche(r, stueck, { ofen: e.ofen, gleichzeitig: e.blecheGleichzeitig }) };
 }
-const markiere = (s) => `<b class="menge${s.length <= 26 ? ' menge--kurz' : ''}">${esc(s)}</b>`;
+// art 'n' ({n:2|Stern|Sterne}): Die Wörter stammen aus dem schon maskierten Text – ein zweites esc() machte aus „&“ „&amp;amp;“
+const markiere = (s, art) => `<b class="menge${s.length <= 26 ? ' menge--kurz' : ''}">${art === 'n' ? s : esc(s)}</b>`;
 /** Schritt-Text mit eingesetzten Mengen als fertiges HTML. */
 export const schrittHtml = (text, r, kontext) => roh(textFuellen(esc(text), r, kontext, markiere));
 /** Gewählte Stückzahl eines Rezepts (zuletzt eingestellt oder Grundmenge). */
@@ -57,7 +58,7 @@ function zutatenHtml(r, d) {
   return html`${[...gruppen].map(([name, liste]) => html`
     ${gruppen.size > 1 || name ? html`<h3 class="zutaten-gruppe">${name}</h3>` : ''}
     <ul class="zutaten" role="list">${liste.map((p) => {
-      const t = mengeTeile(p.z, p.menge, { mass: p.mass, loeffel: d.e.loeffel !== false });
+      const t = mengeTeile(p.z, p.menge, { mass: p.mass, loeffel: d.e.loeffel !== false, halb: p.halb });
       const klein = [t.zusatz, stattText(p, d.e), p.hinweis].filter(Boolean);
       return html`<li><label class="zutat"><span class="kasten"><input type="checkbox" data-zutat="${p.k}"${haken.has(p.k) ? roh(' checked') : ''}></span>
         <span class="zutat-menge">${t.zahl}</span>
@@ -214,7 +215,7 @@ export async function zeigen(ort, { teile, frage }) {
           ? html`<a class="knopf knopf--klein" href="#/eigene/${r.id}">${icon('stift')} Rezept bearbeiten</a> <a class="knopf knopf--klein knopf--leise" href="#/eigene">${icon('liste')} Meine Rezepte</a>`
           : html`<a class="knopf knopf--klein knopf--leise" href="#/eigene/neu?vorlage=${r.id}">${icon('kopieren')} Als eigenes Rezept abwandeln</a>`}</p>
       </div>
-      <div class="rz-bild bildflaeche"${bildFarbe(r.id)}>${icon('plaetzchen')}${bildTag(r.id, { klein: false, alt: bild.alt || `${r.name}, fertig ${r.ofen ? 'gebacken' : 'zubereitet'}`, vorrang: true })}${bild.urheber ? html`<a class="marke marke--bild rz-quelle nicht-drucken" href="#/bildnachweise" title="${bild.symbol ? `Symbolbild – ${bild.symbol}. ` : ''}Bildnachweis ansehen">${bild.symbol ? 'Symbolbild · ' : ''}Foto: ${bild.urheber.replace(/ from .*$/, '')} · ${bild.lizenz}</a>` : ''}</div>
+      <div class="rz-bild bildflaeche"${bildFarbe(r.id)}>${icon('plaetzchen')}${bildTag(r.id, { klein: false, alt: bild.alt || `${r.name}, fertig ${r.ofen ? 'gebacken' : 'zubereitet'}`, vorrang: true })}${bild.urheber ? html`<a class="marke marke--bild rz-quelle nicht-drucken" href="#/bildnachweise" title="${bild.symbol ? `Symbolbild – ${bild.symbol}. ` : ''}Bildnachweis ansehen">${bild.symbol ? 'Symbolbild · ' : ''}Foto: ${bild.urheber.replace(/ from .*$/, '')} · ${bild.lizenz}</a>` : ''}${bild.ki ? html`<a class="marke marke--bild rz-quelle nicht-drucken" href="#/bildnachweise" title="Für diese Sorte gab es kein frei lizenziertes Foto – das Bild ist mit KI erzeugt. Bildnachweis ansehen">KI-Bild</a>` : ''}</div>
     </header>
 
     <div class="rz-zeiten">

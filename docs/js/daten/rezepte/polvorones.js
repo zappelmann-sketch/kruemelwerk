@@ -80,7 +80,7 @@ export default {
   lagerung: { ort: 'Einzeln in Papier gewickelt in einer Blechdose, kühl und trocken.', tage: 28, einfrieren: 'Gebacken bis zu 3 Monate, gut verpackt. Nach dem Auftauen frisch bestäuben.' },
   anpassung: {
     glutenfrei: { ok: true, hinweis: 'Mit glutenfreier Mehlmischung gelingt der Teig gut, denn Polvorones brauchen ohnehin keinen Kleber. Die Mischung genauso hell rösten; sie bräunt etwas schneller.' },
-    milchfrei: { ok: true, hinweis: 'Nimm wie in Spanien üblich Schweineschmalz statt Butterschmalz – dann ist das Gebäck allerdings nicht mehr vegetarisch. Backmargarine enthält Wasser und macht die Polvorones härter.' },
+    milchfrei: { ok: false, hinweis: 'Butterschmalz ist Milchfett. Wie in Spanien üblich gelingen sie mit Schweineschmalz genauso – dann ist das Gebäck allerdings nicht mehr vegetarisch. Backmargarine enthält Wasser und macht die Polvorones härter.' },
     zuckerarm: { ok: true, hinweis: 'Den Puderzucker in Teig und zum Bestäuben durch fein gemahlenes Erythrit ersetzen. Die Polvorones werden etwas sandiger und fühlen sich auf der Zunge kühl an.' },
     eifrei: { ok: true, hinweis: 'Polvorones enthalten von Haus aus kein Ei.' },
   },

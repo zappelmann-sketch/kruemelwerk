@@ -54,7 +54,7 @@ export default {
       text: 'Hacke {walnuesse} und {rosinen} sehr fein und mische sie in einer kleinen Schüssel mit {brauner-zucker:d} und {zimt-fuellung:d}. Rühre {aprikosenkonfituere} glatt; große Fruchtstücke schneidest du klein.',
       nimm: ['walnuesse', 'rosinen', 'brauner-zucker', 'zimt-fuellung', 'aprikosenkonfituere'], geraete: ['schneidebrett', 'messer', 'kleine-schuessel'], minuten: 10 },
     { art: 'ausrollen', titel: 'Teigkreis ausrollen',
-      text: 'Belege {bleche} mit Backpapier. Bestäube die Arbeitsfläche hauchdünn mit Mehl und rolle eine Teigscheibe zu einem Kreis von etwa 23 cm Durchmesser aus, gut 2 mm dick. Die übrigen Scheiben bleiben so lange im Kühlschrank.',
+      text: 'Belege {bleche} mit Backpapier. Bestäube die Arbeitsfläche hauchdünn mit Mehl und rolle eine Teigscheibe zu einem Kreis von etwa 23 cm Durchmesser aus, knapp 4 mm dick. Die übrigen Scheiben bleiben so lange im Kühlschrank.',
       nimm: ['mehl-rollen'], geraete: ['nudelholz', 'backblech', 'backpapier'], minuten: 5 },
     { art: 'fuellen', titel: 'Bestreichen und bestreuen',
       text: 'Streiche einen dünnen Film Konfitüre auf den Teigkreis und lass außen 1 cm frei. Streue einen gleich großen Teil der Nussfüllung darüber, sodass sie für alle Teigscheiben reicht, und drücke sie mit der flachen Hand leicht an.',

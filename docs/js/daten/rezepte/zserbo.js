@@ -95,7 +95,7 @@ export default {
     glutenfrei: { ok: false, hinweis: 'Der Hefeteig wird dünn ausgerollt und in Lagen geschichtet. Dafür braucht er den Kleber im Weizenmehl.' },
     milchfrei: { ok: true, hinweis: 'Butter in Teig und Glasur durch Backmargarine aus dem Block ersetzen, die Milch durch Haferdrink. In Ungarn wird Zserbó ohnehin oft mit Margarine gebacken. Auf eine Zartbitterschokolade ohne Milchbestandteile achten.' },
     zuckerarm: { ok: true, hinweis: 'Zucker in Teig und Nussfüllung durch Erythrit ersetzen; die Hefe arbeitet auch ohne Zucker, nur etwas langsamer. Die Konfitüre bringt weiter Zucker mit. Fruchtaufstrich mit weniger Zucker ist dünner und weicht die Teigplatten stärker auf.' },
-    eifrei: { ok: true, hinweis: 'Die beiden Eigelb durch zwei Esslöffel Schmand ersetzen. Der Teig wird etwas weniger mürbe, lässt sich aber genauso ausrollen.' },
+    eifrei: { ok: true, hinweis: 'Die beiden Eigelb durch zwei Esslöffel Milch ersetzen. Der Teig wird etwas weniger mürbe, lässt sich aber genauso ausrollen.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'festlich', 'verschenken'],
 };

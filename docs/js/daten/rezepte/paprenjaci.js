@@ -51,7 +51,7 @@ export default {
       text: 'Wickle den Teig in Folie und lass ihn mindestens 60 Minuten im Kühlschrank ruhen, gern auch über Nacht. Er wird dabei fester und lässt sich sauber mustern.',
       geraete: ['frischhaltefolie'], timer: { name: 'Paprenjaci-Teig ruhen lassen', minuten: 60 } },
     { art: 'ausrollen', titel: 'Gleichmäßig ausrollen',
-      text: 'Heize den Backofen auf {temp} vor und belege {bleche} mit Backpapier. Bestäube die Arbeitsfläche dünn mit Mehl – insgesamt reichen {mehl-rollen:n} – und rolle den Teig zwischen den Teigstäben gleichmäßig 5 mm dick aus.',
+      text: 'Heize den Backofen auf {temp} vor und belege {bleche} mit Backpapier. Bestäube die Arbeitsfläche dünn mit Mehl – insgesamt reichen {mehl-rollen:n} – und rolle den Teig zwischen den Teigstäben gleichmäßig 6 mm dick aus.',
       nimm: ['mehl-rollen'], geraete: ['backblech', 'backpapier', 'nudelholz', 'teigstaebe'], minuten: 8 },
     { art: 'ausstechen', titel: 'Mustern und schneiden',
       text: 'Hast du einen Holzmodel, bemehle ihn, drücke ihn fest in die Teigplatte und schneide das Bild mit dem Messer aus – so werden Paprenjaci traditionell gemustert. Sonst schneidest du mit Messer und Lineal Rechtecke von 4 × 5 cm. Setze die Plätzchen mit der Palette und 2 cm Abstand auf die Bleche und knete die Reste neu zusammen.',

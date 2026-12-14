@@ -39,7 +39,7 @@ export default {
   geraete: ['kuechenwaage', 'kleine-schuessel', 'messer', 'ruehrschuessel', 'handmixer', 'frischhaltefolie', 'sieb', 'teigschaber', 'nudelholz', 'teigstaebe', 'palette', 'lineal', 'backblech', 'backpapier', 'kuchengitter', 'schneidebrett', 'wasserbad', 'gebaeckdose'],
   schritte: [
     { art: 'vorbereiten', titel: 'Eier trennen, Butter würfeln',
-      text: 'Trenne die Eier. Für den Teig brauchst du {eigelb}, für den Guss {eiweiss}; stelle das Eiweiß in einer sauberen, fettfreien Schüssel kalt. Schneide {butter} in kleine Würfel und stelle sie ebenfalls kalt.',
+      text: 'Trenne {n:1|Ei|Eier}. Für den Teig brauchst du {eigelb}, für den Guss {eiweiss}; stelle das Eiweiß in einer sauberen, fettfreien Schüssel kalt. Schneide {butter} in kleine Würfel und stelle sie ebenfalls kalt.',
       nimm: ['eigelb', 'eiweiss', 'butter'], geraete: ['kleine-schuessel', 'messer'], minuten: 5 },
     { art: 'kneten', titel: 'Nussteig kneten',
       text: 'Mische {weizenmehl-405}, {haselnuesse-teig}, {zucker}, {vanillezucker} und {salz} in der Rührschüssel. Gib die Butter und das Eigelb dazu, knete alles mit den Knethaken zu Krümeln und drücke sie mit den Händen rasch zu einem glatten Teig zusammen.',

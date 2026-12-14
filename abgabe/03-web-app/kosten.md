@@ -2,11 +2,11 @@
 
 Automatisch aus den Sitzungsprotokollen von Claude Code erzeugt (`node tools/protokoll.mjs`).
 
-Zeitraum: 13.12.2026, 19:16 bis 14.12.2026, 08:13 Uhr
+Zeitraum: 13.12.2026, 19:16 bis 14.12.2026, 16:47 Uhr
 
 | Wer | Modell | Anfragen | Eingabe | Cache geschrieben | Cache gelesen | Ausgabe | Kosten |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Leitung | Claude Fable 5.2 | 487 | 998 | 2.239.303 | 111.349.451 | 1.063.339 | 100,64 $ |
+| Leitung | Claude Fable 5.2 | 790 | 1.634 | 4.047.096 | 180.755.632 | 1.785.820 | 172,35 $ |
 | Agent „bilder“ | Claude Sonnet 5.5 | 95 | 190 | 191.019 | 12.142.173 | 40.976 | 2,10 $ |
 | Agent „preise“ | Claude Sonnet 5.5 | 51 | 102 | 236.222 | 7.719.533 | 64.223 | 2,00 $ |
 | Agent „gesundheit“ | Claude Sonnet 5.5 | 12 | 24 | 128.697 | 878.159 | 24.590 | 0,66 $ |
@@ -29,7 +29,21 @@ Zeitraum: 13.12.2026, 19:16 bis 14.12.2026, 08:13 Uhr
 | Agent „review-b“ | Claude Opus 5.5 | 114 | 234 | 429.340 | 27.905.240 | 129.501 | 10,32 $ |
 | Agent „review-c“ | Claude Opus 5.5 | 89 | 188 | 425.362 | 21.724.838 | 113.850 | 8,75 $ |
 | Agent „review-d“ | Claude Opus 5.5 | 109 | 226 | 461.316 | 20.040.223 | 117.451 | 8,66 $ |
-| **Summe** | | **1.996** | **4.100** | **10.426.545** | **400.807.491** | **3.930.485** | **245,63 $** |
+| Agent „rezepte-d“ | Claude Opus 5.5 | 41 | 82 | 526.438 | 8.755.314 | 166.895 | 7,72 $ |
+| Agent „rezepte-e“ | Claude Opus 5.5 | 43 | 88 | 525.458 | 8.952.923 | 128.451 | 6,99 $ |
+| Agent „rezepte-f“ | Claude Opus 5.5 | 37 | 74 | 453.437 | 7.267.421 | 150.926 | 6,74 $ |
+| Agent „bilder2“ | Claude Sonnet 5.5 | 52 | 104 | 215.432 | 6.491.010 | 47.621 | 1,66 $ |
+| Agent „maske“ | Claude Opus 5.5 | 88 | 176 | 819.370 | 15.060.629 | 180.488 | 10,72 $ |
+| Agent „rezepte-g“ | Claude Opus 5.5 | 33 | 66 | 480.652 | 6.278.394 | 152.253 | 6,70 $ |
+| Agent „rezepte-h“ | Claude Opus 5.5 | 32 | 64 | 495.772 | 6.202.054 | 149.554 | 6,71 $ |
+| Agent „rezepte-i“ | Claude Opus 5.5 | 44 | 88 | 476.646 | 8.834.197 | 144.576 | 7,04 $ |
+| Agent „bilder3“ | Claude Sonnet 5.5 | 61 | 122 | 164.434 | 7.204.338 | 42.315 | 1,55 $ |
+| Agent „review-e“ | Claude Opus 5.5 | 70 | 140 | 402.702 | 14.243.284 | 118.739 | 7,24 $ |
+| Agent „fix-e“ | Claude Opus 5.5 | 148 | 298 | 541.110 | 30.794.054 | 199.848 | 12,86 $ |
+| Agent „lektor-c“ | Claude Opus 5.5 | 31 | 62 | 269.509 | 4.744.388 | 61.731 | 3,53 $ |
+| Agent „lektor-d“ | Claude Opus 5.5 | 44 | 88 | 271.814 | 6.696.661 | 66.971 | 4,04 $ |
+| Agent „zeichner“ | Claude Opus 5.5 | 42 | 86 | 386.708 | 9.656.304 | 191.833 | 7,70 $ |
+| **Summe** | | **3.065** | **6.274** | **18.263.820** | **611.394.643** | **6.455.167** | **408,55 $** |
 
 Alle Zahlen sind Token. „Kosten“ ist der Listenpreis der Anthropic-API für genau diesen Verbrauch – gearbeitet wurde in Claude Code,
 abgerechnet wird dort über das Abo des Nutzers, nicht nach dieser Tabelle. Der Betrag zeigt, was dieselbe Arbeit über die API gekostet hätte.

@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#14503f">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Krümelwerk – Projektseite zur Abgabe">
-<meta property="og:description" content="36 Weihnachtsplätzchen aus 13 Ländern, umgerechnet auf jede Stückzahl. Ergebnis, KI-Nachweis, Werkzeuge und Vorgehen.">
+<meta property="og:description" content="101 Weihnachtsplätzchen aus 31 Ländern, umgerechnet auf jede Stückzahl, dazu eigene Rezepte. Ergebnis, KI-Nachweis, Werkzeuge und Vorgehen.">
 <meta property="og:image" content="https://zappelmann-sketch.github.io/kruemelwerk/bilder/vorschau.jpg">
 <link rel="icon" href="bilder/icon.svg" type="image/svg+xml">
 <style>
@@ -129,13 +129,13 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
 <header class="kopf"><div class="innen">
   <p class="ober">Ship It Adventure · Advent 2026 · Aufgabe 3 „Web-App: Kochen &amp; Backen“</p>
   <h1>Krümelwerk <em>Die Plätzchen-Werkstatt</em></h1>
-  <p class="lead">36 Weihnachtsplätzchen aus 13 Ländern – aufs Gramm genau umgerechnet für 20, 100 oder 1000 Stück. Mit Einkaufsliste und Preisen, Backplan, Backwecker, Ofenkamera, Gesundheitsprofilen und Krümel, der Schritt für Schritt durchs Rezept führt. Läuft im Browser am Rechner und am Handy, ohne Installation und ohne Konto.</p>
+  <p class="lead">101 Weihnachtsplätzchen aus 31 Ländern – aufs Gramm genau umgerechnet für 20, 100 oder 1000 Stück – und eine Eingabemaske für deine eigenen Rezepte. Mit Einkaufsliste und Preisen, Backplan, Backwecker, Ofenkamera, Gesundheitsprofilen und Krümel, der Schritt für Schritt durchs Rezept führt. Läuft im Browser am Rechner und am Handy, ohne Installation und ohne Konto.</p>
   <div class="knoepfe">
     <a class="knopf knopf--gold" href="index.html">App öffnen</a>
     <a class="knopf knopf--rand" href="nachweis/protokoll.html">KI-Nachweis</a>
     <a class="knopf knopf--rand" href="https://github.com/zappelmann-sketch/kruemelwerk">Quelltext auf GitHub</a>
   </div>
-  <figure class="buehne"><img src="bilder/projekt/start.webp" width="1280" height="800" alt="Startseite von Krümelwerk: grüner Kopf mit der Frage „Was duftet heute aus deinem Ofen?“, Suchfeld, Zähler der Tage bis Heiligabend und darunter die Rezeptkarten mit Fotos."></figure>
+  <figure class="buehne"><img src="bilder/projekt/start.webp" width="1280" height="800" alt="Startseite von Krümelwerk: grüner Kopf mit der Frage „Was duftet heute aus deinem Ofen?“, Suchfeld, Zähler der Tage bis Heiligabend und darunter der Anfang der Rezeptliste mit ihren Filtern."></figure>
 </div></header>
 
 <main id="inhalt">
@@ -167,7 +167,7 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
       <h3>Womit gebaut wurde</h3>
       <ul>
         <li>Claude Code in VS Code, Modell Claude Fable 5.2 als Leitung</li>
-        <li><span data-z="agenten">22</span> Agenten mit Claude Sonnet 5.5 und Claude Opus 5.5, nie mehr als vier gleichzeitig</li>
+        <li><span data-z="agenten">36</span> Agenten mit Claude Sonnet 5.5 und Claude Opus 5.5, nie mehr als vier gleichzeitig</li>
         <li>reines HTML, CSS und JavaScript – kein Framework, kein Build-Schritt</li>
         <li>Node.js und Microsoft Edge im kopflosen Betrieb für Tests, axe-core für die Barriere-Prüfung</li>
         <li>GitHub Pages zum Ausliefern</li>
@@ -176,7 +176,7 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
     <div class="karte">
       <span class="schild">Freiwillig · Vorgehen</span>
       <h3>In drei Sätzen</h3>
-      <p>Ein einziger eingesprochener Prompt hat die Richtung vorgegeben. Die KI hat recherchiert, ein Handbuch und den Rechenkern geschrieben, Rezepte und Ansichten mit Agenten gebaut und alles in einem Code-Review und im kopflosen Browser geprüft. Den eigenen Verbrauch hat sie dabei selbst gemessen und sich für das nächste Zeitfenster selbst geweckt. <a href="#entstehung">Mehr dazu</a></p>
+      <p>Ein eingesprochener Prompt hat die Richtung vorgegeben, ein zweiter hat eigene Rezepte und 101 Sorten gebracht. Die KI hat recherchiert, ein Handbuch und den Rechenkern geschrieben, Rezepte und Ansichten mit Agenten gebaut und alles in einem Code-Review und im kopflosen Browser geprüft. Den eigenen Verbrauch hat sie dabei selbst gemessen und sich für das nächste Zeitfenster selbst geweckt. <a href="#entstehung">Mehr dazu</a></p>
     </div>
   </div>
 </div></section>
@@ -186,9 +186,9 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
   <h2>Ein Rezept ist eine Rechnung</h2>
   <p class="intro">In Krümelwerk steht in keinem Rezept ein ausgerechneter Wert. Jedes Rezept nennt nur Zutaten und Mengen für eine Grundmenge. Alles andere entsteht daraus: die Mengen für jede Stückzahl, die Zahlen mitten in den Schritt-Texten, Nährwerte, Allergene, Broteinheiten, Bleche, Kosten, Einkaufsliste und der Zeitplan für den Backtag. Deshalb stimmt die Rechnung für 20 Stück genauso wie für 1000.</p>
   <ul class="zahlen">
-    <li><b>36</b>Rezepte mit Foto</li>
-    <li><b>13</b>Länder</li>
-    <li><b>87</b>Zutaten mit Nährwerten</li>
+    <li><b>101</b>Rezepte</li>
+    <li><b>31</b>Länder</li>
+    <li><b>122</b>Zutaten mit Nährwerten</li>
     <li><b>17</b>Gesundheitsprofile</li>
     <li><b>8</b>Handelsketten mit Richtpreisen</li>
     <li><b>16</b>Orden, zwei davon geheim</li>
@@ -203,6 +203,18 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
     <article class="bildkarte">
       <figure><img src="bilder/projekt/rezept.webp" width="1280" height="800" loading="lazy" alt="Rezeptseite Zimtsterne mit Foto, Kennzahlen für Arbeitszeit, Ruhezeit, Backzeit und Temperatur und dem Mengenrechner."></figure>
       <div class="text"><h3>Rezept und Mengenrechner</h3><p>Stückzahl von 1 bis 5000 eingeben: Zutaten in Gramm und Küchenmaßen, ganze und halbe Eier, Bleche, Kosten und Nährwerte rechnen sofort mit. Dazu Lagerung, Verpackung und ein Oma-Trick je Rezept.</p><p class="mehr"><a href="index.html#/rezept/zimtsterne">Zimtsterne ansehen</a></p></div>
+    </article>
+    <article class="bildkarte">
+      <figure><img src="bilder/projekt/sammlung.webp" width="1280" height="800" loading="lazy" alt="Rezeptübersicht mit Filtern für Kategorie, Land und Anlass und Rezeptkarten aus mehreren Ländern."></figure>
+      <div class="text"><h3>101 Sorten aus 31 Ländern</h3><p>Von Aachener Printen bis Zserbó: 39 deutsche Klassiker, dazu Gebäck aus Europa, dem Orient, Amerika, Asien und Australien. Filtern nach Teigart, Land und Anlass, suchen nach Zutat – sechs Sorten kommen ganz ohne Ofen aus.</p><p class="mehr"><a href="index.html#/">Zur Sammlung</a></p></div>
+    </article>
+    <article class="bildkarte">
+      <figure><img src="bilder/projekt/eigene.webp" width="1280" height="800" loading="lazy" alt="Eingabemaske für ein eigenes Rezept, Abschnitt Arbeitsschritte: Im Text des Schritts stehen Platzhalter für die Zutaten, darunter zeigt eine Vorschau denselben Satz mit eingesetzten Mengen."></figure>
+      <div class="text"><h3>Eigene Rezepte</h3><p>Omas Geheimrezept fehlt? Die Eingabemaske führt in neun Abschnitten von den Zutaten über die Schritte bis zum Foto. Danach rechnet das Rezept überall mit: Mengenrechner, Backmodus, Backplan, Einkaufszettel, Tagebuch. Als Datei lässt es sich weitergeben.</p><p class="mehr"><a href="index.html#/eigene">Eigenes Rezept anlegen</a></p></div>
+    </article>
+    <article class="bildkarte">
+      <figure><img src="bilder/projekt/eigene-rezept.webp" width="1280" height="800" loading="lazy" alt="Das eigene Rezept „Omas Nusskipferl“ in der Rezeptansicht mit Foto, den Kennzeichen „mit Vorsicht“ und „Eigenes Rezept“, den Kennzahlen und dem Mengenrechner."></figure>
+      <div class="text"><h3>Ehrlich gerechnet</h3><p>Eigene Zutaten bekommen Nährwerte, Allergene und Preis – so viel, wie du weißt. Fehlt etwas, steht „mindestens“ vor den Kalorien, und kein Gesundheitsprofil sagt „passt“, solange Angaben offen sind.</p><p class="mehr"><a href="index.html#/eigene">Zu „Meine Rezepte“</a></p></div>
     </article>
     <article class="bildkarte">
       <figure><img src="bilder/projekt/backmodus.webp" width="1280" height="800" loading="lazy" alt="Backmodus: Liste „Alles bereit?“ mit Zutaten und Geräten zum Abhaken vor dem ersten Schritt."></figure>
@@ -253,7 +265,7 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
   <h3 style="margin-top:3rem">Am Handy</h3>
   <p class="intro">Dieselbe App, dieselbe Adresse. Die Navigation wandert nach unten, die Mengenleiste bleibt beim Scrollen stehen.</p>
   <div class="handys">
-    <figure><img src="bilder/projekt/handy-start.webp" width="520" height="1040" loading="lazy" alt="Startseite am Handy mit Suchfeld und Rezeptkarten."><figcaption>Start</figcaption></figure>
+    <figure><img src="bilder/projekt/handy-start.webp" width="520" height="1040" loading="lazy" alt="Startseite am Handy mit Suchfeld und dem Zähler der Tage bis Heiligabend."><figcaption>Start</figcaption></figure>
     <figure><img src="bilder/projekt/handy-rezept.webp" width="520" height="1040" loading="lazy" alt="Rezeptseite Zimtsterne am Handy mit Foto und Kennzahlen."><figcaption>Rezept</figcaption></figure>
     <figure><img src="bilder/projekt/handy-backmodus.webp" width="520" height="1040" loading="lazy" alt="Backmodus am Handy mit der Liste zum Abhaken."><figcaption>Backmodus</figcaption></figure>
     <figure><img src="bilder/projekt/handy-einkauf.webp" width="520" height="1040" loading="lazy" alt="Einkaufszettel am Handy mit Mengen und Preisen."><figcaption>Einkaufszettel</figcaption></figure>
@@ -292,10 +304,10 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
     <div class="karte">
       <h3>So wurde geprüft</h3>
       <ul class="haken">
-        <li><b>773 Tests</b> für den Rechenkern: Mengen, Nährwerte, Eignung, Einkauf, Kosten, Backplan.</li>
-        <li><b>Rezeptprüfer:</b> Felder, Platzhalter, Teigbilanz – 36 Rezepte ohne Fehler.</li>
-        <li><b>Rundgang:</b> 28 Adressen in sechs Varianten (Desktop, Handy, dunkel, Kontrast, Schrift 160 %, 320 Pixel) – 168 Seitenaufrufe ohne Befund, mit axe-core.</li>
-        <li><b>Tastaturprüfung:</b> 20 Abläufe von Sprunglink bis Dialog.</li>
+        <li><b>1.412 Tests</b> für den Rechenkern: Mengen, Nährwerte, Eignung, Einkauf, Kosten, Backplan, eigene Rezepte.</li>
+        <li><b>Rezeptprüfer:</b> Felder, Platzhalter, Teigbilanz – 101 Rezepte ohne Fehler.</li>
+        <li><b>Rundgang:</b> 36 Adressen in sechs Varianten (Desktop, Handy, dunkel, Kontrast, Schrift 160 %, 320 Pixel) – 216 Seitenaufrufe ohne Befund, mit axe-core.</li>
+        <li><b>Tastaturprüfung:</b> 33 Prüfungen von Sprunglink bis Eingabemaske.</li>
         <li><b>Nicht automatisch prüfbar:</b> Kamera, Standort, Vorlesen, Ton und Sprachbefehle brauchen ein echtes Gerät.</li>
       </ul>
     </div>
@@ -316,12 +328,12 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
   <h2>So ist es entstanden</h2>
   <p class="intro">Die App wurde vollständig mit Claude Code gebaut. Der Nutzer hat die Richtung eingesprochen und der KI das Feld überlassen; die Zahlen unten kommen direkt aus den Sitzungsprotokollen.</p>
   <ul class="zahlen">
-    <li><b data-z="prompts">3</b>Eingaben des Nutzers</li>
-    <li><b data-z="agenten">22</b>Agenten</li>
-    <li><b data-z="anfragen">1.996</b>Anfragen an die KI</li>
-    <li><b data-z="werkzeuge">2.764</b>Werkzeugaufrufe</li>
-    <li><b data-z="ausgabe">3,9 Mio.</b>Token geschrieben</li>
-    <li><b data-z="kosten">246 $</b>rechnerische Kosten</li>
+    <li><b data-z="prompts">8</b>Eingaben des Nutzers</li>
+    <li><b data-z="agenten">36</b>Agenten</li>
+    <li><b data-z="anfragen">3.065</b>Anfragen an die KI</li>
+    <li><b data-z="werkzeuge">4.280</b>Werkzeugaufrufe</li>
+    <li><b data-z="ausgabe">6,5 Mio.</b>Token geschrieben</li>
+    <li><b data-z="kosten">409 $</b>rechnerische Kosten</li>
   </ul>
   <ol class="schritte">
     <li><b>Ein Prompt</b>Am 13. Dezember um 19:16 Uhr spricht der Nutzer seinen Auftrag ein: eine professionelle Plätzchen-App mit Rechner, Einkaufsliste, Wecker, Gesundheitsfiltern, Maskottchen und Barrierefreiheit. Ein Nachtrag erlaubt Agenten, höchstens vier gleichzeitig.</li>
@@ -330,6 +342,7 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
     <li><b>Rezepte</b>Drei Agenten schreiben je zwölf Rezepte nach dem Handbuch, zwei Lektorate lesen gegen. Ein Prüfer rechnet bei jedem Rezept nach, ob Teigmenge, Stückzahl und Platzhalter zusammenpassen.</li>
     <li><b>Ansichten</b>Start, Rezept, Backmodus, Wecker und Krümel baut die Leitung; Einkauf, Märkte, Ofen, Familie, Backplan, Einstellungen und die Rechtstexte entstehen parallel bei Agenten.</li>
     <li><b>Code-Review und Prüfung</b>Vier Agenten lesen den ganzen Code gegen und beheben mehrere Dutzend Fehler. Danach läuft jede Ansicht im kopflosen Edge durch sechs Varianten, bis es keinen Befund mehr gibt.</li>
+    <li><b>Zweiter Auftrag</b>Am Tag danach wünscht sich der Nutzer eigene Rezepte und 101 statt 36 Sorten. Sechs Agenten schreiben 65 weitere Rezepte, zwei lesen gegen, zwei suchen Fotos. Für 19 Sorten findet sich kein freies Foto; gezeichnete Ersatzbilder lehnt der Nutzer ab, er will nur realistische Bilder. Die Eingabemaske baut ein Agent nach einem Vertrag der Leitung. Ein Review findet 23 Schwachstellen – allen voran: Die App darf nie „passt“ sagen, wenn ihr Angaben fehlen. Sie sind behoben und mit Tests abgesichert.</li>
     <li><b>Haushalten</b>Der Nutzer hatte ein Budget je Fünf-Stunden-Fenster vorgegeben. Die KI hat ihren Verbrauch selbst gemessen, rechtzeitig pausiert und sich per Wecker für das nächste Fenster selbst geweckt.</li>
   </ol>
   <div class="tabelle" tabindex="0" role="region" aria-labelledby="kosten-titel">

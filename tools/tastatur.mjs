@@ -1,21 +1,23 @@
 // Tastatur-Prüfung im kopflosen Edge: Sprunglink, Tastenkürzel (teile/tasten.js), Abschalter, Tab-Taste nach einer
-// Meldung mit Knopf (kern/dom.js) und Esc im Dialog. Ergänzt den Rundgang, der nur Seitenaufrufe prüft.
+// Meldung mit Knopf (kern/dom.js), Esc im Dialog und die Eingabemaske für eigene Rezepte (#/eigene/neu).
+// Ergänzt den Rundgang, der nur Seitenaufrufe prüft.
 //
-//   node tools/tastatur.mjs                      alle Prüfungen
-//   node tools/tastatur.mjs --port 9346          anderer Port, falls mehrere Läufe nebeneinander laufen
+//   node tools/tastatur.mjs                              alle Prüfungen
+//   node tools/tastatur.mjs --name t2 --port 9346        eigene Kennung und anderer Port, falls mehrere Läufe nebeneinander laufen
 //
 // Ergebnis 0 = alles in Ordnung, 1 = Befunde. Der Edge-Prozess wird beendet und nachgezählt (tools/cdp.mjs).
 import { launch } from './cdp.mjs';
 
-const portAb = process.argv.indexOf('--port');
-const port = portAb > 0 ? Number(process.argv[portAb + 1]) : 9345;
+const arg = (name, standard) => { const i = process.argv.indexOf(name); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : standard; };
+const port = Number(arg('--port', 9345));
+const name = arg('--name', 'tastatur');
 const befunde = [];
 const pruefe = (name, ok, mehr = '') => {
   console.log((ok ? 'ok      ' : 'BEFUND  ') + name + (!ok && mehr !== '' ? ' → ' + mehr : ''));
   if (!ok) befunde.push(name);
 };
 
-const b = await launch({ name: 'tastatur', port, width: 1280, height: 900 });
+const b = await launch({ name, port, width: 1280, height: 900 });
 const { page } = b;
 const hash = () => page.eval('location.hash');
 const aktiv = () => page.eval(`(() => { const a = document.activeElement; return a ? (a.tagName.toLowerCase() + (a.id ? '#' + a.id : '') + ' „' + (a.textContent || a.getAttribute('aria-label') || a.placeholder || '').trim().slice(0, 40) + '“') : ''; })()`);
@@ -94,6 +96,59 @@ try {
   await page.key('Escape'); await page.sleep(400);
   pruefe('Esc schließt den Dialog', await page.eval(`!document.querySelector('dialog[open]')`));
   pruefe('Nach dem Schließen liegt der Fokus wieder auf dem Auslöser', await page.eval('document.activeElement === window.__vorher'), await aktiv());
+
+  // 7 · Eingabemaske für eigene Rezepte (#/eigene/neu), leer begonnen
+  await page.eval(`localStorage.setItem('kruemelwerk.v1', JSON.stringify({ v: 1, einstellungen: { thema: 'hell', vorspann: false }, eigene: { rezepte: [], zutaten: {}, entwurf: null } }))`);
+  await oeffne('#/eigene/neu');
+  await page.waitFor(`document.getElementById('er-f-name')`, 10000);
+  const id = () => page.eval(`(document.activeElement && document.activeElement.id) || ''`);
+  // Tab erreicht die ersten Felder in der Reihenfolge, in der sie dastehen
+  const felder = [];
+  for (let i = 0; i < 40 && felder.length < 6; i++) {
+    await page.key('Tab'); await page.sleep(60);
+    const f = await id();
+    if (f.startsWith('er-f-') && !felder.includes(f)) felder.push(f);
+  }
+  const erwartet = ['er-f-name', 'er-f-untertitel', 'er-f-kategorie', 'er-f-schwierigkeit', 'er-f-land', 'er-f-region'];
+  pruefe('Maske: Tab erreicht die ersten Felder in sinnvoller Reihenfolge', felder.join() === erwartet.join(), felder.join(' → '));
+  // Speichern mit leerem Formular: Fokus auf die Fehlerliste, deren Sprunglink führt zum Feld
+  await page.eval(`document.getElementById('er-speichern').focus()`);
+  await page.key('Enter'); await page.sleep(600);
+  pruefe('Maske: Speichern mit leerem Formular setzt den Fokus auf die Fehlerliste', (await id()) === 'er-fehlerliste', await aktiv());
+  await page.key('Tab'); await page.sleep(150);
+  const sprung = await page.eval(`(document.activeElement && document.activeElement.dataset.sprung) || ''`);
+  pruefe('Maske: Tab führt auf den ersten Sprunglink der Fehlerliste', (await id()) === 'er-sf-0' && !!sprung, await aktiv());
+  await page.key('Enter'); await page.sleep(500);
+  const ziel = await id();
+  pruefe('Maske: Der Sprunglink führt zum Feld', ziel === 'er-f-' + sprung.replace(/\./g, '-') && await page.eval(`!document.activeElement.closest('#er-pruefung')`), `${sprung} → ${await aktiv()}`);
+  // „Zutat hinzufügen“ per Tastatur: Enter öffnet die Zutatenwahl, Tippen sucht, Pfeil führt in die Treffer, Enter wählt
+  await page.eval(`document.getElementById('er-zt-neu-0').focus()`);
+  await page.key('Enter'); await page.sleep(500);
+  pruefe('Maske: „Zutat hinzufügen“ öffnet per Enter die Zutatenwahl, der Fokus steht im Suchfeld', (await page.eval(`!!document.querySelector('dialog[open] #er-zw-such')`)) && (await id()) === 'er-zw-such', await aktiv());
+  for (const t of 'Butter') { await page.key(t); await page.sleep(50); }
+  await page.sleep(300);
+  await page.key('ArrowDown'); await page.sleep(150);
+  pruefe('Maske: Pfeil nach unten führt zum ersten Treffer', await page.eval(`!!document.activeElement.dataset.wahl && document.activeElement === document.querySelector('dialog[open] [data-wahl]')`), await aktiv());
+  await page.key('Enter'); await page.sleep(700);
+  pruefe('Maske: Enter wählt die Zutat, die Zeile steht da, der Fokus im Mengenfeld',
+    (await page.eval(`!document.querySelector('dialog[open]') && !!document.getElementById('er-zeile-0-0')`)) && (await id()) === 'er-f-zutaten-0-posten-0-m', await aktiv());
+  // Zutatenwahl: Esc schließt, der Fokus kehrt zum Auslöser zurück
+  await page.eval(`document.getElementById('er-zt-neu-0').focus()`);
+  await page.key('Enter'); await page.sleep(500);
+  pruefe('Maske: Die Zutatenwahl ist offen und hält den Fokus', await page.eval(`!!document.querySelector('dialog[open]') && !!document.activeElement.closest('dialog[open]')`), await aktiv());
+  await page.key('Escape'); await page.sleep(400);
+  pruefe('Maske: Esc schließt die Zutatenwahl', await page.eval(`!document.querySelector('dialog[open]')`));
+  pruefe('Maske: Danach liegt der Fokus wieder auf „Zutat hinzufügen“', (await id()) === 'er-zt-neu-0', await aktiv());
+  // „Neue Zutat anlegen“ aus der Wahl: der Zutaten-Dialog öffnet, Esc schließt ihn
+  await page.key('Enter'); await page.sleep(500);
+  for (const t of 'Quark') { await page.key(t); await page.sleep(50); }
+  await page.sleep(300);
+  await page.eval(`document.querySelector('dialog[open] [data-neu]').focus()`);
+  await page.key('Enter'); await page.sleep(600);
+  pruefe('Maske: „Neue Zutat anlegen“ öffnet den Zutaten-Dialog mit dem Suchwort als Namen', (await id()) === 'er-zd-name' && (await page.eval(`document.getElementById('er-zd-name').value`)) === 'Quark', await aktiv());
+  await page.key('Escape'); await page.sleep(400);
+  pruefe('Maske: Esc schließt den Zutaten-Dialog', await page.eval(`!document.querySelector('dialog[open]')`));
+  pruefe('Maske: Danach liegt der Fokus wieder in der Maske', await page.eval(`!!document.activeElement && document.activeElement !== document.body && !!document.activeElement.closest('#inhalt')`), await aktiv());
 
   for (const f of page.errors) pruefe('Keine Fehler in der Konsole', false, String(f).slice(0, 300));
 } catch (e) {

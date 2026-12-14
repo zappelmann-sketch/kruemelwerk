@@ -8,7 +8,7 @@ export default {
   kategorie: 'muerbe',
   schwierigkeit: 1,
   kinder: true,
-  geschichte: 'Die Chocolate Chip Cookies gehen auf Ruth Wakefield zurück, die in den 1930er-Jahren mit ihrem Mann ein Gasthaus in Whitman, Massachusetts, führte und gehackte Schokolade unter einen Butterkeksteig mischte. Das Rezept verbreitete sich rasch, auch weil ein Schokoladenhersteller es auf seine Verpackung druckte. Am Heiligabend stellen viele amerikanische Familien einen Teller dieser Kekse mit einem Glas Milch für Santa Claus bereit.',
+  geschichte: 'Die Chocolate Chip Cookies gehen auf Ruth Wakefield zurück, die in den 1930er-Jahren mit ihrem Mann ein Gasthaus in Whitman, Massachusetts, führte und gehackte Schokolade unter einen Butterkeksteig mischte. Das Rezept verbreitete sich rasch, auch weil ein Schokoladenhersteller es auf seine Verpackung druckte. Am Heiligabend stellen viele amerikanische Familien einen Teller Kekse – oft genau diese – mit einem Glas Milch für Santa Claus bereit.',
   ergibt: { stueck: 40, gewicht: 25 },
   zeiten: { arbeit: 35, ruhe: 30 },
   ofen: {

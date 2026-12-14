@@ -12,7 +12,8 @@ Eine Web-App rund ums Plätzchenbacken an Weihnachten, gebaut für den Community
 
 Du sagst, wie viele Plätzchen du backen willst – 20, 100 oder 1000 – und Krümelwerk rechnet alles andere aus: Zutaten in Gramm und in Küchenmaßen, Bleche, Zeiten, Nährwerte, Einkaufsliste und Kosten. Die Mengen stehen auch mitten in den Schritt-Texten immer passend zur gewählten Stückzahl, weil kein Rezept einen berechneten Wert enthält.
 
-- **36 Rezepte aus 13 Ländern**: 21 deutsche Klassiker von Zimtsternen bis Elisenlebkuchen, dazu Vanillekipferl und Linzer Augen, Basler Brunsli, Cantuccini, Kourabiedes, Pepparkakor, Alfajores und andere. Jedes Rezept mit Foto, gewogenen Zutaten, Schritt für Schritt, Ruhe- und Kühlzeiten, Lagerung, Verpackung und einem Oma-Trick.
+- **101 Rezepte aus 31 Ländern**: 39 deutsche Klassiker von Zimtsternen bis Elisenlebkuchen, dazu Vanillekipferl, Basler Läckerli, Cantuccini, Macarons, Kourabiedes, Pepparkakor, Alfajores, Anzac Biscuits und viele mehr – auch sechs Sorten, die ohne Ofen auskommen. Jedes Rezept mit Bild, gewogenen Zutaten, Schritt für Schritt, Ruhe- und Kühlzeiten, Lagerung, Verpackung und einem Oma-Trick.
+- **Eigene Rezepte**: Über eine Eingabemaske legst du eigene Rezepte an – mit Zutaten, Schritten, Zeiten, Geräten, Tipps und Foto. Sie erscheinen danach überall in der App: im Mengenrechner, im Backmodus, im Backplan, auf dem Einkaufszettel, im Tagebuch und in den Gesundheitsprofilen. Auch eigene Zutaten mit Nährwerten, Allergenen und Preis sind möglich; fehlen Angaben, sagt die App das, statt etwas zu behaupten. Rezepte lassen sich als Datei weitergeben und einlesen.
 - **Mengenrechner**: jede Stückzahl von 1 bis 5000, mit gerundeten Eiern, Küchenmaßen (Esslöffel, Prise, Päckchen) und Blechzahl.
 - **Backmodus**: ein Schritt je Bildschirm, große Schrift, Bildschirm bleibt wach, Wecker je Schritt, Vorlesen und Sprachbefehle („weiter“, „zurück“, „Wecker“).
 - **Backwecker**: mehrere Wecker gleichzeitig, mit animierter Uhr, die bimmelt – auch wenn du gerade woanders in der App bist.
@@ -31,7 +32,7 @@ Ziel ist WCAG 2.2, Stufe AA. Die App lässt sich vollständig mit der Tastatur b
 
 ## Datenschutz
 
-Alles, was du eingibst, bleibt in deinem Browser (`localStorage`). Es gibt keine Konten, keine Cookies, keine Tracker und keine Werbung. Dienste außerhalb werden erst nach deiner ausdrücklichen Zustimmung gefragt, jeder einzeln: Adresssuche (Photon), Marktsuche (Overpass/OpenStreetMap), Produktdaten (Open Food Facts, Open Prices) und Online-Stimmen des Browsers. Der Standort wird vor der Marktsuche auf etwa 100 Meter gerundet. Die Datenschutzerklärung steht in der App.
+Alles, was du eingibst, bleibt in deinem Browser (`localStorage`, Fotos eigener Rezepte in IndexedDB). Es gibt keine Konten, keine Cookies, keine Tracker und keine Werbung. Dienste außerhalb werden erst nach deiner ausdrücklichen Zustimmung gefragt, jeder einzeln: Adresssuche (Photon), Marktsuche (Overpass/OpenStreetMap), Produktdaten (Open Food Facts, Open Prices) und Online-Stimmen des Browsers. Der Standort wird vor der Marktsuche auf etwa 100 Meter gerundet. Die Datenschutzerklärung steht in der App.
 
 ## Lokal starten
 
@@ -48,8 +49,8 @@ node tools/server.mjs --port 8080     alle Systeme
 docs/                 die App, so wie GitHub Pages sie ausliefert
   index.html          Einstieg, Vorspann       projekt.html   Projektseite zur Abgabe
   js/kern/            Zustand, Vorlagen, Router, Einstellungen, Symbole
-  js/daten/           Zutaten, Rezepte (eine Datei je Rezept), Preise, Profile, Bildnachweise
-  js/rechnen/         Rechenkern ohne DOM: Mengen, Nährwerte, Eignung, Einkauf, Kosten, Backplan
+  js/daten/           Zutaten, Rezepte (eine Datei je Rezept, dazu ein erzeugtes Bündel), Preise, Profile, Bildnachweise
+  js/rechnen/         Rechenkern ohne DOM: Mengen, Nährwerte, Eignung, Einkauf, Kosten, Backplan, Prüfregeln für Rezepte
   js/ansichten/       eine Datei je Seite der App
   js/teile/           Wecker, Krümel, Vorlesen, Tastenkürzel, QR-Code
   css/                Design-Tokens, Bausteine, je Ansicht eine Datei
@@ -63,16 +64,16 @@ abgabe/03-web-app/    Unterlagen für den Abgabe-Post
 
 ```
 node tools/pruefe-daten.mjs             alle Rezepte: Felder, Platzhalter, Teigbilanz
-node --test "tools/tests/*.test.mjs"    über 770 Tests des Rechenkerns
+node --test "tools/tests/*.test.mjs"    1412 Tests des Rechenkerns
 node tools/rundgang.mjs                 jede Ansicht in sechs Varianten: Konsole, fehlende Dateien, axe (WCAG 2.2 AA), Trefferflächen
-node tools/tastatur.mjs                 Sprunglink, Tastenkürzel, Dialoge
+node tools/tastatur.mjs                 Sprunglink, Tastenkürzel, Dialoge, Eingabemaske
 ```
 
 `rundgang.mjs` und `tastatur.mjs` steuern Microsoft Edge kopflos über das DevTools-Protokoll und brauchen den lokalen Server auf Port 8080.
 
 ## So ist es entstanden
 
-Die App wurde mit Claude Code gebaut. Der Nutzer hat mit einem gesprochenen Prompt die Richtung vorgegeben; Claude Fable 5.2 hat als Leitung das Fundament, den Rechenkern und das Handbuch geschrieben und für Recherche, Rezepte, einzelne Ansichten und das Code-Review Agenten eingesetzt (Claude Sonnet 5.5 und Claude Opus 5.5, nie mehr als vier gleichzeitig). Geprüft wurde durchgehend im kopflosen Edge.
+Die App wurde mit Claude Code gebaut. Der Nutzer hat mit einem gesprochenen Prompt die Richtung vorgegeben; Claude Fable 5.2 hat als Leitung das Fundament, den Rechenkern und das Handbuch geschrieben und für Recherche, Rezepte, einzelne Ansichten und das Code-Review Agenten eingesetzt (Claude Sonnet 5.5 und Claude Opus 5.5, nie mehr als vier gleichzeitig). Geprüft wurde durchgehend im kopflosen Edge. Ein zweiter Auftrag hat die Sammlung von 36 auf 101 Rezepte erweitert und die Eingabemaske für eigene Rezepte gebracht.
 
 - [Der erste Prompt im Wortlaut](abgabe/03-web-app/prompts.md)
 - [Verbrauch und rechnerische Kosten](abgabe/03-web-app/kosten.md)
@@ -87,6 +88,6 @@ Alles für den Abgabe-Post steht in [abgabe/03-web-app](abgabe/03-web-app/README
 - Symbole: [Lucide](https://lucide.dev), ISC-Lizenz (`docs/vendor/LUCIDE-LICENSE.txt`), dazu eigene Küchen-Symbole
 - QR-Code: qrcode-generator von Kazuhiko Arase, MIT-Lizenz (`docs/vendor/QRCODE-LICENSE.txt`)
 - Schriften Fraunces, Inter und Atkinson Hyperlegible: SIL Open Font License 1.1 (`docs/fonts/`)
-- Fotos: frei lizenzierte Bilder, überwiegend von Wikimedia Commons; Urheber und Lizenz jedes Bildes stehen in der App unter „Bildnachweise“ und in `docs/js/daten/bildnachweise.js`
+- Fotos: frei lizenzierte Bilder von Wikimedia Commons und Flickr, keines zeigt Menschen; Urheber und Lizenz jedes Bildes stehen in der App unter „Bildnachweise“ und in `docs/js/daten/bildnachweise.js`. Für 19 Sorten gab es kein solches Foto – dort steht bisher das Plätzchen-Zeichen statt eines Bildes.
 - Nur zum Prüfen, nicht Teil der App: axe-core von Deque Systems, Mozilla Public License 2.0 (`tools/vendor/axe.min.js`)
 - Preise sind Richtpreise aus eigener Recherche und keine Tagespreise der genannten Händler.

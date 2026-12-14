@@ -4,7 +4,7 @@ Verbindliche Regeln für alle, die an der App bauen (Leitung und Agenten). Erst 
 
 ## 1. Was Krümelwerk ist
 
-Eine Web-App rund ums Plätzchenbacken: 36 Rezepte aus 13 Ländern, auf jede Stückzahl umrechenbar, mit Nährwerten, Gesundheitsprofilen, Einkaufsliste mit Preisen, Backplan, Backwecker, Ofenkamera, Vorlesen, Schritt-für-Schritt-Backmodus mit dem Maskottchen Krümel und einem Bestellservice für die Familie. Sie läuft ohne Installation, ohne Konto und ohne eigenen Server im Browser (Rechner, Android, iOS) und wird über GitHub Pages aus `docs/` ausgeliefert. Es gibt keinen Build-Schritt.
+Eine Web-App rund ums Plätzchenbacken: 101 Rezepte aus 31 Ländern und beliebig viele eigene über eine Eingabemaske, auf jede Stückzahl umrechenbar, mit Nährwerten, Gesundheitsprofilen, Einkaufsliste mit Preisen, Backplan, Backwecker, Ofenkamera, Vorlesen, Schritt-für-Schritt-Backmodus mit dem Maskottchen Krümel und einem Bestellservice für die Familie. Sie läuft ohne Installation, ohne Konto und ohne eigenen Server im Browser (Rechner, Android, iOS) und wird über GitHub Pages aus `docs/` ausgeliefert. Es gibt keinen Build-Schritt.
 
 Leitlinien: professionell statt kitschig, barrierefrei (WCAG 2.2 AA als Ziel), datensparsam (alles bleibt im Browser; Dienste außerhalb nur nach ausdrücklicher Zustimmung), ehrlich (Richtpreise heißen Richtpreise, Gesundheitsangaben ersetzen keinen ärztlichen Rat).
 
@@ -59,7 +59,7 @@ Am Ende muss dort „0 Fehler“ stehen; Hinweise bitte ansehen und beheben, wo 
 | `backverlust` | nur wenn abweichend von 0.10: Anteil, der im Ofen verdampft (Baiser 0.08, Sirupgebäck 0.03) |
 | `zeiten` | `{ arbeit, ruhe }` in Minuten fürs Grundrezept: reine Handarbeit ohne Backen; Kühlen/Ruhen/Trocknen zusammen. Zusätzlich `reife` in `lagerung` |
 | `ofen` | `{ ober, umluft, gas, schiene, minuten: [von, bis], proBlech, mehrereBleche, braeunung: { stufe 1–5, text } }` – Temperaturen in °C; `gas` als Text (`'2–3'`); `proBlech` = Stück je Blech; `mehrereBleche` = dürfen bei Umluft mehrere Bleche zugleich in den Ofen; Bräunungsstufe 1 = weiß/kaum Farbe, 3 = goldgelb, 5 = dunkelbraun |
-| `zutaten` | Gruppen `{ gruppe, posten: [ { z, m, e?, k?, hinweis?, haftet?, optional? } ] }` |
+| `zutaten` | Gruppen `{ gruppe, posten: [ { z, m, e?, k?, hinweis?, halb?, haftet?, optional? } ] }` |
 | `geraete` | Kennungen aus `GERAETE` – alles, was man braucht |
 | `schritte` | siehe unten |
 | `omasTipps` | 2–4 handfeste Kniffe, wie eine erfahrene Großmutter sie weitergibt (Ich-Form erlaubt) |
@@ -77,6 +77,8 @@ Am Ende muss dort „0 Fehler“ stehen; Hinweise bitte ansehen und beheben, wo 
 - Kommt dieselbe Zutat zweimal vor (Teig und Glasur), bekommt jede Zeile ein eigenes `k`, z. B. `puderzucker-teig`.
 - `haftet`: Anteil, der wirklich im Gebäck landet (Zucker zum Wälzen 0.6, Mehl zum Ausrollen 0.3, Sirup zum Tränken 0.9). Sonst weglassen.
 - `hinweis`: Zustand oder Sorte („zimmerwarm“, „kalt, in Würfeln“, „blanchiert“).
+- `halb`: was mit einem angebrochenen Stück zu tun ist, wenn die Vorgabe der Zutat nicht passt – etwa „zerdrücken und abwiegen“ bei
+  hart gekochtem Eigelb statt „verquirlen und abwiegen“. `mengeTeile()` und `posten()` reichen den Text durch.
 - Die Teigbilanz muss stimmen: Summe aller Zutaten (mal `haftet`) abzüglich Backverlust ≈ `stueck × gewicht` (±10 %).
 
 ### Schritte
@@ -157,8 +159,13 @@ Alles liegt in einem Baum in `localStorage['kruemelwerk.v1']`. Zugriff **nur** �
 - `preise: { '<zutat>': { preis, menge, markt, datum, ean, name } }` – eigene oder gescannte Preise
 - `ort: { lat, lon, text }` · `wecker: [...]` (nur über `teile/wecker.js` ändern) · `tagebuch: [...]` · `orden: { '<id>': datum }` · `gesehen: { '<schluessel>': true }`
 - `familie { name, theke, eingang: [...], ausgang: [...] }`
+- `eigene { rezepte: [<Rohrezept, id „mein-…“>], zutaten: { 'mein-…': <Rohzutat> }, entwurf: null | { … } }` – siehe 4.10
 
 Neue Felder kommen mit Standardwert in `STANDARD` (sonst fehlen sie bei Leuten, die die App schon benutzt haben).
+
+Geschrieben wird entprellt. Wer wissen muss, ob etwas wirklich im Browser steht, ruft nach `setzen` gleich `sofortSchreiben()` → `true|false`; bei
+`false` die Änderung zurücknehmen und mit `speicherGrund()` („der Speicher dieses Browsers ist voll“ / „dieser Browser lässt gerade nichts speichern“)
+ehrlich melden. `importieren()` tut das selbst: Passt eine Sicherung nicht in den Speicher, bleibt der alte Stand, und es kommt ein Fehler.
 
 Beim Laden und beim Einspielen einer Sicherung wird der Baum **typstreng gemischt und bereinigt** (`mischen`, `bereinigen`): falsche Typen fallen auf
 den Standard zurück, Listen behalten nur Einträge mit der richtigen Form, `__proto__` und Verwandte werden nie übernommen. Trotzdem gilt in jeder
@@ -243,12 +250,13 @@ node tools/cdp.mjs --name <deinname> --port <port> --size 390x844 --mobile --url
 
 ```
 node tools/rundgang.mjs --route plan,einkauf --variante desktop,handy,dunkel,kontrast,gross,schmal --ziel 44 --name <deinname> --port <port>
-node tools/tastatur.mjs
+node tools/tastatur.mjs --name <deinname> --port <port>
 ```
 
 `rundgang.mjs` ruft jede Ansicht als Einstiegsseite auf und prüft Konsole, fehlende Dateien, genau eine `h1`, waagerechtes Scrollen, axe-core
 (WCAG 2.2 AA; liegt lokal in `tools/vendor/axe.min.js`) und mit `--ziel 44` die Trefferflächen. Routen **ohne** „#/“ angeben – Git Bash macht aus
-„#/plan“ sonst einen Dateipfad. `tastatur.mjs` prüft Sprunglink, Tastenkürzel, Tab zur Meldung und Dialoge.
+„#/plan“ sonst einen Dateipfad. `tastatur.mjs` prüft Sprunglink, Tastenkürzel, Tab zur Meldung, Dialoge und die Eingabemaske für eigene Rezepte
+(Tab-Reihenfolge, Zutatenwahl mit Esc, Fehlerliste mit Sprunglinks).
 
 `cdp.mjs` liefert `docs/` selbst aus, startet Edge kopflos mit eigenem Profil, meldet Konsolenfehler und fehlende Dateien und zählt am Ende die
 Edge-Prozesse nach. Nur Microsoft Edge verwenden – **kein Firefox**, keinen anderen Browser. Bildschirmfotos und Hilfsdateien gehören in den Scratchpad,
@@ -272,3 +280,37 @@ nicht ins Projekt. Jede Ansicht in Desktop (1280 × 900) und Handy (390 × 844, 
 6. Ehrlich bleiben: Demo heißt Demo, Richtpreis heißt Richtpreis; nichts behaupten, was die App nicht tut.
 7. **Abschlussbericht** (kurz, als Antwort): angelegte/geänderte Dateien · was geprüft wurde und mit welchem Ergebnis · was die Leitung nachtragen muss
    (Symbole, Felder in `STANDARD`, Verknüpfungen aus anderen Ansichten) · bekannte Schwächen und offene Punkte.
+
+### 4.10 Eigene Rezepte
+
+Routen: `#/eigene` (Übersicht mit Rezepten, eigenen Zutaten, Entwurf und „Rezept aus Datei einlesen“), `#/eigene/neu` (leer oder der laufende Entwurf),
+`#/eigene/neu?vorlage=<id>` (ein eingebautes Rezept als Vorlage), `#/eigene/<id>` (bearbeiten). Eigene Kennungen beginnen mit `mein-` (`istEigeneId`).
+`kern/eigene.js` hängt die fehlerfreien eigenen Rezepte hinter `REZEPTE`/`REZEPT` und die eigenen Zutaten in `ZUTATEN` – andere Ansichten behandeln sie
+wie eingebaute. Nur Links für andere Geräte (Backplan-QR) lassen sie weg und sagen das, denn dort gibt es sie nicht.
+
+- **Entwurf** (`eigene.entwurf`): `{ bearbeitet: '' | '<mein-id>', rezept, foto: 'bleibt'|'neu'|'weg', zeit }`; `rezept` hat die Form von `leeresRezept()`
+  plus `mitOfen`, Zahlen stehen als Zahl oder als getippter Text. Alles, was aus Speicher, Datei oder Sicherung in die Maske kommt, läuft erst durch
+  `entwurfKuerzen(roh)`: nur bekannte Felder, Texte auf `GRENZEN` gekürzt, falsche Typen verworfen – die Maske darf an keinem Rohwert abstürzen.
+- **`rechnen/eigene.js`** (ohne DOM, mit Tests): `rezeptBereiten(roh)` → `{ rezept, fehler, hinweise }` (= `rezeptFertigen` + `rezeptPruefen(r, { streng: false })`
+  aus `rechnen/pruefen.js`) · `zutatFertigen`, `zutatSaeubern` · `leeresRezept()`, `alsVorlage(rezept)`, `entwurfKuerzen` · `neueKennung(name, vergeben)` ·
+  `eigeneZutatenVon(rezept)` · `zutatGleich(a, b)` · `zutatenUmbenennen(rezept, { alt: neu })` (Zeilenschlüssel `k` bleibt) · `dateiInhalt`/`dateiLesen`
+  (Austauschformat `{ app: 'kruemelwerk', art: 'rezept', v: 1, rezept, zutaten, foto }`; Allergene aus einer Datei gelten nie als bestätigt) · `GRENZEN`.
+- **`kern/eigene.js`**: `rezeptSpeichern(roh, foto?)` → `{ id, fehler, hinweise, speicherFehler?, listeVoll?, fotoFehler? }` · `rezeptLoeschen(id)` ·
+  `rezeptVerdoppeln(id)` (wirft mit Text) · `zutatSpeichern(roh, id?, preis?)` → Kennung oder `''` (wirft bei vollem Speicher und gesperrter Einheit) ·
+  `einheitGesperrt(id)` → Einheit, wenn die Zutat schon in einem Rezept steckt, sonst `''` · `zutatVerwendetIn(id)`, `zutatLoeschen(id)` ·
+  `rezeptAusDatei(text)` → wie `rezeptSpeichern` plus `name`, `neueZutaten` und bei unvollständigem Rezept `roh`, `zutaten`, `foto` (legt dann nichts an) ·
+  `entwurfAusDatei(erg)` macht daraus den Entwurf (wirft, wenn der Speicher nicht mitspielt) · `rezeptAlsDatei(id)`, `rezeptTeilen(id)` ·
+  `eigeneListe()`, `eigenesRoh(id)`, `eigeneZutaten()`.
+- **Fotos** liegen nicht im Zustand, sondern in IndexedDB (`kruemelwerk-bilder`, Lager `rezepte`, der Entwurf unter `ENTWURF`): `fotoVerkleinern(datei)` →
+  `{ gross, klein }` (1200 × 900 und 600 × 450, JPEG ohne Kameradaten; über 40 Mio. Pixel nur per `createImageBitmap` mit `resizeWidth`, sonst ein
+  verständlicher Fehler) · `fotoSchreiben`, `fotoLesen`, `fotoLoeschen`, `bildTag(id)`. Fotos erst schreiben, wenn der Zustand sicher steht.
+  `fotosFuerSicherung({ klein })` → `{ fotos, fehlen }`: Die Sicherung nimmt große Fotos, wenn sie zu lang wird kleine, notfalls keine – und sagt, was drin ist.
+- **Ehrlich speichern:** Rezept, Zutat und Entwurf werden nach `setzen` mit `sofortSchreiben()` festgeschrieben; klappt das nicht, gilt der alte Stand, und
+  die Meldung sagt es („… ist nicht gespeichert – der Speicher dieses Browsers ist voll.“). Für den laufend gesicherten Entwurf genügt ein Hinweis.
+- **Ehrlich rechnen:** Eigene Zutaten ohne bestätigte Allergene tragen `ohneAngaben`, ohne Nährwerte `ohneNaehr`. Dann nennt die Rezeptseite die Lücke,
+  die Nährwerte gelten als zu niedrig, und `bewerten()` meldet beim Gesundheitsprofil „Angaben fehlen“ – nie „passt“.
+- **Rezept-Bündel:** Die App lädt die eingebauten Rezepte aus `docs/js/daten/rezepte/alle.js`, das `node tools/erzeugen.mjs` aus den Einzeldateien `<id>.js`
+  schreibt. Quelle bleiben die Einzeldateien; `alle.js` und `index.js` nie von Hand ändern.
+- `textFuellen(text, rezept, kontext, markiere)` ruft `markiere(s, 'n')` für `{n:…}`: Diese Wörter stammen aus dem Text selbst und sind in schon maskiertem
+  Text nicht noch einmal zu maskieren. Die gesperrten Einheiten im Zutaten-Dialog sind `disabled` (Ausnahme zu 4.7 Punkt 10: Der Fokus liegt auf der
+  gewählten Einheit, der Grund steht mit Schloss daneben und hängt per `aria-describedby` an jeder Einheit).

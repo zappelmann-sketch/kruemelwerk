@@ -272,18 +272,37 @@ function bildEintrag([id, b]) {
   </li>`;
 }
 
+// Für Sorten ohne frei lizenziertes Foto gibt es ein mit KI erzeugtes Bild – offen gekennzeichnet.
+function kiEintrag([id, b]) {
+  const rezept = REZEPT[id];
+  return html`<li class="tx-bild">
+    <span class="tx-bild-vorschau bildflaeche" style="background-color:${b.farbe || 'transparent'}"><img src="bilder/rezepte/${id}-k.webp" alt="" width="96" height="72" loading="lazy" decoding="async" data-ersatz></span>
+    <div class="tx-bild-text">
+      <p class="tx-bild-titel"><strong>${rezept ? rezept.name : id}</strong></p>
+      <dl class="tx-bild-daten">
+        <div><dt>Art</dt><dd>Mit KI erzeugtes Bild, kein Foto</dd></div>
+        <div><dt>Erzeugt mit</dt><dd>${b.urheber}</dd></div>
+        <div><dt>Änderung</dt><dd>${b.aenderung}</dd></div>
+        <div><dt>Gehört zu</dt><dd>${rezept ? html`<a href="#/rezept/${id}">${rezept.name}</a>` : '–'}</dd></div>
+      </dl>
+    </div>
+  </li>`;
+}
+
 function bildnachweise() {
   const alle = Object.entries(BILDER);
-  const rezepte = alle.filter(([id]) => !id.startsWith('stimmung-'));
+  const rezepte = alle.filter(([id, b]) => !id.startsWith('stimmung-') && !b.ki);
+  const kiBilder = alle.filter(([, b]) => b.ki);
   const stimmung = alle.filter(([id]) => id.startsWith('stimmung-'));
   const abschnitte = [
     { id: 'rezeptfotos', titel: `Fotos der Rezepte (${rezepte.length})`, inhalt: html`<ul class="tx-bilder" role="list">${rezepte.map(bildEintrag)}</ul>` },
+    kiBilder.length && { id: 'ki-bilder', titel: `Mit KI erzeugte Bilder (${kiBilder.length})`, inhalt: html`<p>Für diese Sorten gab es kein frei lizenziertes Foto ohne Menschen und ohne Marken. Ihre Bilder sind mit KI erzeugt: Sie zeigen, wie das Gebäck nach dem Rezept aussehen soll, sind aber keine Fotos. In der App tragen sie das Kennzeichen „KI-Bild“.</p><ul class="tx-bilder" role="list">${kiBilder.map(kiEintrag)}</ul>` },
     stimmung.length && { id: 'stimmungsbilder', titel: `Stimmungsbilder (${stimmung.length})`, inhalt: html`<ul class="tx-bilder" role="list">${stimmung.map(bildEintrag)}</ul>` },
     { id: 'eigene', titel: 'Eigene Grafiken', inhalt: html`<p>Maskottchen Krümel, die Symbole und das Logo sind für dieses Projekt entstanden. Die Lucide-Symbole stehen unter ISC-Lizenz (mehr im ${html`<a href="#/impressum">Impressum</a>`}).</p>` },
   ].filter(Boolean);
   return {
     titel: 'Bildnachweise',
-    einleitung: html`Danke an alle Fotografinnen und Fotografen, die ihre Bilder frei zur Verfügung stellen. Alle Fotos stehen unter freien Lizenzen, keines zeigt Menschen. Die Bilder wurden zugeschnitten und verkleinert; die bearbeiteten Fassungen stehen unter derselben Lizenz wie das jeweilige Original.`,
+    einleitung: html`Danke an alle Fotografinnen und Fotografen, die ihre Bilder frei zur Verfügung stellen. Alle Fotos stehen unter freien Lizenzen, keines zeigt Menschen. ${Object.values(BILDER).some((b) => b.ki) ? 'Wo es kein solches Foto gab, zeigt die App ein mit KI erzeugtes Bild und kennzeichnet es.' : 'Für einige Sorten gab es kein solches Foto; sie zeigen das Plätzchen-Zeichen statt eines Bildes.'} Die Bilder wurden zugeschnitten und verkleinert; die bearbeiteten Fassungen stehen unter derselben Lizenz wie das jeweilige Original.`,
     abschnitte,
     ohneVerzeichnis: true,
     ohneNummer: true,

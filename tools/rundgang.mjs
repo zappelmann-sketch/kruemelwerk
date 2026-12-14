@@ -34,6 +34,7 @@ const { EIGENES_REZEPT, EIGENE_ZUTATEN } = await import('./beispiel-eigenes.mjs'
 const ROUTEN = [
   '#/', '#/rezept/zimtsterne', '#/rezept/zimtsterne?stueck=250', '#/rezept/cantuccini', '#/rezept/zimtsterne/backen',
   '#/rezept/chokladbollar', '#/rezept/chokladbollar/backen',                               // ein Rezept ohne Backen
+  '#/rezept/baerentatzen',                                                                 // ein Rezept mit KI-Bild statt Foto
   '#/rezept/mein-omas-nusskipferl', '#/rezept/mein-omas-nusskipferl/backen',               // ein eigenes Rezept (siehe beispiel-eigenes.mjs)
   '#/eigene', '#/eigene/neu', '#/eigene/mein-omas-nusskipferl',
   '#/plan', '#/plan?teil=kalender', '#/plan?teil=ablauf',

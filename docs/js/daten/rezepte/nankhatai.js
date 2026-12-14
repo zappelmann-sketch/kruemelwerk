@@ -80,7 +80,7 @@ export default {
   ],
   lagerung: { ort: 'In einer gut schließenden Dose, kühl und trocken.', tage: 21, einfrieren: 'Gebacken bis zu 3 Monate.' },
   anpassung: {
-    glutenfrei: { ok: true, hinweis: 'Mehl und Grieß durch glutenfreie Mehlmischung ersetzen, das Kichererbsenmehl bleibt. Die Plätzchen werden etwas sandiger.' },
+    glutenfrei: { ok: false, hinweis: 'Im Teig stecken Weizenmehl und Hartweizengrieß. Wer es trotzdem versuchen möchte: Mehl durch eine glutenfreie Mehlmischung und den Grieß durch feinen Maisgrieß ersetzen, das Kichererbsenmehl bleibt. Die Plätzchen werden sandiger.' },
     milchfrei: { ok: true, hinweis: 'Statt Butterschmalz Backmargarine aus dem Block weich aufschlagen. Die Plätzchen laufen etwas breiter und schmecken weniger nussig – den Teig 20 Minuten kalt stellen.' },
     zuckerarm: { ok: false, hinweis: 'Der Puderzucker macht zusammen mit dem Ghee die mürbe, aufgerissene Oberfläche aus. Mit Erythrit bleiben die Plätzchen glatt und schmecken kühlend.' },
   },

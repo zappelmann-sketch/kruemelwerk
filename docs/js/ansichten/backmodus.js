@@ -79,7 +79,7 @@ export async function zeigen(ort, { teile }) {
   const alt = (lesen('backen') || {})[r.id];
   if (alt && alt.stueck === stueck && alt.schritt >= 0 && alt.schritt < n && Date.now() - alt.zeit < 24 * 3600e3) pos = alt.schritt;
 
-  const menge = (p) => mengeTeile(p.z, p.menge, { mass: p.mass, loeffel });
+  const menge = (p) => mengeTeile(p.z, p.menge, { mass: p.mass, loeffel, halb: p.halb });
   const weckerZu = (s) => {
     if (s.backen && r.ofen) return { name: `${r.name} backen${d.bleche.durchgaenge > 1 ? ` · ${wort} ${blech}` : ''}`, minuten: r.ofen.minuten[0], art: 'backen' };
     return s.timer ? { name: s.timer.name, minuten: s.timer.minuten, art: 'zeit' } : null;

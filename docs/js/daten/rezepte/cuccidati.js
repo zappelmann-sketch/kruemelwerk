@@ -67,7 +67,7 @@ export default {
       minuten: 20,
       tipp: 'Wird der Teig rissig, drücke ihn mit feuchten Fingern wieder zusammen.' },
     { art: 'schneiden', titel: 'In Stücke schneiden',
-      text: 'Schneide jede Rolle schräg in etwa 4 cm lange Stücke und setze sie mit der Naht nach unten und 2 cm Abstand auf die Bleche. Ritze mit der Messerspitze zwei kleine Kerben in die Oberseite, damit beim Backen Dampf entweichen kann.',
+      text: 'Schneide jede Rolle schräg in etwa 3,5 cm lange Stücke und setze sie mit der Naht nach unten und 2 cm Abstand auf die Bleche. Ritze mit der Messerspitze zwei kleine Kerben in die Oberseite, damit beim Backen Dampf entweichen kann.',
       geraete: ['messer', 'backblech'], minuten: 10 },
     { art: 'backen', titel: 'Hellgolden backen',
       text: 'Backe die Cuccidati auf der mittleren Schiene {backzeit}, bis die Unterseite und die Schnittkanten hellgolden sind. Oben bleiben sie hell.',

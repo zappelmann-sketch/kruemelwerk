@@ -176,6 +176,9 @@ button.er-sprung:hover { border-color: var(--tanne); text-decoration: underline;
 
 /* ───────── Dialoge ───────── */
 .er-wahl { display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
+/* Gesperrte Einheit: sieht gesperrt aus, der Grund steht als Text mit Schloss darüber */
+.er-wahl .kasten:has(input:disabled) { opacity: .6; cursor: not-allowed; }
+.er-wahl .kasten:has(input:disabled) input { cursor: not-allowed; }
 .er-naehr { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); align-items: end; }
 .er-kaesten { display: grid; gap: 0 var(--s4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
 .er-bestaetigt { margin-top: var(--s3); padding: var(--s2) var(--s3); border-radius: var(--r-m); background: var(--flaeche-2); border: 1px solid var(--linie); }

@@ -7,7 +7,7 @@ export default {
   kategorie: 'muerbe',
   schwierigkeit: 1,
   kinder: true,
-  geschichte: 'Den Namen verdanken die Schneeflöckchen ihrer Farbe: Sie werden so hell gebacken, dass sie weiß bleiben wie frischer Schnee. Ihr Geheimnis ist die Speisestärke, die anders als Weizenmehl keinen Kleber bildet – deshalb zergehen sie auf der Zunge. Ganz ähnliche Plätzchen kennt man in Großbritannien und Australien als „Melting Moments“.',
+  geschichte: 'Den Namen verdanken die Schneeflöckchen ihrer Farbe: Sie werden so hell gebacken, dass sie weiß bleiben wie frischer Schnee. Ihr Geheimnis ist die Speisestärke, die anders als Weizenmehl keinen Kleber bildet – deshalb zergehen sie auf der Zunge. Ganz ähnliche Plätzchen kennt man in Australien und Neuseeland als „Melting Moments“.',
   ergibt: { stueck: 60, gewicht: 10 },
   zeiten: { arbeit: 45, ruhe: 40 },
   ofen: {

@@ -87,7 +87,10 @@ function bereinigen(z) {
   return z;
 }
 
-let speicherGeht = true;
+let speicherGeht = true, speicherVoll = false;
+// Kontingent erschöpft (Chromium, Safari: QuotaExceededError; Firefox: NS_ERROR_DOM_QUOTA_REACHED) – im Unterschied zu einem
+// Browser, der gar nichts speichern lässt (gesperrte Website-Daten).
+const istVoll = (e) => !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
 function laden() {
   try {
     const roh = localStorage.getItem(SCHLUESSEL);
@@ -101,7 +104,7 @@ let warten = null;
 
 function schreiben() {
   warten = null;
-  try { localStorage.setItem(SCHLUESSEL, JSON.stringify(zustand)); speicherGeht = true; } catch { speicherGeht = false; }
+  try { localStorage.setItem(SCHLUESSEL, JSON.stringify(zustand)); speicherGeht = true; speicherVoll = false; } catch (e) { speicherGeht = false; speicherVoll = istVoll(e); }
 }
 function planen() { if (!warten) warten = setTimeout(schreiben, 60); }
 function melden(pfad) {
@@ -140,6 +143,13 @@ export function abonnieren(pfad, fn) {
 
 export const speicherVerfuegbar = () => speicherGeht;
 export const sichern = () => { if (warten) { clearTimeout(warten); schreiben(); } };
+/**
+ * Schreibt den Zustand sofort statt gleich. → false, wenn das Schreiben scheitert – dann steht die letzte Änderung nur im
+ * Arbeitsspeicher und fehlt nach dem Neuladen. Wer etwas als „gespeichert“ melden will, fragt vorher hier.
+ */
+export function sofortSchreiben() { clearTimeout(warten); schreiben(); return speicherGeht; }
+/** Satzteil, warum zuletzt nichts gespeichert wurde: „der Speicher dieses Browsers ist voll“ oder „dieser Browser lässt gerade nichts speichern“. */
+export const speicherGrund = () => (speicherVoll ? 'der Speicher dieses Browsers ist voll' : 'dieser Browser lässt gerade nichts speichern');
 
 /** Alles als Datei-Inhalt (Sicherung) bzw. aus einer Sicherung zurückholen. */
 // Obergrenze einer Sicherung in Zeichen: Ohne Fotos bleibt sie weit unter 1 MB; jedes Foto eines eigenen Rezepts bringt rund 0,3 MB mit.
@@ -149,17 +159,23 @@ export const SICHERUNG_GRENZE = 48000000;
 export function exportieren(zusatz = {}) { return JSON.stringify({ app: 'kruemelwerk', exportiert: new Date().toISOString(), daten: { ...zustand, wecker: [] }, ...zusatz }, null, 1); }
 
 /**
- * Spielt eine Sicherung ein. Wirft einen Fehler mit verständlichem Text (fehler.message), wenn die Datei nicht passt –
- * der bisherige Stand bleibt dann unverändert.
+ * Spielt eine Sicherung ein. Wirft einen Fehler mit verständlichem Text (fehler.message), wenn die Datei nicht passt
+ * oder nicht in den Speicher des Browsers passt – der bisherige Stand bleibt dann unverändert.
  */
 export function importieren(text) {
   if (typeof text !== 'string' || text.length > SICHERUNG_GRENZE) throw new Error('Die Datei ist zu groß für eine Krümelwerk-Sicherung.');
   let o = null;
   try { o = JSON.parse(text); } catch { throw new Error('Die Datei lässt sich nicht lesen – sie ist beschädigt oder keine Krümelwerk-Sicherung.'); }
   if (!istObjekt(o) || o.app !== 'kruemelwerk' || !istObjekt(o.daten)) throw new Error('Das ist keine Krümelwerk-Sicherung.');
-  if (Number(o.daten.v) > STANDARD.v) throw new Error('Diese Sicherung stammt aus einer neueren Version von Krümelwerk und lässt sich hier nicht einspielen.');
+  if (['number', 'string'].includes(typeof o.daten.v) && Number(o.daten.v) > STANDARD.v) throw new Error('Diese Sicherung stammt aus einer neueren Version von Krümelwerk und lässt sich hier nicht einspielen.');
+  const vorher = zustand;
   zustand = bereinigen(mischen(STANDARD, o.daten));
-  schreiben();
+  // Erst wenn der neue Stand wirklich im Browser steht, gilt er – sonst käme nach dem Neuladen still der alte zurück.
+  if (!sofortSchreiben()) {
+    zustand = vorher;
+    planen();                 // was vorher noch ausstand, wird wieder geschrieben
+    throw new Error(speicherVoll ? 'Die Sicherung ist zu groß für den Speicher dieses Browsers.' : 'Dieser Browser lässt gerade nichts speichern – die Sicherung lässt sich hier nicht einspielen.');
+  }
   melden('');
 }
 export function allesLoeschen() {

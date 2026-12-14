@@ -4,14 +4,16 @@ import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   istEigeneId, neueKennung, gasStufe, MERKMALE_EIGEN, zutatFertigen, zutatSaeubern, rezeptFertigen, rezeptBereiten, leeresRezept, alsVorlage,
-  eigeneZutatenVon, dateiInhalt, dateiLesen, GRENZEN, DATEI_GRENZE,
+  eigeneZutatenVon, dateiInhalt, dateiLesen, entwurfKuerzen, zutatGleich, zutatenUmbenennen, GRENZEN, DATEI_GRENZE,
 } from '../../docs/js/rechnen/eigene.js';
+import { esc } from '../../docs/js/kern/dom.js';
+import { planAusText } from '../../docs/js/rechnen/einkauf.js';
 import { rezeptPruefen } from '../../docs/js/rechnen/pruefen.js';
 import { REZEPTE, REZEPT, EINGEBAUT, eigeneSetzen } from '../../docs/js/daten/rezepte/index.js';
 import { ZUTATEN, eigeneZutatenSetzen } from '../../docs/js/daten/zutaten.js';
 import { PROFILE } from '../../docs/js/daten/profile.js';
 import { bewerten, EIGEN_ERFRAGT } from '../../docs/js/rechnen/eignung.js';
-import { posten } from '../../docs/js/rechnen/mengen.js';
+import { posten, textFuellen } from '../../docs/js/rechnen/mengen.js';
 import { naehrwerte, allergene } from '../../docs/js/rechnen/naehrwerte.js';
 import { kennzahlen } from '../../docs/js/rechnen/kennzahlen.js';
 import { kosten } from '../../docs/js/rechnen/kosten.js';
@@ -249,5 +251,109 @@ describe('Austauschdatei', () => {
     assert.equal(r.eigen, true);
     assert.ok(Array.isArray(r.zutaten) && Array.isArray(r.schritte));
     assert.ok(r.ergibt.stueck <= GRENZEN.stueck);
+  });
+  test('eine Versionsangabe, die kein Wert ist, wird verständlich behandelt', () => {
+    const inhalt = JSON.stringify({ app: 'kruemelwerk', art: 'rezept', v: { toString: 1 }, rezept: EIGENES_REZEPT });
+    assert.doesNotThrow(() => dateiLesen(inhalt));
+  });
+  test('gleiche Kennung, andere Zutat: erkannt – und umbenannt meinen die Platzhalter weiter dieselbe Zeile', () => {
+    const roh = EIGENE_ZUTATEN['mein-dinkelgriess'];
+    assert.equal(zutatGleich(roh, { ...roh, name: 'Grieß', regal: 'sonstiges', alBekannt: true }), true, 'Name, Abteilung und Bestätigung zählen nicht');
+    for (const anders of [{ einheit: 'ml' }, { al: [] }, { naehr: BEKANNT.naehr }, { m: ['tier'] }]) assert.equal(zutatGleich(roh, { ...roh, ...anders }), false, JSON.stringify(anders));
+    assert.equal(zutatGleich(roh, null), false);
+    const um = zutatenUmbenennen(EIGENES_REZEPT, { 'mein-dinkelgriess': 'mein-dinkelgriess-2' });
+    assert.deepEqual(eigeneZutatenVon(um), ['mein-dinkelgriess-2']);
+    assert.deepEqual(eigeneZutatenVon(EIGENES_REZEPT), ['mein-dinkelgriess'], 'das Original bleibt');
+    zutatenEin({ ...EIGENE_ZUTATEN, 'mein-dinkelgriess-2': { ...roh, name: 'Dinkelgrieß (eingelesen)' } });
+    assert.deepEqual(rezeptBereiten(um).fehler, [], 'der Platzhalter {mein-dinkelgriess} meint weiter die Zeile');
+    zutatenEin(EIGENE_ZUTATEN);
+    assert.deepEqual(eigeneZutatenVon({ zutaten: 'x' }), [], 'ein rohes Rezept aus einer Sicherung wirft nicht');
+  });
+});
+
+describe('Entwurf aus einer Datei, einer Sicherung oder der Maske', () => {
+  const boese = { toString: 1 };
+  test('Rohwerte jeder Art werden zu einem Entwurf in der Form der Maske, ohne zu werfen', () => {
+    const roh = {
+      ...kopie(EIGENES_REZEPT), name: boese, untertitel: 7, ergibt: { stueck: boese }, zeiten: 'x', schwierigkeit: boese,
+      ofen: { ober: '175', schiene: 5, minuten: [boese, '12'], braeunung: { stufe: '9', text: boese } },
+      zutaten: [{ gruppe: boese, posten: [{ z: 'butter', m: boese, hinweis: boese, e: boese, k: boese }, { z: boese }, 'x'] }, null],
+      schritte: [{ art: boese, titel: boese, text: 'Rühre.', minuten: boese, tipp: boese, timer: { name: boese, minuten: '5' } }, 'x'],
+      omasTipps: [boese, 'gut'], pannen: [{ problem: boese, loesung: 'x' }], lagerung: boese, tags: [boese, 'verschenken', 'erfunden'], geraete: [boese, 'backblech'],
+      anpassung: { glutenfrei: { ok: true } }, hinweise: ['x'], boese: '<script>', id: 'zimtsterne', foto: true, erstellt: boese,
+    };
+    let e;
+    assert.doesNotThrow(() => { e = entwurfKuerzen(roh); });
+    assert.equal(e.name, '');
+    assert.equal(e.untertitel, '');
+    assert.equal(e.schwierigkeit, 1);
+    assert.equal(e.ergibt.stueck, '');
+    assert.equal(e.ofen.ober, 175);
+    assert.equal(e.ofen.schiene, 'mittlere Schiene', 'eine Zahl als Schiene brachte die Maske zum Absturz');
+    assert.deepEqual(e.ofen.minuten, ['', 12]);
+    assert.equal(e.ofen.braeunung.stufe, 3);
+    assert.deepEqual(e.zutaten, [{ gruppe: '', posten: [{ z: 'butter', m: '' }] }]);
+    assert.deepEqual(e.schritte, [{ art: 'vorbereiten', titel: '', text: 'Rühre.', timer: { name: '', minuten: 5 } }]);
+    assert.deepEqual(e.omasTipps, ['', 'gut']);
+    assert.deepEqual(e.lagerung, { ort: '', tage: '' });
+    assert.deepEqual(e.tags, ['verschenken']);
+    assert.deepEqual(e.geraete, ['backblech']);
+    for (const feld of ['anpassung', 'hinweise', 'boese', 'id', 'foto', 'erstellt']) assert.equal(feld in e, false, feld);
+    assert.ok(!JSON.stringify(e).includes('toString'), 'kein Rohobjekt ist durchgerutscht');
+    assert.doesNotThrow(() => rezeptBereiten({ ...e, id: 'mein-probe' }));
+  });
+  test('überlange Texte und Listen werden auf die Grenzen gekürzt – der Entwurf bleibt klein', () => {
+    const lang = 'x'.repeat(5_000_000);
+    const roh = {
+      name: lang, geschichte: lang, lagerung: { ort: lang, einfrieren: lang },
+      zutaten: Array.from({ length: 50 }, () => ({ gruppe: lang, posten: Array.from({ length: 100 }, () => ({ z: 'butter', m: 1, hinweis: lang })) })),
+      schritte: Array.from({ length: 100 }, () => ({ text: lang, titel: lang, tipp: lang, warnung: lang })), omasTipps: Array(100).fill(lang), pannen: Array(100).fill({ problem: lang, loesung: lang }),
+    };
+    const e = entwurfKuerzen(roh);
+    assert.equal(e.name.length, GRENZEN.name);
+    assert.equal(e.geschichte.length, GRENZEN.geschichte);
+    assert.equal(e.zutaten.length, GRENZEN.gruppen);
+    assert.ok(e.zutaten.every((g) => g.posten.length === GRENZEN.postenJeGruppe && g.posten.every((p) => p.hinweis.length === GRENZEN.zutatHinweis)));
+    assert.equal(e.schritte.length, GRENZEN.schritte);
+    assert.equal(e.schritte[0].text.length, GRENZEN.schrittText);
+    assert.equal(e.omasTipps.length, GRENZEN.tipps);
+    assert.equal(e.pannen.length, GRENZEN.pannen);
+    const laenge = JSON.stringify(e).length;
+    assert.ok(laenge < 200000, `${laenge} Zeichen`);
+  });
+  test('ein vollständiges Rezept verliert im Entwurf nichts, und zweimal gekürzt ist wie einmal', () => {
+    const ohneZeit = (r) => ({ ...r, erstellt: undefined, geaendert: undefined });
+    for (const r of [EIGENES_REZEPT, ...REZEPTE.slice(0, EINGEBAUT).map(alsVorlage)]) {
+      const e = entwurfKuerzen(r);
+      assert.deepEqual(entwurfKuerzen(e), e, r.name);
+      const { rezept, fehler } = rezeptBereiten({ ...e, id: 'mein-probe' });
+      assert.deepEqual(fehler, [], `${r.name}: ${JSON.stringify(fehler)}`);
+      assert.deepEqual(ohneZeit(rezept), ohneZeit(rezeptBereiten({ ...r, id: 'mein-probe' }).rezept), r.name);
+    }
+  });
+  test('wird ein Rezept auf „Wird gebacken“ umgestellt, gilt der übliche Backverlust statt 0', () => {
+    const ohne = rezeptFertigen({ ...kopie(EIGENES_REZEPT), ofen: undefined });
+    assert.equal(ohne.backverlust, 0);
+    const wieder = rezeptFertigen({ ...kopie(EIGENES_REZEPT), backverlust: ohne.backverlust });
+    assert.equal(wieder.backverlust, undefined, 'die Vorgabe des Rechenkerns gilt');
+    assert.ok(wieder.ergibt.gewicht < ohne.ergibt.gewicht, `${wieder.ergibt.gewicht} < ${ohne.ergibt.gewicht}`);
+    assert.equal(rezeptFertigen({ ...kopie(EIGENES_REZEPT), backverlust: 0.12 }).backverlust, 0.12);
+  });
+});
+
+describe('Darstellung und Weitergabe', () => {
+  test('Text in {n:…} wird beim Einsetzen nicht doppelt maskiert', () => {
+    const { rezept } = rezeptBereiten(EIGENES_REZEPT);
+    const markiere = (s, art) => `<b>${art === 'n' ? s : esc(s)}</b>`;        // wie in ansichten/rezept.js und eigene.js
+    const aus = textFuellen(esc('Forme {n:2|Stern & Mond|Sterne & Monde} aus {butter}.'), rezept, { zeilen: posten(rezept), stueck: 40 }, markiere);
+    assert.match(aus, /<b>2 Sterne &amp; Monde<\/b>/);
+    assert.ok(!aus.includes('&amp;amp;'), aus);
+    assert.match(aus, /<b>200 g Butter<\/b>/);
+  });
+  test('ein Backplan-Link nimmt keine eigenen Rezepte an – auf dem anderen Gerät meint dieselbe Kennung ein anderes Rezept', () => {
+    const { rezept } = rezeptBereiten(EIGENES_REZEPT);
+    eigeneSetzen([rezept]);
+    assert.deepEqual(planAusText(`zimtsterne.20-${rezept.id}.40`), [{ rezept: 'zimtsterne', stueck: 20 }]);
+    eigeneSetzen([]);
   });
 });

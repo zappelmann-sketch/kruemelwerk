@@ -296,14 +296,17 @@ export function planZuText(plan) {
   return planOrdnen(plan).slice(0, MAX_REZEPTE).map(({ r, stueck }) => `${r.id}.${Math.round(stueck)}`).join('-');
 }
 
-/** „zimtsterne.100-vanillekipferl.60“ → [{ rezept, stueck }]; unbekannte Rezepte und unsinnige Zahlen fallen weg. */
+/**
+ * „zimtsterne.100-vanillekipferl.60“ → [{ rezept, stueck }]; unbekannte Rezepte und unsinnige Zahlen fallen weg – und eigene
+ * Rezepte („mein-…“): Ein Link kommt von einem anderen Gerät, und dort meint dieselbe Kennung ein anderes Rezept.
+ */
 export function planAusText(text) {
   if (typeof text !== 'string' || text.length > 4000) return [];
   const aus = new Map();
   const muster = /(?:^|-)([a-z0-9]+(?:-[a-z0-9]+)*)\.(\d{1,6})(?=-|$)/g;
   for (const [, id, zahlText] of text.trim().toLowerCase().matchAll(muster)) {
     const stueck = Number(zahlText);
-    if (!REZEPT[id] || !Number.isInteger(stueck) || stueck < 1 || stueck > MAX_STUECK) continue;
+    if (!REZEPT[id] || id.startsWith('mein-') || !Number.isInteger(stueck) || stueck < 1 || stueck > MAX_STUECK) continue;
     aus.set(id, Math.min(MAX_STUECK, (aus.get(id) || 0) + stueck));
     if (aus.size >= MAX_REZEPTE) break;
   }
