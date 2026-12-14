@@ -700,6 +700,26 @@ export const BILDER = {
     "farbe": "#774321",
     "alt": "Reihen goldbrauner, runder Polvorones mit rauer Oberfläche auf einem dunklen Band"
   },
+  "nastar": {
+    "titel": "File:Kue Nastar.jpg",
+    "urheber": "Taman Renyah",
+    "lizenz": "CC BY-SA 3.0",
+    "lizenzUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "quelle": "https://commons.wikimedia.org/wiki/File:Kue_Nastar.jpg",
+    "aenderung": "zugeschnitten und verkleinert",
+    "farbe": "#897951",
+    "alt": "Runde, goldgelbe Nastar in einer blauen Dose, ein angebissenes Stück zeigt die Ananasmarmelade"
+  },
+  "anzac-biscuits": {
+    "titel": "File:ANZAC biscuits (14 April 2006).jpg",
+    "urheber": "pfctdayelise",
+    "lizenz": "CC BY-SA 2.5",
+    "lizenzUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "quelle": "https://commons.wikimedia.org/wiki/File:ANZAC_biscuits_(14_April_2006).jpg",
+    "aenderung": "zugeschnitten und verkleinert",
+    "farbe": "#8a5a2c",
+    "alt": "Ein Haufen goldbrauner Anzac-Kekse mit sichtbaren Haferflocken"
+  },
   "terrassenplaetzchen": {
     "titel": "Linzer Cookies filled with Raspberry and apricot jamBT7B0555",
     "urheber": "kurmanstaff",
