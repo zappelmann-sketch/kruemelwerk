@@ -25,24 +25,18 @@ const OVERPASS = 'https://overpass-api.de/api/interpreter';
 const OVERPASS_GRENZE = 600;
 let overpassPause = 0;                   // bis zu diesem Zeitpunkt wird Overpass nach einem Fehlschlag übersprungen (spart Wartezeit)
 
-/**
- * Zuerst Overpass: eine Anfrage, alles drin. Ist der Dienst voll, langsam oder kaputt – das kommt bei der kostenlosen
- * Overpass-API oft vor –, übernimmt die Ersatzsuche: Photon liefert die nächsten Märkte, Nominatim trägt Öffnungszeiten
- * nach. Erst wenn auch Photon nicht antwortet, gibt es einen Fehler.
- * → { antwort: { elements }, quelle: { art: 'overpass' | 'ersatz', zeiten, gekappt } }
- */
-async function maerkteHolen(ort, radius) {
-  if (Date.now() >= overpassPause) {
-    try {
-      const antwort = await holen('karte', `${OVERPASS}?data=${encodeURIComponent(overpassAbfrage(ort, radius, OVERPASS_GRENZE))}`, { zeit: 7000 });
-      // Abbruch mit HTTP 200 („remark: runtime error …“) ist keine leere Gegend – weiter zur Ersatzsuche
-      if (overpassFehler(antwort)) throw new Error('Overpass hat die Abfrage abgebrochen');
-      return { antwort, quelle: { art: 'overpass', zeiten: true, gekappt: antwort.elements.length >= OVERPASS_GRENZE } };
-    } catch (e) {
-      if (e && e.ohneZustimmung) throw e;
-      overpassPause = Date.now() + 3 * 60000;
-    }
-  }
+const VORSPRUNG = 2500;                  // so lange darf Overpass allein antworten, bevor die Ersatzsuche daneben losläuft
+
+/** Weg 1 – Overpass: eine Anfrage, alles drin (Lage, Anschrift, Öffnungszeiten). */
+async function overpassHolen(ort, radius) {
+  const antwort = await holen('karte', `${OVERPASS}?data=${encodeURIComponent(overpassAbfrage(ort, radius, OVERPASS_GRENZE))}`, { zeit: 7000 });
+  // Abbruch mit HTTP 200 („remark: runtime error …“) ist keine leere Gegend, sondern ein Fehlschlag
+  if (overpassFehler(antwort)) throw new Error('Overpass hat die Abfrage abgebrochen');
+  return { antwort, quelle: { art: 'overpass', zeiten: true, gekappt: antwort.elements.length >= OVERPASS_GRENZE } };
+}
+
+/** Weg 2 – Ersatzsuche: Photon liefert die nächsten Märkte, Nominatim trägt Öffnungszeiten nach (fehlen sie, bleibt die Liste trotzdem). */
+async function ersatzHolen(ort, radius) {
   const roh = await holen('karte', photonMaerkteUrl(ort, radius), { zeit: 8000 });
   if (!roh || !Array.isArray(roh.features)) throw new Error('Photon antwortet ohne Liste');
   let elemente = elementeAusPhoton(roh), zeiten = true;
@@ -53,6 +47,33 @@ async function maerkteHolen(ort, radius) {
     catch (e) { if (e && e.ohneZustimmung) throw e; zeiten = false; }
   }
   return { antwort: { elements: elemente }, quelle: { art: 'ersatz', zeiten, gekappt: roh.features.length >= ERSATZ_GRENZE } };
+}
+
+/**
+ * Holt die Märkte auf zwei unabhängigen Wegen. Die kostenlose Overpass-API ist oft voll oder langsam; deshalb bekommt sie
+ * nur einen Vorsprung. Scheitert sie vorher oder ist der Vorsprung um, läuft die Ersatzsuche daneben los – wer zuerst ein
+ * Ergebnis hat, gewinnt. Einen Fehler gibt es erst, wenn beide Wege gescheitert sind.
+ * → { antwort: { elements }, quelle: { art: 'overpass' | 'ersatz', zeiten, gekappt } }
+ */
+function maerkteHolen(ort, radius) {
+  if (Date.now() < overpassPause) return ersatzHolen(ort, radius);
+  return new Promise((ja, nein) => {
+    let entschieden = false, ersatzLaeuft = false, overpassAus = false, ersatzFehler = null;
+    const gewinnt = (ergebnis) => { if (entschieden) return; entschieden = true; clearTimeout(uhr); ja(ergebnis); };
+    const scheitert = (fehler) => { if (entschieden) return; entschieden = true; clearTimeout(uhr); nein(fehler); };
+    const ersatzStarten = () => {
+      if (entschieden || ersatzLaeuft) return;
+      ersatzLaeuft = true;
+      ersatzHolen(ort, radius).then(gewinnt, (e) => { ersatzFehler = e || new Error('Ersatzsuche gescheitert'); if (overpassAus) scheitert(ersatzFehler); });
+    };
+    const uhr = setTimeout(ersatzStarten, VORSPRUNG);
+    overpassHolen(ort, radius).then(gewinnt, (e) => {
+      if (e && e.ohneZustimmung) { scheitert(e); return; }
+      overpassAus = true;
+      overpassPause = Date.now() + 3 * 60000;
+      if (ersatzFehler) scheitert(ersatzFehler); else ersatzStarten();
+    });
+  });
 }
 
 // ───────── Beispiel: eine erfundene Stadt, ganz ohne Netz ─────────

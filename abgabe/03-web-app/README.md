@@ -37,11 +37,11 @@ Ein einziger eingesprochener Prompt hat die Richtung vorgegeben, ein kurzer Nach
 
 Ein zweiter Auftrag kam am Tag danach: eigene Rezepte über eine Eingabemaske und 101 statt 36 Sorten. Sechs Agenten haben 65 weitere Rezepte geschrieben, zwei haben sie gegengelesen, zwei haben Fotos gesucht. Für 19 Sorten gab es kein frei lizenziertes Foto ohne Menschen und Marken. Die KI ließ dafür zuerst Zeichnungen anfertigen; der Nutzer lehnte sie ab, weil er nur realistische Bilder will. Daraufhin schrieb die KI eine Auftragsdatei mit einem Bildprompt je Sorte, und ChatGPT erzeugte die 19 Bilder; in der App sind sie als „KI-Bild“ gekennzeichnet. Die Eingabemaske hat ein Agent nach einem Vertrag der Leitung gebaut; ein Review fand 23 Schwachstellen (vor allem: Die App darf nie „passt“ sagen, wenn ihr Angaben fehlen), die behoben und mit Tests abgesichert sind.
 
-Beim Test am Handy meldete der Nutzer, die Marktsuche zeige nur „Der Kartendienst ist gerade überlastet“. Die kostenlose Overpass-API war voll, und die App kannte keinen zweiten Weg. Jetzt springt bei einem Ausfall eine Ersatzsuche ein (Photon für die Märkte, Nominatim für die Öffnungszeiten); der Standort wird zuerst genau über GPS bestimmt, sonst grob über WLAN und Funkzelle.
+Beim Test am Handy meldete der Nutzer, die Marktsuche zeige nur „Der Kartendienst ist gerade überlastet“. Die kostenlose Overpass-API war voll, und die App kannte keinen zweiten Weg. Jetzt springt eine Ersatzsuche ein, sobald Overpass ausfällt oder länger als 2,5 Sekunden braucht (Photon für die Märkte, Nominatim für die Öffnungszeiten); der Standort wird zuerst genau über GPS bestimmt, sonst grob über WLAN und Funkzelle.
 
 Der Nutzer hatte ein Budget je Fünf-Stunden-Fenster vorgegeben. Die KI hat ihren Verbrauch selbst gemessen, rechtzeitig pausiert und sich per Wecker für das nächste Fenster selbst geweckt.
 
-Stand der Prüfung: 1.419 Tests des Rechenkerns grün, 101 Rezepte ohne Fehler im Prüfer, 216 Seitenaufrufe ohne Befund (mit axe-core, WCAG 2.2 AA), Tastaturprüfung ohne Befund, die Marktsuche in 16 Fällen mit nachgestelltem Standort und gezielt gestörten Diensten ohne Befund. Nicht automatisch prüfbar sind Kamera, der Standort eines echten Geräts, Vorlesen, Ton und Sprachbefehle – die brauchen ein echtes Gerät.
+Stand der Prüfung: 1.419 Tests des Rechenkerns grün, 101 Rezepte ohne Fehler im Prüfer, 216 Seitenaufrufe ohne Befund (mit axe-core, WCAG 2.2 AA), Tastaturprüfung ohne Befund, die Marktsuche in 17 Fällen mit nachgestelltem Standort und gezielt gestörten Diensten ohne Befund. Nicht automatisch prüfbar sind Kamera, der Standort eines echten Geräts, Vorlesen, Ton und Sprachbefehle – die brauchen ein echtes Gerät.
 
 ## Vor dem Posten prüfen
 
