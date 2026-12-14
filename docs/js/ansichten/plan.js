@@ -14,7 +14,7 @@ import { bewerten, STUFEN } from '../rechnen/eignung.js';
 import { glaetten } from '../rechnen/kennzahlen.js';
 import {
   saison, kalender, tagesablauf, alsIcs, vorschlaege, kennwerte, gueltig, tagNr, datumText, datumKurz, nochText, uhrzeit,
-  plusTage, WOCHENTAGE,
+  plusTage, wochentag, WOCHENTAGE, WOCHENTAGE_KURZ,
 } from '../rechnen/backplan.js';
 import { figur } from '../teile/kruemel.js';
 
@@ -336,7 +336,7 @@ function diagrammHtml(a) {
   return html`<figure class="bp-diagramm" aria-labelledby="bp-dia-t">
     <h3 class="bp-klein-titel" id="bp-dia-t">Auf einen Blick</h3>
     <div class="bp-dia" role="img" aria-label="${text}" style="--stunden:${spanne / 60}">
-      <div class="bp-dia-achse">${stunden.map((t, i) => html`<span${i % 2 && i < stunden.length - 1 ? roh(' class="bp-dia-zwischen"') : ''} style="--l:${pct(t)}">${uhrzeit(t).slice(0, 2)}<span class="bp-dia-uhr"> Uhr</span></span>`)}</div>
+      <div class="bp-dia-achse">${stunden.map((t, i) => html`<span${i % 2 ? roh(' class="bp-dia-zwischen"') : ''} style="--l:${pct(t)}">${uhrzeit(t).slice(0, 2)}<span class="bp-dia-uhr"> Uhr</span></span>`)}</div>
       <div class="bp-dia-spur"><span class="bp-dia-name">${icon('haende')} Arbeit</span><div class="bp-dia-bahn">${a.bloecke.filter((b) => b.art === 'arbeit').map((b) => blk(b))}</div></div>
       <div class="bp-dia-spur"><span class="bp-dia-name">${icon('sanduhr')} Ruhe</span><div class="bp-dia-bahn" style="--zeilen:${Math.max(1, zeilen.length)}">${zeilen.map((liste, z) => liste.map((b) => blk(b, z)))}</div></div>
       <div class="bp-dia-spur"><span class="bp-dia-name">${icon('flamme')} Ofen</span><div class="bp-dia-bahn">${a.bloecke.filter((b) => b.art === 'ofen' || b.art === 'vorheizen').map((b) => blk(b))}</div></div>
@@ -382,7 +382,7 @@ function ablaufHtml(L) {
   return html`<div class="abschnitt-kopf bp-abschnitt-kopf"><h2 id="bp-ab-t">Tagesablauf: ${datumText(tag.datum)}</h2>
       <button type="button" class="knopf nicht-drucken" data-tun="drucken" data-fokus="drucken">${icon('drucken')} Drucken</button></div>
     <div class="bp-ablauf-wahl nicht-drucken">
-      <div class="feld"><label for="bp-ab-tag">Backtag</label><select class="auswahl" id="bp-ab-tag" data-fokus="ab-tag">${tage.map((t) => html`<option value="${t.datum}"${t.datum === tag.datum ? SEL : ''}>${datumText(t.datum)}${t.eintraege.length ? ` – ${t.eintraege.length === 1 ? '1 Sorte' : `${t.eintraege.length} Sorten`}` : ' – Teig ansetzen'}</option>`)}</select></div>
+      <div class="feld"><label for="bp-ab-tag">Backtag</label><select class="auswahl" id="bp-ab-tag" data-fokus="ab-tag">${tage.map((t) => html`<option value="${t.datum}"${t.datum === tag.datum ? SEL : ''}>${WOCHENTAGE_KURZ[wochentag(t.datum)]} ${datumKurz(t.datum)}${t.eintraege.length ? ` – ${t.eintraege.length === 1 ? '1 Sorte' : `${t.eintraege.length} Sorten`}` : ' – Teig ansetzen'}</option>`)}</select></div>
       <div class="feld"><label for="bp-ab-beginn">Beginn</label><input class="eingabe" type="time" step="300" id="bp-ab-beginn" data-fokus="ab-beginn" value="${L.pl.start || '09:00'}"></div>
     </div>
     <p class="hinweis bp-ungefaehr">${icon('info')}<span><strong>Ungefähr:</strong> eine ehrliche Schätzung aus den Zeiten der Rezepte, für eine Person und einen Ofen${L.e.ofen === 'umluft' ? ` mit ${L.e.blecheGleichzeitig} Blechen zugleich, wo das Rezept es erlaubt` : ''}. Teig, Ofen und Küche sind überall ein wenig anders.</span></p>
