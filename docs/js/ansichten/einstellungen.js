@@ -283,7 +283,7 @@ function diensteHtml() {
   return html`${Object.entries(DIENSTE).map(([g, d]) => html`<div class="es-zeile es-dienst" data-such="${glatt(`${d.name} ${d.wozu} ${d.anbieter.map((a) => `${a.name} ${a.zweck} ${a.ort}`).join(' ')} einwilligung datenschutz extern`)}">
       <label class="schalter es-schalter" for="es-ext-${g}">
         <span class="schalter-text"><span class="es-name" id="es-ext-${g}-n">${d.name}</span><small id="es-ext-${g}-t">${d.wozu}</small></span>
-        <input type="checkbox" role="switch" id="es-ext-${g}" data-extern="${g}" aria-labelledby="es-ext-${g}-n" aria-describedby="es-ext-${g}-t es-ext-${g}-a"${einst(`extern.${g}`) === true ? html` checked` : ''}>
+        <input type="checkbox" role="switch" id="es-ext-${g}" data-extern="${g}" aria-labelledby="es-ext-${g}-n" aria-describedby="es-ext-${g}-t es-ext-${g}-a"${erlaubt(g) ? html` checked` : ''}>
       </label>
       <div class="es-anbieter" id="es-ext-${g}-a"><p class="es-anbieter-titel">Dann geht eine Anfrage an:</p>
         <ul>${d.anbieter.map((a) => html`<li><strong>${a.name}</strong> – ${a.zweck} <span class="leise">(${a.ort})</span></li>`)}</ul></div>
@@ -388,7 +388,7 @@ export async function zeigen(ort, { frage = {} } = {}) {
       if (i.value !== soll) i.value = soll;
       reglerAnzeigen(i);
     }
-    for (const i of $$('[data-extern]', ort)) i.checked = !!(e.extern && e.extern[i.dataset.extern] === true);
+    for (const i of $$('[data-extern]', ort)) i.checked = erlaubt(i.dataset.extern);
     $('#es-lautstaerke', ort).disabled = e.ton === false;
     $('#es-blecheGleichzeitig', ort).disabled = e.ofen !== 'umluft';
     const gross = Number(e.schriftgroesse) || 100;

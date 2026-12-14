@@ -5,6 +5,7 @@ import {
   entfernung, peilung, richtung, entfernungText, fussweg, runden, projizieren, entzerren, ringe,
   ostersonntag, feiertage, istFeiertag, oeffnungLesen, oeffnungStatus, oeffnungDeutsch, uhrText,
   ketteZuordnen, anschrift, overpassAbfrage, maerkteAusOverpass, overpassFehler, photonAuswerten, osmLink, routeLink,
+  photonMaerkteUrl, elementeAusPhoton, nominatimUrl, mitNominatim, ERSATZ_GRENZE, googleRouteLink, googleSuchLink, osmSuchLink,
 } from '../../docs/js/rechnen/geo.js';
 
 const nah = (a, b, d, text) => assert.ok(Math.abs(a - b) <= d, `${text || ''} ${a} ≉ ${b}`);
@@ -152,6 +153,81 @@ describe('Märkte', () => {
     const q = overpassAbfrage({ lat: 50.123456, lon: 10.456789 }, 2000);
     assert.ok(q.includes('around:2000,50.123,10.457')); assert.ok(q.includes('"shop"="supermarket"')); assert.ok(q.includes('out tags center'));
     assert.ok(!q.includes('50.1234'));
+  });
+  test('Overpass-Abfrage holt genug Elemente: Overpass sortiert nach Kennung, nicht nach Entfernung', () => {
+    const grenze = Number(/out tags center (\d+);$/.exec(overpassAbfrage({ lat: 50, lon: 10 }, 5000))[1]);
+    assert.ok(grenze >= 500, `Grenze ${grenze} ist zu knapp für eine Großstadt im 5-km-Umkreis`);
+    assert.ok(overpassAbfrage({ lat: 50, lon: 10 }, 1000, 77).endsWith('out tags center 77;'));
+  });
+
+  // ───────── Ersatzweg: Photon liefert die Märkte, Nominatim die Öffnungszeiten ─────────
+  const photonAntwort = { features: [
+    { geometry: { coordinates: [10.001, 50.001] }, properties: { osm_type: 'N', osm_id: 11, osm_key: 'shop', osm_value: 'supermarket', name: 'REWE City', street: 'Marktplatz', housenumber: '4', postcode: '12345', city: 'Musterstadt' } },
+    { geometry: { coordinates: [10.004, 50.002] }, properties: { osm_type: 'W', osm_id: '22', osm_key: 'shop', osm_value: 'supermarket', name: 'Lidl' } },
+    { geometry: { coordinates: [10.002, 50.0] }, properties: { osm_type: 'N', osm_id: 33, osm_key: 'shop', osm_value: 'bakery', name: 'Bäckerei' } },            // falsche Art
+    { geometry: { coordinates: [200, 50] }, properties: { osm_type: 'N', osm_id: 44, osm_key: 'shop', osm_value: 'supermarket', name: 'falsche Länge' } },
+    { geometry: { coordinates: [10, 50] }, properties: { osm_type: 'X', osm_id: 55, osm_key: 'shop', osm_value: 'supermarket', name: 'falscher Typ' } },
+    { geometry: { coordinates: [10, 50] }, properties: { osm_type: 'N', osm_id: '6a', osm_key: 'shop', osm_value: 'supermarket', name: 'falsche Kennung' } },
+    null, 7,
+  ] };
+  test('Ersatzsuche: Adresse rundet den Standort, rechnet den Umkreis in Kilometer und verlangt Supermärkte', () => {
+    const u = new URL(photonMaerkteUrl({ lat: 50.123456, lon: 10.456789 }, 2000));
+    assert.equal(u.origin + u.pathname, 'https://photon.komoot.io/reverse');
+    assert.equal(u.searchParams.get('lat'), '50.123'); assert.equal(u.searchParams.get('lon'), '10.457');
+    assert.equal(u.searchParams.get('radius'), '2'); assert.equal(u.searchParams.get('osm_tag'), 'shop:supermarket');
+    assert.equal(u.searchParams.get('limit'), String(ERSATZ_GRENZE));
+    assert.equal(new URL(photonMaerkteUrl({ lat: 50, lon: 10 }, 1000)).searchParams.get('radius'), '1');
+    assert.equal(new URL(photonMaerkteUrl({ lat: 50, lon: 10 }, 5000)).searchParams.get('radius'), '5');
+  });
+  test('Ersatzsuche: Photon-Treffer werden zu Elementen in der Form von Overpass, Fremdes fällt weg', () => {
+    const e = elementeAusPhoton(photonAntwort);
+    assert.deepEqual(e.map((x) => `${x.type}-${x.id}`), ['node-11', 'way-22']);
+    assert.deepEqual(e[0].tags, { shop: 'supermarket', name: 'REWE City', 'addr:street': 'Marktplatz', 'addr:housenumber': '4', 'addr:postcode': '12345', 'addr:city': 'Musterstadt' });
+    assert.equal(e[0].lat, 50.001); assert.equal(e[0].lon, 10.001);
+    assert.ok(e.every((x) => x.ohneZeiten === true), 'Photon kennt keine Öffnungszeiten');
+    assert.deepEqual(elementeAusPhoton(null), []); assert.deepEqual(elementeAusPhoton({ features: 'abc' }), []);
+  });
+  test('Ersatzsuche: ohne Nominatim heißt es „nicht abrufbar“ statt „nicht eingetragen“', () => {
+    const m = maerkteAusOverpass({ elements: elementeAusPhoton(photonAntwort) }, { lat: 50, lon: 10 });
+    assert.equal(m.length, 2);
+    assert.equal(m[0].name, 'REWE City'); assert.equal(m[0].kette, 'rewe'); assert.equal(m[0].adresse, 'Marktplatz 4, 12345 Musterstadt');
+    assert.ok(m.every((x) => x.ohneZeiten === true && x.oeffnung === null));
+    assert.ok(m[0].entfernung < m[1].entfernung);
+    // die gewohnte Overpass-Antwort trägt den Vermerk nicht
+    assert.equal(maerkteAusOverpass({ elements: [{ type: 'node', id: 1, lat: 50.001, lon: 10, tags: { name: 'Aldi' } }] }, { lat: 50, lon: 10 })[0].ohneZeiten, false);
+  });
+  test('Ersatzsuche: Nominatim-Adresse nennt die Kennungen, höchstens 50, und verträgt Unsinn', () => {
+    const e = elementeAusPhoton(photonAntwort);
+    assert.equal(nominatimUrl(e), 'https://nominatim.openstreetmap.org/lookup?format=json&extratags=1&addressdetails=0&osm_ids=N11,W22');
+    assert.equal(nominatimUrl([]), null); assert.equal(nominatimUrl(null), null);
+    assert.equal(nominatimUrl([{ type: 'node', id: '1; DROP' }, { type: 'bogus', id: 2 }, null]), null);
+    const viele = Array.from({ length: 80 }, (_, i) => ({ type: 'node', id: i + 1 }));
+    assert.equal(new URL(nominatimUrl(viele)).searchParams.get('osm_ids').split(',').length, ERSATZ_GRENZE);
+  });
+  test('Ersatzsuche: Nominatim trägt Öffnungszeiten nach – nur für Märkte, die es kennt', () => {
+    const e = elementeAusPhoton(photonAntwort);
+    const voll = mitNominatim(e, [
+      { osm_type: 'node', osm_id: 11, extratags: { opening_hours: 'Mo-Sa 07:00-22:00', wheelchair: 'yes', website: 'https://example.org', organic: 'only' } },
+      { osm_type: 'relation', osm_id: 22, extratags: { opening_hours: 'Mo-Su 00:00-24:00' } },       // gleiche Nummer, anderer Typ
+      { osm_type: 'bogus', osm_id: 22 }, null, 'x',
+    ]);
+    assert.equal(voll[0].tags.opening_hours, 'Mo-Sa 07:00-22:00'); assert.equal(voll[0].tags.wheelchair, 'yes');
+    assert.equal(voll[0].tags.website, undefined, 'nur bekannte Felder übernehmen');
+    assert.equal(voll[0].ohneZeiten, false);
+    assert.equal(voll[1].ohneZeiten, true, 'der Weg 22 ist Nominatim unbekannt');
+    assert.equal(e[0].ohneZeiten, true, 'die übergebene Liste bleibt unverändert'); assert.equal(e[0].tags.opening_hours, undefined);
+    const m = maerkteAusOverpass({ elements: voll }, { lat: 50, lon: 10 });
+    assert.equal(m[0].oeffnung, 'Mo-Sa 07:00-22:00'); assert.equal(m[0].rollstuhl, 'ja'); assert.equal(m[0].bio, true); assert.equal(m[0].ohneZeiten, false);
+    assert.equal(m[1].ohneZeiten, true);
+    // Nominatim kennt den Markt, aber dort stehen keine Öffnungszeiten: Dann fehlen sie wirklich
+    const leer = mitNominatim(e, [{ osm_type: 'way', osm_id: '22', extratags: null }]);
+    assert.equal(leer[1].ohneZeiten, false); assert.equal(leer[1].tags.opening_hours, undefined);
+    assert.deepEqual(mitNominatim(e, { fehler: 1 }), e);
+  });
+  test('Links nach draußen: Google Maps bekommt nur das Ziel bzw. den gerundeten Suchort', () => {
+    assert.equal(googleRouteLink({ lat: 50.12345, lon: 10.54321 }), 'https://www.google.com/maps/dir/?api=1&destination=50.12345%2C10.54321');
+    assert.equal(googleSuchLink({ lat: 50.123456, lon: 10.456789 }), 'https://www.google.com/maps/search/Supermarkt/@50.123,10.457,14z');
+    assert.equal(osmSuchLink({ lat: 50.123456, lon: 10.456789 }), 'https://www.openstreetmap.org/search?query=Supermarkt#map=15/50.123/10.457');
   });
   test('Overpass-Antwort: sortiert, mit Mittelpunkt, Doppelungen zusammengefasst', () => {
     const ort = { lat: 50, lon: 10 };

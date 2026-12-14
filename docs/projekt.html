@@ -53,6 +53,7 @@ section{padding-block:3.5rem}
 section + section{border-top:1px solid var(--linie)}
 h2{font:600 clamp(1.6rem,3.6vw,2.3rem)/1.15 "Fraunces",Georgia,serif;margin:.3rem 0 .6rem;color:var(--tanne-tief)}
 h3{font:600 1.25rem/1.25 "Fraunces",Georgia,serif;margin:0 0 .4rem;color:var(--tanne-tief)}
+h3.zwischen{margin-top:2.5rem}
 .intro{max-width:46rem;color:var(--tinte-2);font-size:1.05rem;margin:0}
 .raster{display:grid;gap:1.25rem;margin-top:1.75rem}
 .r2{grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
@@ -168,6 +169,7 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
       <ul>
         <li>Claude Code in VS Code, Modell Claude Fable 5.2 als Leitung</li>
         <li><span data-z="agenten">36</span> Agenten mit Claude Sonnet 5.5 und Claude Opus 5.5, nie mehr als vier gleichzeitig</li>
+        <li>ChatGPT (OpenAI, Desktop-App mit Codex) für 19 Rezeptbilder, in der App als „KI-Bild“ gekennzeichnet</li>
         <li>reines HTML, CSS und JavaScript – kein Framework, kein Build-Schritt</li>
         <li>Node.js und Microsoft Edge im kopflosen Betrieb für Tests, axe-core für die Barriere-Prüfung</li>
         <li>GitHub Pages zum Ausliefern</li>
@@ -186,7 +188,7 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
   <h2>Ein Rezept ist eine Rechnung</h2>
   <p class="intro">In Krümelwerk steht in keinem Rezept ein ausgerechneter Wert. Jedes Rezept nennt nur Zutaten und Mengen für eine Grundmenge. Alles andere entsteht daraus: die Mengen für jede Stückzahl, die Zahlen mitten in den Schritt-Texten, Nährwerte, Allergene, Broteinheiten, Bleche, Kosten, Einkaufsliste und der Zeitplan für den Backtag. Deshalb stimmt die Rechnung für 20 Stück genauso wie für 1000.</p>
   <ul class="zahlen">
-    <li><b>101</b>Rezepte</li>
+    <li><b>101</b>Rezepte mit Bild</li>
     <li><b>31</b>Länder</li>
     <li><b>122</b>Zutaten mit Nährwerten</li>
     <li><b>17</b>Gesundheitsprofile</li>
@@ -304,7 +306,7 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
     <div class="karte">
       <h3>So wurde geprüft</h3>
       <ul class="haken">
-        <li><b>1.412 Tests</b> für den Rechenkern: Mengen, Nährwerte, Eignung, Einkauf, Kosten, Backplan, eigene Rezepte.</li>
+        <li><b>1.419 Tests</b> für den Rechenkern: Mengen, Nährwerte, Eignung, Einkauf, Kosten, Backplan, eigene Rezepte.</li>
         <li><b>Rezeptprüfer:</b> Felder, Platzhalter, Teigbilanz – 101 Rezepte ohne Fehler.</li>
         <li><b>Rundgang:</b> 36 Adressen in sechs Varianten (Desktop, Handy, dunkel, Kontrast, Schrift 160 %, 320 Pixel) – 216 Seitenaufrufe ohne Befund, mit axe-core.</li>
         <li><b>Tastaturprüfung:</b> 34 Prüfungen von Sprunglink bis Eingabemaske.</li>
@@ -326,14 +328,14 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
 <section id="entstehung"><div class="innen">
   <p class="ober">KI-Einsatz</p>
   <h2>So ist es entstanden</h2>
-  <p class="intro">Die App wurde vollständig mit Claude Code gebaut. Der Nutzer hat die Richtung eingesprochen und der KI das Feld überlassen; die Zahlen unten kommen direkt aus den Sitzungsprotokollen.</p>
+  <p class="intro">Die App wurde mit Claude Code gebaut; 19 Rezeptbilder hat ChatGPT beigesteuert. Der Nutzer hat die Richtung eingesprochen und der KI das Feld überlassen; die Zahlen unten kommen direkt aus den Sitzungsprotokollen.</p>
   <ul class="zahlen">
-    <li><b data-z="prompts">8</b>Eingaben des Nutzers</li>
+    <li><b data-z="prompts">9</b>Eingaben des Nutzers</li>
     <li><b data-z="agenten">36</b>Agenten</li>
-    <li><b data-z="anfragen">3.065</b>Anfragen an die KI</li>
-    <li><b data-z="werkzeuge">4.280</b>Werkzeugaufrufe</li>
-    <li><b data-z="ausgabe">6,5 Mio.</b>Token geschrieben</li>
-    <li><b data-z="kosten">409 $</b>rechnerische Kosten</li>
+    <li><b data-z="anfragen">3.128</b>Anfragen an die KI</li>
+    <li><b data-z="werkzeuge">4.359</b>Werkzeugaufrufe</li>
+    <li><b data-z="ausgabe">6,6 Mio.</b>Token geschrieben</li>
+    <li><b data-z="kosten">422 $</b>rechnerische Kosten</li>
   </ul>
   <ol class="schritte">
     <li><b>Ein Prompt</b>Am 13. Dezember um 19:16 Uhr spricht der Nutzer seinen Auftrag ein: eine professionelle Plätzchen-App mit Rechner, Einkaufsliste, Wecker, Gesundheitsfiltern, Maskottchen und Barrierefreiheit. Ein Nachtrag erlaubt Agenten, höchstens vier gleichzeitig.</li>
@@ -342,7 +344,8 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
     <li><b>Rezepte</b>Drei Agenten schreiben je zwölf Rezepte nach dem Handbuch, zwei Lektorate lesen gegen. Ein Prüfer rechnet bei jedem Rezept nach, ob Teigmenge, Stückzahl und Platzhalter zusammenpassen.</li>
     <li><b>Ansichten</b>Start, Rezept, Backmodus, Wecker und Krümel baut die Leitung; Einkauf, Märkte, Ofen, Familie, Backplan, Einstellungen und die Rechtstexte entstehen parallel bei Agenten.</li>
     <li><b>Code-Review und Prüfung</b>Vier Agenten lesen den ganzen Code gegen und beheben mehrere Dutzend Fehler. Danach läuft jede Ansicht im kopflosen Edge durch sechs Varianten, bis es keinen Befund mehr gibt.</li>
-    <li><b>Zweiter Auftrag</b>Am Tag danach wünscht sich der Nutzer eigene Rezepte und 101 statt 36 Sorten. Sechs Agenten schreiben 65 weitere Rezepte, zwei lesen gegen, zwei suchen Fotos. Für 19 Sorten findet sich kein freies Foto; gezeichnete Ersatzbilder lehnt der Nutzer ab, er will nur realistische Bilder. Die Eingabemaske baut ein Agent nach einem Vertrag der Leitung. Ein Review findet 23 Schwachstellen – allen voran: Die App darf nie „passt“ sagen, wenn ihr Angaben fehlen. Sie sind behoben und mit Tests abgesichert.</li>
+    <li><b>Zweiter Auftrag</b>Am Tag danach wünscht sich der Nutzer eigene Rezepte und 101 statt 36 Sorten. Sechs Agenten schreiben 65 weitere Rezepte, zwei lesen gegen, zwei suchen Fotos. Für 19 Sorten findet sich kein freies Foto; gezeichnete Ersatzbilder lehnt der Nutzer ab, er will nur realistische Bilder. Claude schreibt daraufhin eine Auftragsdatei mit einem Bildprompt je Sorte, ChatGPT erzeugt die 19 Bilder; in der App tragen sie das Kennzeichen „KI-Bild“. Die Eingabemaske baut ein Agent nach einem Vertrag der Leitung. Ein Review findet 23 Schwachstellen – allen voran: Die App darf nie „passt“ sagen, wenn ihr Angaben fehlen. Sie sind behoben und mit Tests abgesichert.</li>
+    <li><b>Nachbessern nach dem Test des Nutzers</b>Am Handy zeigt die Marktsuche nur „Der Kartendienst ist gerade überlastet“. Die Ursache: Die kostenlose Overpass-API war voll, und die App kannte keinen zweiten Weg. Jetzt springt bei einem Ausfall eine Ersatzsuche ein (Photon für die Märkte, Nominatim für die Öffnungszeiten), und der Standort wird zuerst genau über GPS bestimmt, sonst grob über WLAN und Funkzelle. Geprüft ist das in 16 Fällen mit nachgestelltem Standort und gezielt gestörten Diensten.</li>
     <li><b>Haushalten</b>Der Nutzer hatte ein Budget je Fünf-Stunden-Fenster vorgegeben. Die KI hat ihren Verbrauch selbst gemessen, rechtzeitig pausiert und sich per Wecker für das nächste Fenster selbst geweckt.</li>
   </ol>
   <div class="tabelle" tabindex="0" role="region" aria-labelledby="kosten-titel">
@@ -353,6 +356,17 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
     </table>
   </div>
   <p class="klein">„Kosten“ ist der Listenpreis der Anthropic-API für genau diesen Verbrauch. Gearbeitet wurde in Claude Code über das Abo des Nutzers; der Betrag zeigt, was dieselbe Arbeit über die API gekostet hätte.</p>
+  <h3 id="chatgpt" class="zwischen">Zweite KI: ChatGPT für 19 Rezeptbilder</h3>
+  <p>Für 19 Sorten gab es kein frei lizenziertes Foto ohne Menschen und Marken. Claude hat dafür eine Auftragsdatei mit einem Bildprompt je Sorte geschrieben; der Nutzer hat sie der ChatGPT-Desktop-App (Codex) von OpenAI übergeben. Die Zahlen hat ChatGPT selbst aus seinem Sitzungsprotokoll ausgewertet. In den Zahlen oben sind sie nicht enthalten.</p>
+  <ul class="zahlen">
+    <li><b>1</b>Arbeitsauftrag des Nutzers</li>
+    <li><b>1</b>Agent, keine Unteragenten</li>
+    <li><b>81</b>Anfragen an die KI</li>
+    <li><b>104</b>Werkzeugaufrufe</li>
+    <li><b>3.767</b>Token geschrieben</li>
+    <li><b>0,64 $</b>rechnerische Kosten ohne die Bilder</li>
+  </ul>
+  <p class="klein">Modell: GPT-6.2 Sol für Steuerung und Bildprüfung; die Bilder entstanden mit dem in Codex eingebauten Bildgenerator. Von den 81 Anfragen gingen 46 an das Sprachmodell und 35 an den Bildgenerator: 19 Bilder und 16 Wiederholungen. Ein- und Ausgabe zusammen ergaben 3,4 Mio. Token, davon 3,26 Mio. aus dem Zwischenspeicher. Was die 35 Bildaufrufe kosten, lässt sich aus dem Protokoll nicht berechnen; sie fehlen in den 0,64 $. Die <a href="https://github.com/zappelmann-sketch/kruemelwerk/blob/main/abgabe/03-web-app/ki-nachweis/chatgpt-plaetzchenbilder.md">Auswertung im Wortlaut</a> liegt im Repository.</p>
 </div></section>
 
 <section id="prompts"><div class="innen">
@@ -384,8 +398,8 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
         <li>Symbole: Lucide (ISC-Lizenz), dazu eigene Küchen-Symbole</li>
         <li>QR-Code: qrcode-generator von Kazuhiko Arase (MIT-Lizenz)</li>
         <li>Schriften Fraunces, Inter und Atkinson Hyperlegible (SIL Open Font License 1.1)</li>
-        <li>Fotos: frei lizenziert, überwiegend von Wikimedia Commons, ohne Menschen; Urheber und Lizenz stehen bei jedem Bild</li>
-        <li>Dienste nach Zustimmung: Photon, Overpass (OpenStreetMap), Open Food Facts, Open Prices</li>
+        <li>Bilder: 82 frei lizenzierte Fotos, überwiegend von Wikimedia Commons, ohne Menschen; Urheber und Lizenz stehen bei jedem Bild. Für 19 Sorten ohne freies Foto: mit ChatGPT erzeugte Bilder, in der App als „KI-Bild“ gekennzeichnet</li>
+        <li>Dienste nach Zustimmung: Overpass, Photon und Nominatim (OpenStreetMap), Open Food Facts, Open Prices</li>
         <li>Preise sind Richtpreise aus eigener Recherche, keine Tagespreise der genannten Händler</li>
       </ul>
       <ul class="links"><li><a href="index.html#/bildnachweise">Alle Bildnachweise</a></li><li><a href="https://github.com/zappelmann-sketch/kruemelwerk">Quelltext auf GitHub</a></li></ul>

@@ -20,11 +20,13 @@ Der Abgabe-Post braucht zwingend ein Ergebnis und einen KI-Nachweis. Beides steh
 - Dasselbe als Bild für den Post: [discord-bild-2-ki-nachweis.jpg](discord-bild-2-ki-nachweis.jpg); die Tabelle der Agenten als Bild: [ki-nachweis/agenten.jpg](ki-nachweis/agenten.jpg)
 - Der erste Prompt im Wortlaut: [prompts.md](prompts.md)
 - Verbrauch und rechnerische Kosten: [kosten.md](kosten.md)
+- Zweite KI: 19 Rezeptbilder stammen von ChatGPT (OpenAI). Dessen eigene Auswertung mit Modell, Anfragen, Token und Kosten: [ki-nachweis/chatgpt-plaetzchenbilder.md](ki-nachweis/chatgpt-plaetzchenbilder.md); dieselben Zahlen stehen im KI-Nachweis und auf der Projektseite
 
 ## Freiwillig – Werkzeuge
 
 - Claude Code in VS Code, Modell Claude Fable 5.2 als Leitung
 - 36 Agenten, nie mehr als vier gleichzeitig: Claude Sonnet 5.5 für Recherche, Bildsuche, Tests und Rechtstexte, Claude Opus 5.5 für Rezepte, Lektorat, Ansichten und die Code-Reviews
+- ChatGPT (OpenAI, Desktop-App mit Codex; Modell GPT-6.2 Sol und der eingebaute Bildgenerator) für 19 Rezeptbilder
 - reines HTML, CSS und JavaScript als ES-Module – kein Framework, kein Build-Schritt; als einzige Bibliothek ein QR-Code-Generator
 - Node.js und Microsoft Edge im kopflosen Betrieb für die automatischen Prüfungen, axe-core für die Barriere-Prüfung
 - GitHub Pages zum Ausliefern
@@ -33,11 +35,13 @@ Der Abgabe-Post braucht zwingend ein Ergebnis und einen KI-Nachweis. Beides steh
 
 Ein einziger eingesprochener Prompt hat die Richtung vorgegeben, ein kurzer Nachtrag hat Agenten erlaubt. Die KI hat zuerst recherchieren lassen (frei lizenzierte Fotos ohne Menschen, Richtpreise, Nährwerte und Allergene, Liefer- und Ofendienste), dann als Leitung das Fundament, den Rechenkern und ein Handbuch geschrieben. Drei Agenten haben nach dem Handbuch je zwölf Rezepte geschrieben, zwei Lektorate haben gegengelesen, und ein Prüfer rechnet bei jedem Rezept die Teigbilanz nach. Die Ansichten entstanden parallel bei der Leitung und bei Agenten. Zum Schluss haben vier Agenten den ganzen Code gegengelesen und mehrere Dutzend Fehler behoben; danach lief jede Ansicht im kopflosen Edge durch sechs Varianten (Desktop, Handy, dunkel, Kontrast, Schrift 160 %, 320 Pixel), bis es keinen Befund mehr gab.
 
-Ein zweiter Auftrag kam am Tag danach: eigene Rezepte über eine Eingabemaske und 101 statt 36 Sorten. Sechs Agenten haben 65 weitere Rezepte geschrieben, zwei haben sie gegengelesen, zwei haben Fotos gesucht. Für 19 Sorten gab es kein frei lizenziertes Foto ohne Menschen und Marken. Die KI ließ dafür zuerst Zeichnungen anfertigen; der Nutzer lehnte sie ab, weil er nur realistische Bilder will. Diese Sorten stehen deshalb bisher ohne Bild in der App. Die Eingabemaske hat ein Agent nach einem Vertrag der Leitung gebaut; ein Review fand 23 Schwachstellen (vor allem: Die App darf nie „passt“ sagen, wenn ihr Angaben fehlen), die behoben und mit Tests abgesichert sind.
+Ein zweiter Auftrag kam am Tag danach: eigene Rezepte über eine Eingabemaske und 101 statt 36 Sorten. Sechs Agenten haben 65 weitere Rezepte geschrieben, zwei haben sie gegengelesen, zwei haben Fotos gesucht. Für 19 Sorten gab es kein frei lizenziertes Foto ohne Menschen und Marken. Die KI ließ dafür zuerst Zeichnungen anfertigen; der Nutzer lehnte sie ab, weil er nur realistische Bilder will. Daraufhin schrieb die KI eine Auftragsdatei mit einem Bildprompt je Sorte, und ChatGPT erzeugte die 19 Bilder; in der App sind sie als „KI-Bild“ gekennzeichnet. Die Eingabemaske hat ein Agent nach einem Vertrag der Leitung gebaut; ein Review fand 23 Schwachstellen (vor allem: Die App darf nie „passt“ sagen, wenn ihr Angaben fehlen), die behoben und mit Tests abgesichert sind.
+
+Beim Test am Handy meldete der Nutzer, die Marktsuche zeige nur „Der Kartendienst ist gerade überlastet“. Die kostenlose Overpass-API war voll, und die App kannte keinen zweiten Weg. Jetzt springt bei einem Ausfall eine Ersatzsuche ein (Photon für die Märkte, Nominatim für die Öffnungszeiten); der Standort wird zuerst genau über GPS bestimmt, sonst grob über WLAN und Funkzelle.
 
 Der Nutzer hatte ein Budget je Fünf-Stunden-Fenster vorgegeben. Die KI hat ihren Verbrauch selbst gemessen, rechtzeitig pausiert und sich per Wecker für das nächste Fenster selbst geweckt.
 
-Stand der Prüfung: 1.412 Tests des Rechenkerns grün, 101 Rezepte ohne Fehler im Prüfer, 216 Seitenaufrufe ohne Befund (mit axe-core, WCAG 2.2 AA), Tastaturprüfung ohne Befund. Nicht automatisch prüfbar sind Kamera, Standort, Vorlesen, Ton und Sprachbefehle – die brauchen ein echtes Gerät.
+Stand der Prüfung: 1.419 Tests des Rechenkerns grün, 101 Rezepte ohne Fehler im Prüfer, 216 Seitenaufrufe ohne Befund (mit axe-core, WCAG 2.2 AA), Tastaturprüfung ohne Befund, die Marktsuche in 16 Fällen mit nachgestelltem Standort und gezielt gestörten Diensten ohne Befund. Nicht automatisch prüfbar sind Kamera, der Standort eines echten Geräts, Vorlesen, Ton und Sprachbefehle – die brauchen ein echtes Gerät.
 
 ## Vor dem Posten prüfen
 

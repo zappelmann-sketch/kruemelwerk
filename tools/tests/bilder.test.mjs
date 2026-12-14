@@ -11,15 +11,11 @@ const ordner = fileURLToPath(new URL('../../docs/bilder/rezepte/', import.meta.u
 const gibt = (name) => fs.existsSync(ordner + name);
 const eingebaut = REZEPTE.slice(0, EINGEBAUT);
 
-// Für diese Sorten gab es kein frei lizenziertes Foto ohne Menschen und Marken. Bis ihr Bild da ist, zeigt die App das
-// Plätzchen-Zeichen. Die Liste darf nur schrumpfen: Wer hier steht, hat kein Bild – und sonst fehlt keinem Rezept eines.
-const NOCH_OHNE_BILD = new Set([
-  'baerentatzen', 'schwaebische-butter-s', 'nougat-taler', 'nussstangen', 'zitronenherzen', 'schneefloeckchen', 'vanillebrezeln',
-  'schokoladenbrot', 'dattelmakronen', 'ochsenaugen', 'mandelsplitter', 'totenbeinli', 'ricciarelli', 'brutti-ma-buoni',
-  'berlinerkranser', 'soerur', 'jan-hagel', 'empire-biscuits', 'paprenjaci',
-]);
+// Stand 14.12.2026: Jedes eingebaute Rezept hat ein Bild – 82 Fotos und 19 mit KI erzeugte Bilder. Die Liste bleibt als
+// Ventil stehen: Kommt ein Rezept ohne Bild dazu, gehört seine Kennung hier hinein, bis das Bild da ist.
+const NOCH_OHNE_BILD = new Set([]);
 
-test('jedes Rezept hat ein Bild mit Nachweis und Alternativtext – bis auf die bekannte Lücke', () => {
+test('jedes Rezept hat ein Bild mit Nachweis und Alternativtext', () => {
   for (const r of eingebaut) {
     const b = BILDER[r.id];
     if (NOCH_OHNE_BILD.has(r.id)) {

@@ -19,7 +19,7 @@ Zum Ausprobieren: Zimtsterne öffnen, auf 250 Stück stellen, „Jetzt backen“
 <https://zappelmann-sketch.github.io/kruemelwerk/nachweis/protokoll.html>
 
 **3. Tools**
-Claude Code mit Claude Fable 5.2 als Leitung und 36 Agenten (Sonnet 5.5 und Opus 5.5). Reines HTML, CSS und JavaScript, kein Framework.
+Claude Code mit Claude Fable 5.2 als Leitung und 36 Agenten (Sonnet 5.5 und Opus 5.5), dazu ChatGPT für 19 Rezeptbilder. Reines HTML, CSS und JavaScript, kein Framework.
 
 **4. Vorgehen**
 Einen eingesprochenen Prompt rein; die KI recherchiert, schreibt Handbuch und Rechenkern, lässt Rezepte und Ansichten von Agenten bauen, macht Code-Reviews und prüft alles im kopflosen Browser. Ein zweiter Prompt brachte 65 weitere Rezepte und die Eingabemaske. Mehr dazu: <https://zappelmann-sketch.github.io/kruemelwerk/projekt.html>

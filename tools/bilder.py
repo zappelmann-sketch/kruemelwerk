@@ -109,7 +109,7 @@ def main():
                     farbe = mittelfarbe(z)
                     kacheln.append((ident, z.resize((400, 300), Image.LANCZOS)))
             nachweise[ident] = {
-                "ki": True, "titel": "KI-generiertes Bild", "urheber": k.get("werkzeug", "ChatGPT (OpenAI)"), "lizenz": "KI-generiert",
+                "ki": True, "titel": "KI-generiertes Bild", "urheber": k.get("werkzeug", "ChatGPT/Codex (OpenAI)"), "lizenz": "KI-generiert",
                 "lizenzUrl": "", "quelle": "", "aenderung": "zugeschnitten und verkleinert", "farbe": farbe, "alt": k["alt"],
             }
             print("ok", ident, "KI-Bild")

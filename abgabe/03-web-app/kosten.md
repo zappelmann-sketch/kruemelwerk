@@ -2,11 +2,11 @@
 
 Automatisch aus den Sitzungsprotokollen von Claude Code erzeugt (`node tools/protokoll.mjs`).
 
-Zeitraum: 13.12.2026, 19:16 bis 14.12.2026, 16:47 Uhr
+Zeitraum: 13.12.2026, 19:16 bis 14.12.2026, 19:46 Uhr
 
 | Wer | Modell | Anfragen | Eingabe | Cache geschrieben | Cache gelesen | Ausgabe | Kosten |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Leitung | Claude Fable 5.2 | 790 | 1.634 | 4.047.096 | 180.755.632 | 1.785.820 | 172,35 $ |
+| Leitung | Claude Fable 5.2 | 853 | 1.760 | 4.357.369 | 195.653.483 | 1.927.246 | 185,95 $ |
 | Agent „bilder“ | Claude Sonnet 5.5 | 95 | 190 | 191.019 | 12.142.173 | 40.976 | 2,10 $ |
 | Agent „preise“ | Claude Sonnet 5.5 | 51 | 102 | 236.222 | 7.719.533 | 64.223 | 2,00 $ |
 | Agent „gesundheit“ | Claude Sonnet 5.5 | 12 | 24 | 128.697 | 878.159 | 24.590 | 0,66 $ |
@@ -43,7 +43,7 @@ Zeitraum: 13.12.2026, 19:16 bis 14.12.2026, 16:47 Uhr
 | Agent „lektor-c“ | Claude Opus 5.5 | 31 | 62 | 269.509 | 4.744.388 | 61.731 | 3,53 $ |
 | Agent „lektor-d“ | Claude Opus 5.5 | 44 | 88 | 271.814 | 6.696.661 | 66.971 | 4,04 $ |
 | Agent „zeichner“ | Claude Opus 5.5 | 42 | 86 | 386.708 | 9.656.304 | 191.833 | 7,70 $ |
-| **Summe** | | **3.065** | **6.274** | **18.263.820** | **611.394.643** | **6.455.167** | **408,55 $** |
+| **Summe** | | **3.128** | **6.400** | **18.574.093** | **626.292.494** | **6.596.593** | **422,15 $** |
 
 Alle Zahlen sind Token. „Kosten“ ist der Listenpreis der Anthropic-API für genau diesen Verbrauch – gearbeitet wurde in Claude Code,
 abgerechnet wird dort über das Abo des Nutzers, nicht nach dieser Tabelle. Der Betrag zeigt, was dieselbe Arbeit über die API gekostet hätte.
@@ -55,3 +55,21 @@ Preise je Million Token (US-Dollar, Stand der mit Claude Code gelieferten Preisl
 | Claude Fable 5.2 | 8 | 40 | 0.2 | 10 | 16 |
 | Claude Opus 5.5 | 4 | 20 | 0.2 | 5 | 8 |
 | Claude Sonnet 5.5 | 2 | 10 | 0.1 | 2.5 | 4 |
+
+## Zweite KI: ChatGPT für 19 Rezeptbilder
+
+Nicht in der Tabelle oben enthalten. Für 19 Sorten gab es kein frei lizenziertes Foto; die Bilder hat ChatGPT (OpenAI, Desktop-App mit Codex)
+nach einer Auftragsdatei von Claude erzeugt. Die Zahlen stammen aus der Auswertung, die ChatGPT selbst aus seinem Sitzungsprotokoll erstellt hat:
+[ki-nachweis/chatgpt-plaetzchenbilder.md](ki-nachweis/chatgpt-plaetzchenbilder.md).
+
+| Kennzahl | Wert |
+|---|---:|
+| Modell | GPT-6.2 Sol, Bilder: in Codex eingebauter Bildgenerator (image_gen) |
+| Arbeitsaufträge des Nutzers | 1 |
+| Agenten | 1 (keine Unteragenten) |
+| Anfragen an die KI | 81 (46 an das Sprachmodell, 35 an den Bildgenerator) |
+| Bildaufrufe | 35 (19 Bilder, 16 Wiederholungen) |
+| Werkzeugaufrufe | 104 |
+| Ausgabe | 3.767 Token |
+| Eingabe und Ausgabe zusammen | 3.406.699 Token, davon 3.263.104 aus dem Zwischenspeicher |
+| Rechnerische Kosten | 0,64 $ für das Sprachmodell; die 35 Bildaufrufe lassen sich aus dem Protokoll nicht berechnen |

@@ -6,10 +6,12 @@ import { lesen, setzen } from './speicher.js';
 export const DIENSTE = {
   karte: {
     name: 'Märkte in der Nähe',
-    wozu: 'Um Supermärkte in deiner Umgebung zu finden, schickt die App deinen Standort oder die eingegebene Adresse an Kartendienste.',
+    stand: 2,       // 2: Nominatim dazugekommen, Photon sucht ersatzweise auch Märkte – wer nur Stand 1 zugestimmt hat, wird neu gefragt
+    wozu: 'Um Supermärkte in deiner Umgebung zu finden, schickt die App deinen Standort oder die eingegebene Adresse an Kartendienste rund um OpenStreetMap.',
     anbieter: [
-      { name: 'Photon (komoot GmbH, Deutschland)', zweck: 'wandelt eine Adresse in Koordinaten um', ort: 'photon.komoot.io', datenschutz: 'https://www.komoot.com/privacy' },
-      { name: 'Overpass-API (FOSSGIS e. V., Deutschland)', zweck: 'sucht Geschäfte aus OpenStreetMap im Umkreis', ort: 'overpass-api.de', datenschutz: 'https://www.fossgis.de/datenschutzerklärung/' },
+      { name: 'Overpass-API (FOSSGIS e. V., Deutschland)', zweck: 'sucht Supermärkte aus OpenStreetMap im Umkreis', ort: 'overpass-api.de', datenschutz: 'https://www.fossgis.de/datenschutzerklärung/' },
+      { name: 'Photon (komoot GmbH, Deutschland)', zweck: 'wandelt eine Adresse in Koordinaten um und sucht die Märkte, wenn Overpass überlastet ist', ort: 'photon.komoot.io', datenschutz: 'https://www.komoot.com/privacy' },
+      { name: 'Nominatim (OpenStreetMap Foundation, Großbritannien)', zweck: 'liefert in diesem Fall die Öffnungszeiten der gefundenen Märkte', ort: 'nominatim.openstreetmap.org', datenschutz: 'https://osmfoundation.org/wiki/Privacy_Policy' },
     ],
   },
   produkte: {
@@ -32,17 +34,30 @@ export const DIENSTE = {
   },
 };
 
-export const erlaubt = (gruppe) => lesen('einstellungen.extern')[gruppe] === true;
-export function erlauben(gruppe, ja) { setzen('einstellungen.extern', { ...lesen('einstellungen.extern'), [gruppe]: !!ja }); }
+// Eine Zustimmung gilt für die Anbieter, die beim Zustimmen genannt wurden. Kommt einer dazu, steigt „stand“ der Gruppe –
+// dann fragt die App neu, statt eine alte Zustimmung stillschweigend auszuweiten.
+const standVon = (gruppe) => (DIENSTE[gruppe] && DIENSTE[gruppe].stand) || 1;
+const schonEinmal = (gruppe) => lesen('einstellungen.extern')[gruppe] === true;
+export const erlaubt = (gruppe) => {
+  const e = lesen('einstellungen.extern');
+  const gemerkt = e.stand && typeof e.stand === 'object' ? Number(e.stand[gruppe]) || 1 : 1;
+  return e[gruppe] === true && gemerkt >= standVon(gruppe);
+};
+export function erlauben(gruppe, ja) {
+  const e = lesen('einstellungen.extern');
+  const stand = { ...(e.stand && typeof e.stand === 'object' ? e.stand : {}), [gruppe]: standVon(gruppe) };
+  setzen('einstellungen.extern', { ...e, [gruppe]: !!ja, stand });
+}
 
 /** Fragt einmal nach, wenn die Zustimmung fehlt. Löst mit true (erlaubt) oder false auf. */
 export function einwilligen(gruppe) {
   if (erlaubt(gruppe)) return Promise.resolve(true);
   const d = DIENSTE[gruppe];
+  const geaendert = schonEinmal(gruppe);       // früher zugestimmt, aber zu einer kürzeren Liste von Anbietern
   return new Promise((fertig) => {
     dialog({
       titel: `${d.name}: Darf die App nach draußen?`,
-      inhalt: html`<p>${d.wozu}</p>
+      inhalt: html`${geaendert ? html`<p><strong>Die Liste der Anbieter hat sich geändert.</strong> Deshalb fragt die App noch einmal, statt deine frühere Zustimmung einfach auszuweiten.</p>` : ''}<p>${d.wozu}</p>
         <ul class="stapel stapel--eng" style="padding-left:1.1rem">${d.anbieter.map((a) => html`<li><strong>${a.name}</strong> – ${a.zweck} <span class="leise klein">(${a.ort})</span></li>`)}</ul>
         <p class="klein leise">Dabei erfährt der Anbieter technisch bedingt deine IP-Adresse. Die App selbst speichert nichts auf einem Server. Du kannst die Zustimmung jederzeit in den Einstellungen zurücknehmen. Mehr dazu in der <a href="#/datenschutz" data-schliessen="">Datenschutzerklärung</a>.</p>`,
       fuss: html`<button type="button" class="knopf" data-schliessen="">Nein, danke</button><button type="button" class="knopf knopf--haupt" data-schliessen="ja" autofocus>Einverstanden</button>`,
@@ -52,7 +67,8 @@ export function einwilligen(gruppe) {
 }
 
 /**
- * Holt JSON von einem fremden Dienst – nur mit Zustimmung, mit Zeitlimit, ohne Cookies und ohne Referrer.
+ * Holt JSON von einem fremden Dienst – nur mit Zustimmung, mit Zeitlimit, ohne Cookies und ohne Referrer
+ * (Ausnahme: Wer referrerPolicy mitgibt, etwa für Nominatim, das eine Herkunftsangabe verlangt).
  * Wirft bei fehlender Zustimmung, Zeitüberschreitung oder Fehlerstatus (fehler.status).
  */
 export async function holen(gruppe, url, { zeit = 9000, ...optionen } = {}) {

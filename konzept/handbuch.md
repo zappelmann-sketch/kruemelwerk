@@ -199,8 +199,11 @@ verständlichem `message`, der so angezeigt werden kann.
   `verfuegbar()`. Stimme, Tempo und Tonhöhe kommen aus den Einstellungen. Von sich aus liest immer eine Stimme des Geräts; eine Online-Stimme
   (der Browser schickt den Text an seinen Hersteller) nur nach `einwilligen('stimme')`.
 - **Dienste außerhalb** (`kern/extern.js`): vor jeder Anfrage `if (!(await einwilligen('karte'))) return;` und Daten nur über `holen('karte', url, { zeit })`.
-  Gruppen: `karte` (Photon, Overpass), `produkte` (Open Food Facts, Open Prices), `sprache` (Spracherkennung), `stimme` (Online-Stimmen beim Vorlesen).
-  Die erlaubten Hosts stehen zusätzlich in der Content-Security-Policy in `index.html` (`connect-src`) – ein neuer Dienst braucht beides. Kein anderes `fetch` zu fremden Servern,
+  Gruppen: `karte` (Overpass; bei Ausfall Photon für die Märkte und Nominatim für die Öffnungszeiten), `produkte` (Open Food Facts, Open Prices), `sprache` (Spracherkennung), `stimme` (Online-Stimmen beim Vorlesen).
+  Die erlaubten Hosts stehen zusätzlich in der Content-Security-Policy in `index.html` (`connect-src`) – ein neuer Dienst braucht beides.
+  Kommt in einer Gruppe ein Anbieter dazu, steigt ihr `stand` in `DIENSTE`: Wer nur dem alten Stand zugestimmt hat, wird neu gefragt (`erlaubt()` prüft das).
+  Die Marktsuche (`ansichten/maerkte.js`, `maerkteHolen()`) hat zwei Wege, weil die kostenlose Overpass-API oft voll ist: erst Overpass (7 s Zeitlimit),
+  sonst `photonMaerkteUrl()` + `nominatimUrl()` aus `rechnen/geo.js`. Was sich nicht abrufen ließ, heißt in der App „nicht abrufbar“, nie „nicht eingetragen“. Kein anderes `fetch` zu fremden Servern,
   keine fremden Skripte, Schriften, Bilder oder Kartenkacheln ohne Zustimmung.
 - **Krümel** (`teile/kruemel.js`): `sagen(text, { stimmung: 'ruhig'|'jubelt'|'alarm'|'schlaeft', aktion: { text, fn } })` – das Maskottchen meldet sich mit einer Sprechblase.
   Im Backmodus ist Krümel ausgeblendet; dort gehören Hinweise in die Ansicht selbst.

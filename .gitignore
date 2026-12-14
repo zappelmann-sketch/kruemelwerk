@@ -17,3 +17,4 @@ node_modules/
 Thumbs.db
 .DS_Store
 __pycache__/
+AGENTS.md

@@ -1,4 +1,5 @@
-// Märkte in der Nähe: Standort per Knopf oder Ortssuche (Photon), Supermärkte aus OpenStreetMap (Overpass),
+// Märkte in der Nähe: Standort per Knopf oder Ortssuche (Photon), Supermärkte aus OpenStreetMap – zuerst über Overpass,
+// bei Ausfall über die Ersatzsuche (Photon für die Märkte, Nominatim für die Öffnungszeiten) –,
 // eine selbst gezeichnete Umgebungskarte ohne Kartenkacheln, Öffnungszeiten und der Richtpreis des Einkaufs je Kette.
 // Nach draußen geht nur etwas mit Zustimmung (kern/extern.js); der Beispielmodus kommt ganz ohne Netz aus.
 import { html, icon, an, $, $$, melden, ansagen, fragen, stil, bewegungErlaubt } from '../kern/dom.js';
@@ -9,13 +10,50 @@ import { geld } from '../rechnen/mengen.js';
 import {
   entfernungText, fussweg, runden, projizieren, entzerren, ringe, oeffnungStatus, oeffnungDeutsch,
   overpassAbfrage, overpassFehler, maerkteAusOverpass, photonAuswerten, osmLink, routeLink,
+  photonMaerkteUrl, elementeAusPhoton, nominatimUrl, mitNominatim, ERSATZ_GRENZE, googleRouteLink, googleSuchLink, osmSuchLink,
 } from '../rechnen/geo.js';
 
 const UMKREISE = [1000, 2000, 5000];
 // Auswahl bleibt erhalten, solange die App offen ist
 const wahl = { radius: 2000, sortierung: 'entfernung', nurOffen: false, nurDiscounter: false };
 let beispiel = false;
-const zwischenspeicher = new Map();      // „lat,lon,radius“ → { zeit, maerkte } – spart Anfragen beim Hin- und Herwechseln
+const zwischenspeicher = new Map();      // „lat,lon,radius“ → { zeit, maerkte, quelle } – spart Anfragen beim Hin- und Herwechseln
+const HOECHSTENS = 40;                   // so viele Märkte zeigt die Liste höchstens – die nächsten
+
+// ───────── Märkte holen: zwei unabhängige Wege ─────────
+const OVERPASS = 'https://overpass-api.de/api/interpreter';
+const OVERPASS_GRENZE = 600;
+let overpassPause = 0;                   // bis zu diesem Zeitpunkt wird Overpass nach einem Fehlschlag übersprungen (spart Wartezeit)
+
+/**
+ * Zuerst Overpass: eine Anfrage, alles drin. Ist der Dienst voll, langsam oder kaputt – das kommt bei der kostenlosen
+ * Overpass-API oft vor –, übernimmt die Ersatzsuche: Photon liefert die nächsten Märkte, Nominatim trägt Öffnungszeiten
+ * nach. Erst wenn auch Photon nicht antwortet, gibt es einen Fehler.
+ * → { antwort: { elements }, quelle: { art: 'overpass' | 'ersatz', zeiten, gekappt } }
+ */
+async function maerkteHolen(ort, radius) {
+  if (Date.now() >= overpassPause) {
+    try {
+      const antwort = await holen('karte', `${OVERPASS}?data=${encodeURIComponent(overpassAbfrage(ort, radius, OVERPASS_GRENZE))}`, { zeit: 7000 });
+      // Abbruch mit HTTP 200 („remark: runtime error …“) ist keine leere Gegend – weiter zur Ersatzsuche
+      if (overpassFehler(antwort)) throw new Error('Overpass hat die Abfrage abgebrochen');
+      return { antwort, quelle: { art: 'overpass', zeiten: true, gekappt: antwort.elements.length >= OVERPASS_GRENZE } };
+    } catch (e) {
+      if (e && e.ohneZustimmung) throw e;
+      overpassPause = Date.now() + 3 * 60000;
+    }
+  }
+  const roh = await holen('karte', photonMaerkteUrl(ort, radius), { zeit: 8000 });
+  if (!roh || !Array.isArray(roh.features)) throw new Error('Photon antwortet ohne Liste');
+  let elemente = elementeAusPhoton(roh), zeiten = true;
+  const url = nominatimUrl(elemente);
+  if (url) {
+    // Nominatim verlangt eine Herkunftsangabe – deshalb hier (und nur hier) die Adresse der App als Referrer
+    try { elemente = mitNominatim(elemente, await holen('karte', url, { zeit: 8000, referrerPolicy: 'origin' })); }
+    catch (e) { if (e && e.ohneZustimmung) throw e; zeiten = false; }
+  }
+  return { antwort: { elements: elemente }, quelle: { art: 'ersatz', zeiten, gekappt: roh.features.length >= ERSATZ_GRENZE } };
+}
 
 // ───────── Beispiel: eine erfundene Stadt, ganz ohne Netz ─────────
 const BEISPIEL_ORT = { lat: 50, lon: 10, text: 'Plätzchenhausen, Marktplatz' };
@@ -43,11 +81,8 @@ const beispielAntwort = (radius) => {
 // ───────── Fehlerbilder ─────────
 const FEHLER = {
   ohne: { titel: 'Ohne deine Zustimmung bleibt die Karte leer', text: 'Für die Suche fragt die App OpenStreetMap-Dienste. Ohne Zustimmung geht keine Anfrage nach draußen – du kannst dir aber das Beispiel ansehen.', knopf: 'Zustimmen und suchen' },
-  zeit: { titel: 'Der Kartendienst antwortet gerade nicht rechtzeitig', text: 'Die kostenlose Overpass-API ist manchmal langsam. Versuch es gleich noch einmal oder wähle einen kleineren Umkreis.', knopf: 'Erneut versuchen' },
-  voll: { titel: 'Der Kartendienst ist gerade überlastet', text: 'Overpass bittet um eine kurze Pause (zu viele Anfragen). Warte etwa eine Minute und versuch es dann erneut.', knopf: 'Erneut versuchen' },
-  dienst: { titel: 'Der Kartendienst meldet einen Fehler', text: 'Das liegt nicht an dir. Versuch es später noch einmal.', knopf: 'Erneut versuchen' },
+  dienste: { titel: 'Gerade antwortet kein Kartendienst', text: 'Die App hat nacheinander zwei unabhängige Dienste gefragt (Overpass und Photon), beide haben nicht geantwortet. Das liegt nicht an dir. Versuch es in einer Minute noch einmal – oder such gleich auf einer Karte weiter.', knopf: 'Erneut versuchen' },
   offline: { titel: 'Keine Internetverbindung', text: 'Ohne Netz kann die App keine Märkte suchen. Deine Einkaufsliste funktioniert trotzdem.', knopf: 'Erneut versuchen' },
-  netz: { titel: 'Der Kartendienst ist nicht erreichbar', text: 'Vielleicht blockiert ein Werbeblocker oder Firmennetz die Verbindung. Versuch es später noch einmal.', knopf: 'Erneut versuchen' },
 };
 // Dieselben Fehlerbilder für die Ortssuche (Photon) – eigener Wortlaut, denn dort gibt es weder Overpass noch Umkreis.
 const ORTSFEHLER = {
@@ -60,7 +95,6 @@ const ORTSFEHLER = {
 };
 function fehlerArt(e) {
   if (e && e.ohneZustimmung) return 'ohne';
-  if (e && e.abgebrochen) return 'zeit';                 // Overpass hat die Abfrage selbst abgebrochen (HTTP 200 mit Vermerk)
   if (e && e.name === 'AbortError') return 'zeit';
   if (e && [429, 502, 503, 504].includes(e.status)) return 'voll';
   if (e && e.status) return 'dienst';
@@ -70,13 +104,14 @@ function fehlerArt(e) {
 // Pfeil nach Norden, den CSS in die Richtung des Markts dreht
 const NADEL = html`<svg class="mk-nadel" viewBox="0 0 24 24" focusable="false"><path d="M12 20.5V4M5.5 10.5 12 4l6.5 6.5"/></svg>`;
 const ROLLSTUHL = { ja: 'Rollstuhlgerecht', teilweise: 'Teilweise rollstuhlgerecht', nein: 'Nicht rollstuhlgerecht' };
-const extern = (inhalt, href) => html`<a class="knopf knopf--leise knopf--klein" href="${href}" target="_blank" rel="noopener noreferrer">${inhalt} ${icon('aussen', 'mk-aussen')}<span class="nur-vorlesen"> (öffnet openstreetmap.org in einem neuen Tab)</span></a>`;
+const extern = (inhalt, href, wohin = 'openstreetmap.org') => html`<a class="knopf knopf--leise knopf--klein" href="${href}" target="_blank" rel="noopener noreferrer">${inhalt} ${icon('aussen', 'mk-aussen')}<span class="nur-vorlesen"> (öffnet ${wohin} in einem neuen Tab)</span></a>`;
 
 export async function zeigen(ort) {
   await stil('maerkte');
   let standort = beispiel ? BEISPIEL_ORT : lesen('ort');
   let aendern = !standort;                 // Standortwahl offen?
   let maerkte = [], status = 'leer', fehler = null, auswahl = null;
+  let quelle = null;                       // woher die Liste kommt: { art, zeiten, gekappt } – null im Beispiel
   let treffer = null;                      // Photon-Treffer: null = noch nicht gesucht
   let preise = null;                       // Map kette → { summe } | { leer: true } | null (ohne Preise)
   let lauf = 0, weg = false;
@@ -115,6 +150,7 @@ export async function zeigen(ort) {
           </select>
         </div>
       </div>
+      <div id="mk-quellhinweis"></div>
       <div id="mk-preishinweis"></div>
       <div class="mk-raster">
         <div class="mk-kartenfeld" id="mk-karte"></div>
@@ -196,7 +232,7 @@ export async function zeigen(ort) {
     maerkteLaden({ fokus: true });
   }
 
-  function standortHolen(knopf) {
+  async function standortHolen(knopf) {
     if (!('geolocation' in navigator) || !window.isSecureContext) {
       ortsfehler('Standort nicht verfügbar', 'Dieser Browser kann deinen Standort hier nicht bestimmen (dafür braucht es eine sichere https-Verbindung). Gib stattdessen Ort oder Postleitzahl ein.');
       return;
@@ -205,19 +241,27 @@ export async function zeigen(ort) {
     const alt = knopf.innerHTML;
     knopf.innerHTML = html`${icon('sanduhr')} Standort wird bestimmt …`.toString();
     ansagen('Standort wird bestimmt.');
-    const fertig = () => { if (document.contains(knopf)) { knopf.disabled = false; knopf.innerHTML = alt; } };
-    navigator.geolocation.getCurrentPosition((pos) => {
-      fertig();
-      if (weg) return;
+    const frage = (optionen) => new Promise((ja, nein) => navigator.geolocation.getCurrentPosition(ja, nein, optionen));
+    let pos = null, grund = null;
+    // Erst genau: draußen liefert das Satellitensignal in wenigen Sekunden einen Ort auf wenige Meter. Klappt das nicht
+    // (drinnen, Gerät ohne GPS), reicht der grobe Ort aus WLAN und Funkzelle – so geht es am Handy wie am Rechner.
+    try { pos = await frage({ enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }); } catch (e) { grund = e; }
+    if (!pos && !(grund && grund.code === 1)) {
+      try { pos = await frage({ enableHighAccuracy: false, timeout: 10000, maximumAge: 10 * 60000 }); } catch (e) { grund = e; }
+    }
+    if (document.contains(knopf)) { knopf.disabled = false; knopf.innerHTML = alt; }
+    if (weg) return;
+    if (pos && pos.coords && Number.isFinite(pos.coords.latitude) && Number.isFinite(pos.coords.longitude)) {
+      const genau = Number(pos.coords.accuracy);
       // drei Nachkommastellen ≈ 100 m – so stimmt „auf etwa 100 m“ auch für das, was im Browser gespeichert wird
-      standortSetzen({ lat: runden(pos.coords.latitude, 3), lon: runden(pos.coords.longitude, 3), text: 'Mein Standort (auf etwa 100 m)' });
-    }, (err) => {
-      fertig();
-      if (weg) return;
-      if (err.code === 1) ortsfehler('Kein Zugriff auf den Standort', 'Du hast die Standortabfrage abgelehnt oder sie ist in den Browser-Einstellungen gesperrt. Das ist in Ordnung – gib einfach Ort oder Postleitzahl ein.');
-      else if (err.code === 3) ortsfehler('Der Standort kam nicht rechtzeitig', 'Das Gerät hat zu lange gebraucht. Versuch es noch einmal oder gib Ort oder Postleitzahl ein.');
-      else ortsfehler('Standort nicht ermittelbar', 'Das Gerät kennt seinen Standort gerade nicht (etwa ohne GPS oder WLAN). Gib Ort oder Postleitzahl ein.');
-    }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 10 * 60000 });
+      standortSetzen({ lat: runden(pos.coords.latitude, 3), lon: runden(pos.coords.longitude, 3),
+        text: genau > 300 ? `Mein Standort (ungenau, auf etwa ${entfernungText(genau)})` : 'Mein Standort (auf etwa 100 m)' });
+      return;
+    }
+    const code = grund && grund.code;
+    if (code === 1) ortsfehler('Kein Zugriff auf den Standort', 'Du hast die Standortabfrage abgelehnt oder sie ist in den Browser-Einstellungen gesperrt. Das ist in Ordnung – gib einfach Ort oder Postleitzahl ein.');
+    else if (code === 3) ortsfehler('Der Standort kam nicht rechtzeitig', 'Das Gerät hat zu lange gebraucht. Versuch es noch einmal oder gib Ort oder Postleitzahl ein.');
+    else ortsfehler('Standort nicht ermittelbar', 'Das Gerät kennt seinen Standort gerade nicht (etwa ohne GPS oder WLAN). Gib Ort oder Postleitzahl ein.');
   }
 
   async function suchen(text) {
@@ -261,26 +305,27 @@ export async function zeigen(ort) {
     fehler = null;
     if (beispiel) {
       maerkte = maerkteAusOverpass(beispielAntwort(wahl.radius), BEISPIEL_ORT);
+      quelle = null;
       status = 'fertig';
     } else {
       const schluessel = `${runden(standort.lat)},${runden(standort.lon)},${wahl.radius}`;
       const alt = zwischenspeicher.get(schluessel);
-      if (alt && Date.now() - alt.zeit < 10 * 60000) { maerkte = alt.maerkte; status = 'fertig'; }
+      if (alt && Date.now() - alt.zeit < 10 * 60000) { maerkte = alt.maerkte; quelle = alt.quelle; status = 'fertig'; }
       else if (!erlaubt('karte')) { status = 'fehler'; fehler = 'ohne'; }
       else {
         status = 'laedt'; zeichneErgebnis();
         if (fokus) $o('#mk-ergebnis-titel').focus();
         try {
-          const antwort = await holen('karte', `https://overpass-api.de/api/interpreter?data=${encodeURIComponent(overpassAbfrage(standort, wahl.radius))}`, { zeit: 25000 });
+          const erg = await maerkteHolen(standort, wahl.radius);
           if (weg || nr !== lauf) return;
-          // Abbruch mit HTTP 200 („remark: runtime error …“) ist keine leere Gegend – nicht anzeigen, nicht merken
-          if (overpassFehler(antwort)) throw Object.assign(new Error('Overpass hat die Abfrage abgebrochen'), { abgebrochen: true });
-          maerkte = maerkteAusOverpass(antwort, standort);
-          zwischenspeicher.set(schluessel, { zeit: Date.now(), maerkte });
+          maerkte = maerkteAusOverpass(erg.antwort, standort, { hoechstens: HOECHSTENS });
+          quelle = erg.quelle;
+          zwischenspeicher.set(schluessel, { zeit: Date.now(), maerkte, quelle });
           status = 'fertig';
         } catch (e) {
           if (weg || nr !== lauf) return;
-          status = 'fehler'; fehler = fehlerArt(e);
+          status = 'fehler';
+          fehler = e && e.ohneZustimmung ? 'ohne' : typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'dienste';
         }
       }
     }
@@ -306,7 +351,7 @@ export async function zeigen(ort) {
 
   function oeffnungHtml(m) {
     const s = m.status;
-    if (!s) return html`<span class="mk-offen-unbekannt">Öffnungszeiten nicht eingetragen</span>`;
+    if (!s) return html`<span class="mk-offen-unbekannt">${m.ohneZeiten ? 'Öffnungszeiten gerade nicht abrufbar' : 'Öffnungszeiten nicht eingetragen'}</span>`;
     if (!s.sicher) return html`<span class="marke">${icon('info')} Öffnungszeiten</span> <span class="mk-original">${oeffnungDeutsch(m.oeffnung).join(' · ')}</span>`;
     const fei = s.feiertag ? html` <span class="klein leise">(Feiertag)</span>` : '';
     if (s.offen && s.bald) {
@@ -411,7 +456,7 @@ export async function zeigen(ort) {
         <div class="mk-markt-fuss">
           <button type="button" class="knopf knopf--klein${pressed === 'true' ? '' : ' knopf--haupt'}" data-laden="${m.id}" aria-pressed="${pressed}">${icon(pressed === 'true' ? 'haken' : 'korb')} ${pressed === 'true' ? 'Mein Markt' : 'Hier kaufe ich ein'}</button>
           ${beispiel ? html`<span class="klein leise mk-ohne-link">Links zu OpenStreetMap gibt es bei echten Märkten.</span>`
-            : html`${extern(html`${icon('karte')} In OpenStreetMap ansehen`, osmLink(m))}${extern(html`${icon('navi')} Route planen`, routeLink(standort, m))}`}
+            : html`${extern(html`${icon('karte')} In OpenStreetMap ansehen`, osmLink(m))}${extern(html`${icon('navi')} Route in OpenStreetMap`, routeLink(standort, m))}${extern(html`${icon('navi')} Route in Google Maps`, googleRouteLink(m), 'google.com')}`}
         </div>
       </article>
     </li>`;
@@ -428,6 +473,7 @@ export async function zeigen(ort) {
     sort.querySelector('[value="preis"]').disabled = !(preise instanceof Map);
     if (!(preise instanceof Map) && wahl.sortierung === 'preis') { wahl.sortierung = 'entfernung'; sort.value = 'entfernung'; }
     hinweis.innerHTML = '';
+    $o('#mk-quellhinweis').innerHTML = '';
     if (status === 'laedt') {
       zahl.textContent = 'Suche läuft …';
       karte.innerHTML = '';
@@ -441,7 +487,7 @@ export async function zeigen(ort) {
       el.innerHTML = html`<div class="hinweis hinweis--${fehler === 'ohne' ? 'achtung' : 'nein'} mk-meldung">${icon('warnung')}<div>
         <p><strong>${f.titel}</strong></p><p>${f.text}</p>
         <div class="reihe reihe--eng"><button type="button" class="knopf knopf--haupt knopf--klein" data-tun="erneut">${icon('verlauf')} ${f.knopf}</button>
-        ${wahl.radius > 1000 && fehler === 'zeit' ? html`<button type="button" class="knopf knopf--klein" data-radius="1000">Nur 1 km</button>` : ''}
+        ${fehler === 'dienste' ? html`${extern(html`${icon('karte')} Bei OpenStreetMap suchen`, osmSuchLink(standort))}${extern(html`${icon('karte')} In Google Maps suchen`, googleSuchLink(standort), 'google.com')}` : ''}
         <button type="button" class="knopf knopf--klein knopf--leise" data-tun="beispiel">${icon('karte')} Beispiel ansehen</button></div></div></div>`;
       return;
     }
@@ -455,12 +501,21 @@ export async function zeigen(ort) {
         ${wahl.radius < 5000 ? html`<button type="button" class="knopf knopf--haupt" data-radius="${UMKREISE.find((r) => r > wahl.radius)}">${icon('plus')} Auf ${UMKREISE.find((r) => r > wahl.radius) / 1000} km erweitern</button>` : ''}</div>`;
       return;
     }
-    zahl.textContent = `${maerkte.length === 1 ? 'Ein Markt' : `${maerkte.length} Märkte`}, davon ${offen} jetzt geöffnet${alle.length < maerkte.length ? ` · ${alle.length} passen zum Filter` : ''}.`;
+    const ohneZeiten = maerkte.filter((m) => m.ohneZeiten).length;
+    const anzahl = maerkte.length >= HOECHSTENS ? `Die ${maerkte.length} nächsten Märkte` : maerkte.length === 1 ? 'Ein Markt' : `${maerkte.length} Märkte`;
+    zahl.textContent = `${anzahl}${ohneZeiten === maerkte.length ? '' : `, davon ${offen} jetzt geöffnet`}${alle.length < maerkte.length ? ` · ${alle.length} passen zum Filter` : ''}.`;
+    if (quelle && quelle.art === 'ersatz') {
+      const woher = `Der Kartendienst Overpass war gerade überlastet. Die Liste kommt deshalb aus der Ersatzsuche (Photon${quelle.zeiten ? ', Öffnungszeiten von Nominatim' : ''}) – es sind dieselben OpenStreetMap-Daten.`;
+      $o('#mk-quellhinweis').innerHTML = ohneZeiten
+        ? html`<div class="hinweis hinweis--achtung mk-quellhinweis">${icon('info')}<div><p>${woher} <strong>${ohneZeiten === maerkte.length ? 'Die Öffnungszeiten ließen sich gerade nicht abrufen.' : `Für ${ohneZeiten === 1 ? 'einen Markt' : `${ohneZeiten} Märkte`} ließen sich die Öffnungszeiten nicht abrufen.`}</strong></p>
+          <button type="button" class="knopf knopf--klein" data-tun="erneut">${icon('verlauf')} Noch einmal versuchen</button></div></div>`
+        : html`<p class="klein leise mk-preishinweis-leise">${icon('info')} ${woher}</p>`;
+    }
     if (preise && preise.leer) hinweis.innerHTML = html`<p class="hinweis mk-preishinweis">${icon('info')}<span>Sobald Rezepte im <a href="#/plan">Backplan</a> stehen, siehst du bei jedem Markt, was dein Einkauf dort ungefähr kostet.</span></p>`;
     else if (preise instanceof Map) hinweis.innerHTML = html`<p class="klein leise mk-preishinweis-leise">${icon('info')} Preise sind Richtpreise für deinen Einkauf laut Backplan (günstigste Eigenmarken, Stand Dezember 2026). Im Laden kann es abweichen.</p>`;
     karte.innerHTML = alle.length ? karteHtml(alle) : '';
     if (!alle.length) {
-      el.innerHTML = html`<div class="leer">${icon('filter')}<h3>Kein Markt passt zum Filter</h3><p>${wahl.nurOffen ? 'Gerade hat keiner der Märkte geöffnet. ' : ''}Nimm einen Filter heraus, um alle zu sehen.</p>
+      el.innerHTML = html`<div class="leer">${icon('filter')}<h3>Kein Markt passt zum Filter</h3><p>${wahl.nurOffen ? (ohneZeiten ? 'Ohne Öffnungszeiten lässt sich nicht sagen, wer gerade geöffnet hat. ' : 'Gerade hat keiner der Märkte geöffnet. ') : ''}Nimm einen Filter heraus, um alle zu sehen.</p>
         <button type="button" class="knopf knopf--haupt" data-tun="filter-weg">Alle Märkte zeigen</button></div>`;
       return;
     }
@@ -559,7 +614,7 @@ export async function zeigen(ort) {
         melden('Standort gelöscht.');
       } else if (tun === 'erneut') {
         if (fehler === 'ohne' && !(await einwilligen('karte'))) return;
-        if (!beispiel) zwischenspeicher.clear();
+        if (!beispiel) { zwischenspeicher.clear(); overpassPause = 0; }     // ausdrücklich gewünscht: auch Overpass noch einmal fragen
         maerkteLaden({ fokus: true });
       } else if (tun === 'filter-weg') {
         wahl.nurOffen = false; wahl.nurDiscounter = false;

@@ -248,6 +248,17 @@ function main() {
     `## Prompt · ${zeit(p1.ts)} Uhr`, '', ...p1.text.split('\n').map((l) => '> ' + l), ''];
   fs.writeFileSync(path.join(ZIEL, 'prompts.md'), pm.join('\n'), 'utf8');
 
+  // ── Zweite KI: ChatGPT für 19 Rezeptbilder ──
+  // Diese Zahlen stehen nicht in den Protokollen von Claude Code. Sie stammen aus der Auswertung, die ChatGPT (Codex) am
+  // 14.12.2026 selbst aus seinem Sitzungsprotokoll erstellt hat: abgabe/03-web-app/ki-nachweis/chatgpt-plaetzchenbilder.md
+  const CHATGPT = {
+    quelle: 'Auswertung von ChatGPT (Codex) aus dem eigenen Sitzungsprotokoll, 14.12.2026',
+    modell: 'GPT-6.2 Sol', bildwerkzeug: 'in Codex eingebauter Bildgenerator (image_gen)',
+    auftraege: 1, agenten: 1, anfragen: 81, modellanfragen: 46, bildaufrufe: 35, bilder: 19, wiederholungen: 16,
+    werkzeugaufrufe: 104, ausgabeToken: 3767, tokenGesamt: 3406699, tokenAusCache: 3263104, usdOhneBilder: 0.64,
+  };
+  const CHATGPT_DATEI = 'https://github.com/zappelmann-sketch/kruemelwerk/blob/main/abgabe/03-web-app/ki-nachweis/chatgpt-plaetzchenbilder.md';
+
   // ── kosten.md ──
   const rows = [], lines = [];
   let total = 0, known = true;
@@ -271,7 +282,21 @@ function main() {
     'abgerechnet wird dort über das Abo des Nutzers, nicht nach dieser Tabelle. Der Betrag zeigt, was dieselbe Arbeit über die API gekostet hätte.', '',
     'Preise je Million Token (US-Dollar, Stand der mit Claude Code gelieferten Preisliste vom 03.11.2026):', '',
     '| Modell | Eingabe | Ausgabe | Cache lesen | Cache schreiben (5 min) | Cache schreiben (1 h) |', '|---|---:|---:|---:|---:|---:|',
-    ...Object.values(PREISE).map((p) => `| ${p.name} | ${p.in} | ${p.out} | ${p.read} | ${p.w5m} | ${p.w1h} |`), ''];
+    ...Object.values(PREISE).map((p) => `| ${p.name} | ${p.in} | ${p.out} | ${p.read} | ${p.w5m} | ${p.w1h} |`), '',
+    '## Zweite KI: ChatGPT für 19 Rezeptbilder', '',
+    'Nicht in der Tabelle oben enthalten. Für 19 Sorten gab es kein frei lizenziertes Foto; die Bilder hat ChatGPT (OpenAI, Desktop-App mit Codex)',
+    'nach einer Auftragsdatei von Claude erzeugt. Die Zahlen stammen aus der Auswertung, die ChatGPT selbst aus seinem Sitzungsprotokoll erstellt hat:',
+    '[ki-nachweis/chatgpt-plaetzchenbilder.md](ki-nachweis/chatgpt-plaetzchenbilder.md).', '',
+    '| Kennzahl | Wert |', '|---|---:|',
+    `| Modell | ${CHATGPT.modell}, Bilder: ${CHATGPT.bildwerkzeug} |`,
+    `| Arbeitsaufträge des Nutzers | ${num(CHATGPT.auftraege)} |`,
+    `| Agenten | ${num(CHATGPT.agenten)} (keine Unteragenten) |`,
+    `| Anfragen an die KI | ${num(CHATGPT.anfragen)} (${num(CHATGPT.modellanfragen)} an das Sprachmodell, ${num(CHATGPT.bildaufrufe)} an den Bildgenerator) |`,
+    `| Bildaufrufe | ${num(CHATGPT.bildaufrufe)} (${num(CHATGPT.bilder)} Bilder, ${num(CHATGPT.wiederholungen)} Wiederholungen) |`,
+    `| Werkzeugaufrufe | ${num(CHATGPT.werkzeugaufrufe)} |`,
+    `| Ausgabe | ${num(CHATGPT.ausgabeToken)} Token |`,
+    `| Eingabe und Ausgabe zusammen | ${num(CHATGPT.tokenGesamt)} Token, davon ${num(CHATGPT.tokenAusCache)} aus dem Zwischenspeicher |`,
+    `| Rechnerische Kosten | ${usd(CHATGPT.usdOhneBilder)} für das Sprachmodell; die ${num(CHATGPT.bildaufrufe)} Bildaufrufe lassen sich aus dem Protokoll nicht berechnen |`, ''];
   fs.writeFileSync(path.join(ZIEL, 'kosten.md'), km.join('\n'), 'utf8');
 
   // ── protokoll.html ── (Kurzprotokoll: der erste Prompt, die Zahlen der ganzen Sitzung, die Agenten)
@@ -331,7 +356,8 @@ header.kopf{background:linear-gradient(160deg,#14503f,#0c3329)}.kopf :focus-visi
 <nav aria-label="Krümelwerk"><a href="../index.html">Zur App</a><a href="../projekt.html">Zur Projektseite</a></nav>
 <p class="ober">Ship It Adventure · Aufgabe 3 „Web-App, Thema Kochen und Backen an Weihnachten“</p>
 <h1>KI-Nachweis: So ist Krümelwerk entstanden</h1>
-<p class="lead">Die App wurde vollständig mit Claude Code gebaut: Claude Fable 5.2 als Leitung, dazu ${agents.length} Agenten (${modellSatz}).
+<p class="lead">Die App wurde mit Claude Code gebaut: Claude Fable 5.2 als Leitung, dazu ${agents.length} Agenten (${modellSatz}).
+${num(CHATGPT.bilder)} Rezeptbilder hat ChatGPT erzeugt; dazu gibt es unten einen eigenen Abschnitt.
 Unten steht der erste Prompt des Nutzers im Wortlaut; mit ihm hat alles angefangen. Die Zahlen fassen die ganze Arbeit zusammen.</p>
 </div></header>
 <main class="innen">
@@ -344,8 +370,12 @@ Unten steht der erste Prompt des Nutzers im Wortlaut; mit ihm hat alles angefang
 <div class="tablewrap" tabindex="0" role="region" aria-label="Tabelle der Agenten"><table><thead><tr><th scope="col">Agent</th><th scope="col">Aufgabe</th><th scope="col">Modell</th><th scope="col">Zeitraum</th><th scope="col" class="r">Werkzeugaufrufe</th></tr></thead><tbody>
 ${agentRows}
 </tbody></table></div>
+<h2>Zweite KI: ChatGPT für ${num(CHATGPT.bilder)} Rezeptbilder</h2>
+<p class="lead">Für ${num(CHATGPT.bilder)} Sorten gab es kein frei lizenziertes Foto ohne Menschen und Marken. Claude hat dafür eine Auftragsdatei mit einem Bildprompt je Sorte geschrieben; der Nutzer hat sie der ChatGPT-Desktop-App (Codex) von OpenAI übergeben. In der App tragen diese Bilder das Kennzeichen „KI-Bild“. Die Zahlen hat ChatGPT selbst aus seinem Sitzungsprotokoll ausgewertet; in den Zahlen oben sind sie nicht enthalten.</p>
+<ul class="stats"><li><b>${num(CHATGPT.auftraege)}</b>Arbeitsauftrag des Nutzers</li><li><b>${num(CHATGPT.anfragen)}</b>Anfragen an die KI</li><li><b>${num(CHATGPT.werkzeugaufrufe)}</b>Werkzeugaufrufe</li><li><b>${num(CHATGPT.agenten)}</b>Agent</li><li><b>${num(CHATGPT.ausgabeToken)}</b>Token geschrieben</li><li class="breit"><b>${num(CHATGPT.bildaufrufe)} Bildaufrufe</b>${num(CHATGPT.bilder)} Bilder und ${num(CHATGPT.wiederholungen)} Wiederholungen</li></ul>
+<p class="lead">Modell: ${CHATGPT.modell} für Steuerung und Bildprüfung, die Bilder mit dem ${CHATGPT.bildwerkzeug}. Von den ${num(CHATGPT.anfragen)} Anfragen gingen ${num(CHATGPT.modellanfragen)} an das Sprachmodell und ${num(CHATGPT.bildaufrufe)} an den Bildgenerator. Ein- und Ausgabe zusammen: ${num(CHATGPT.tokenGesamt)} Token, davon ${num(CHATGPT.tokenAusCache)} aus dem Zwischenspeicher. Rechnerische Kosten: ${usd(CHATGPT.usdOhneBilder)} für das Sprachmodell; was die Bildaufrufe kosten, lässt sich aus dem Protokoll nicht berechnen. Die <a href="${CHATGPT_DATEI}">Auswertung im Wortlaut</a> liegt im Repository.</p>
 </main>
-<footer><div class="innen">Automatisch erzeugt mit <code>tools/protokoll.mjs</code> aus den Sitzungsprotokollen von Claude Code. Entfernt wurden nur E-Mail-Adressen und Benutzernamen in Pfaden. Verbrauch und rechnerische Kosten stehen in <a href="https://github.com/zappelmann-sketch/kruemelwerk/blob/main/abgabe/03-web-app/kosten.md">kosten.md</a>.</div></footer>
+<footer><div class="innen">Automatisch erzeugt mit <code>tools/protokoll.mjs</code> aus den Sitzungsprotokollen von Claude Code. Entfernt wurden nur E-Mail-Adressen und Benutzernamen in Pfaden. Der Abschnitt zu ChatGPT beruht auf dessen eigener Auswertung. Verbrauch und rechnerische Kosten stehen in <a href="https://github.com/zappelmann-sketch/kruemelwerk/blob/main/abgabe/03-web-app/kosten.md">kosten.md</a>.</div></footer>
 </body></html>`;
   fs.writeFileSync(path.join(WEB, 'protokoll.html'), html, 'utf8');
 
@@ -359,6 +389,7 @@ ${agentRows}
     agenten: agents.map((a) => ({ name: a.name, aufgabe: aufgabe(a), werkzeugaufrufe: a.tools })),
     token: { eingabe: sum.in, cacheGeschrieben: sum.w5m + sum.w1h, cacheGelesen: sum.read, ausgabe: sum.out },
     kosten: { usd: Math.round(total * 100) / 100, vollstaendig: known, zeilen: lines },
+    chatgpt: CHATGPT,
   };
   fs.writeFileSync(path.join(WEB, 'zahlen.json'), JSON.stringify(zahlen, null, 1), 'utf8');
 

@@ -70,6 +70,8 @@ button.mk-nr:hover { background: var(--tanne-hauch); }
 .mk-gruppe-name { font-size: .76rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--tinte-2); }
 .mk-gruppe .auswahl { min-width: 15rem; }
 .mk-preishinweis { margin: 0 0 var(--s4); }
+.mk-quellhinweis { margin: 0 0 var(--s4); }
+.mk-quellhinweis .knopf { margin-top: var(--s2); }
 .mk-preishinweis-leise { display: flex; gap: .5em; align-items: flex-start; margin: 0 0 var(--s4); }
 .mk-preishinweis-leise .icon { margin-top: .1em; }
 

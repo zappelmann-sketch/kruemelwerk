@@ -324,9 +324,13 @@ export function anschrift(tags = {}) {
 
 const ROLLSTUHL = { yes: 'ja', designated: 'ja', limited: 'teilweise', no: 'nein' };
 
-/** Overpass-Abfrage: Supermärkte im Umkreis (Meter) um einen Punkt; Koordinaten auf etwa 100 m gerundet. */
-export function overpassAbfrage(ort, radius, grenze = 120) {
-  return `[out:json][timeout:20];nwr["shop"="supermarket"](around:${Math.round(radius)},${runden(ort.lat)},${runden(ort.lon)});out tags center ${grenze};`;
+/**
+ * Overpass-Abfrage: Supermärkte im Umkreis (Meter) um einen Punkt; Koordinaten auf etwa 100 m gerundet.
+ * Die Grenze ist bewusst hoch: Overpass liefert nach Kennung sortiert, nicht nach Entfernung – wäre sie knapp, fehlten
+ * in dichten Städten gerade die nächsten Märkte.
+ */
+export function overpassAbfrage(ort, radius, grenze = 600) {
+  return `[out:json][timeout:10];nwr["shop"="supermarket"](around:${Math.round(radius)},${runden(ort.lat)},${runden(ort.lon)});out tags center ${grenze};`;
 }
 
 // Fremde Antworten sind nicht vertrauenswürdig: nur Text annehmen, Länge begrenzen, Koordinaten prüfen.
@@ -380,6 +384,7 @@ export function maerkteAusOverpass(antwort, ort, { ketten = KETTEN, hoechstens =
       oeffnung: tags.opening_hours || null,
       rollstuhl: ROLLSTUHL[tags.wheelchair] || null,
       bio: tags.organic === 'only',
+      ohneZeiten: e.ohneZeiten === true,       // Ersatzweg: Öffnungszeiten ließen sich nicht abfragen (nicht: „nicht eingetragen“)
       gewicht: Object.keys(quelle).length,
     };
   }).filter(Boolean);
@@ -395,6 +400,75 @@ export function maerkteAusOverpass(antwort, ort, { ketten = KETTEN, hoechstens =
     if (aus.length >= hoechstens) break;
   }
   return aus.map(({ gewicht, ...m }) => m);
+}
+
+// ───────── Ersatzweg, wenn Overpass ausfällt: Photon liefert die Märkte, Nominatim die Öffnungszeiten ─────────
+
+/** Höchstzahl, die Photon je Anfrage hergibt – und zugleich, was Nominatim in einer Anfrage nachschlägt. */
+export const ERSATZ_GRENZE = 50;
+
+/** Adresse der Ersatzsuche: die nächsten Supermärkte um einen Punkt (Photon, nach Entfernung sortiert, höchstens 50). */
+export function photonMaerkteUrl(ort, radius) {
+  const km = Math.max(0.1, Math.round(radius / 100) / 10);
+  return `https://photon.komoot.io/reverse?lat=${runden(ort.lat)}&lon=${runden(ort.lon)}&radius=${km}&limit=${ERSATZ_GRENZE}&osm_tag=shop:supermarket&lang=de`;
+}
+
+const PHOTON_TYP = { N: 'node', W: 'way', R: 'relation' };
+const PHOTON_FELD = { name: 'name', street: 'addr:street', housenumber: 'addr:housenumber', postcode: 'addr:postcode', city: 'addr:city' };
+
+/**
+ * Macht aus einer Photon-Antwort Elemente in der Form von Overpass ({ type, id, lat, lon, tags }), damit
+ * maerkteAusOverpass() beide Quellen gleich behandelt. Photon kennt keine Öffnungszeiten: Jedes Element trägt deshalb
+ * ohneZeiten, bis mitNominatim() sie nachträgt. Fremde Einträge (anderer Schlüssel, kaputte Lage) fallen weg.
+ */
+export function elementeAusPhoton(antwort) {
+  const aus = [];
+  for (const f of antwort && Array.isArray(antwort.features) ? antwort.features : []) {
+    if (!f || typeof f !== 'object') continue;
+    const c = f.geometry && f.geometry.coordinates;
+    const p = f.properties && typeof f.properties === 'object' ? f.properties : {};
+    const type = PHOTON_TYP[p.osm_type];
+    const id = typeof p.osm_id === 'number' || typeof p.osm_id === 'string' ? String(p.osm_id) : '';
+    if (!type || !/^\d{1,20}$/.test(id) || !Array.isArray(c) || !istLaenge(c[0]) || !istBreite(c[1])) continue;   // GeoJSON: [Länge, Breite]
+    if (p.osm_key !== 'shop' || p.osm_value !== 'supermarket') continue;
+    const tags = { shop: 'supermarket' };
+    for (const [von, nach] of Object.entries(PHOTON_FELD)) { const t = kurz(p[von], 80); if (t) tags[nach] = t; }
+    aus.push({ type, id, lat: c[1], lon: c[0], tags, ohneZeiten: true });
+  }
+  return aus;
+}
+
+/** Adresse zum Nachschlagen der Zusatzangaben (Öffnungszeiten, Rollstuhl, Bio) bei Nominatim – oder null ohne Elemente. */
+export function nominatimUrl(elemente) {
+  const ids = (Array.isArray(elemente) ? elemente : []).slice(0, ERSATZ_GRENZE)
+    .map((e) => (e && OSM_TYPEN.includes(e.type) && /^\d{1,20}$/.test(String(e.id)) ? `${e.type[0].toUpperCase()}${e.id}` : ''))
+    .filter(Boolean);
+  return ids.length ? `https://nominatim.openstreetmap.org/lookup?format=json&extratags=1&addressdetails=0&osm_ids=${ids.join(',')}` : null;
+}
+
+/**
+ * Trägt die Zusatzangaben aus einer Nominatim-Antwort in die Elemente ein (neue Liste, die alte bleibt unverändert).
+ * Wen Nominatim kennt, der verliert ohneZeiten – auch wenn dort keine Öffnungszeiten eingetragen sind: Dann fehlen sie
+ * wirklich. Wen Nominatim nicht kennt, der behält den Vermerk.
+ */
+export function mitNominatim(elemente, antwort) {
+  const nach = new Map();
+  for (const x of Array.isArray(antwort) ? antwort : []) {
+    if (!x || typeof x !== 'object' || !OSM_TYPEN.includes(x.osm_type)) continue;
+    const id = typeof x.osm_id === 'number' || typeof x.osm_id === 'string' ? String(x.osm_id) : '';
+    if (!/^\d{1,20}$/.test(id)) continue;
+    nach.set(`${x.osm_type}-${id}`, x.extratags && typeof x.extratags === 'object' ? x.extratags : {});
+  }
+  return elemente.map((e) => {
+    const extra = nach.get(`${e.type}-${e.id}`);
+    if (!extra) return e;
+    const tags = { ...e.tags };
+    for (const k of ['opening_hours', 'wheelchair', 'organic', 'brand', 'operator']) {
+      const t = kurz(extra[k], k === 'opening_hours' ? 255 : 80);
+      if (t && !tags[k]) tags[k] = t;
+    }
+    return { ...e, tags, ohneZeiten: false };
+  });
 }
 
 /** Treffer der Photon-Ortssuche: [{ lat, lon, text, zusatz }] ohne Doppelungen. */
@@ -420,5 +494,10 @@ export function photonAuswerten(antwort) {
 
 /** Link auf den Markt bei OpenStreetMap. */
 export const osmLink = (markt) => `https://www.openstreetmap.org/${markt.osm.typ}/${markt.osm.id}`;
+/** Route zum Markt bei Google Maps (amtliche „Maps URLs“, ohne Schlüssel). Der Start fehlt absichtlich: Den kennt Google Maps selbst. */
+export const googleRouteLink = (markt) => `https://www.google.com/maps/dir/?api=1&destination=${markt.lat}%2C${markt.lon}`;
+/** Supermarkt-Suche rund um einen Punkt bei Google Maps bzw. OpenStreetMap – der Notausgang, wenn kein Kartendienst antwortet. */
+export const googleSuchLink = (ort) => `https://www.google.com/maps/search/Supermarkt/@${runden(ort.lat)},${runden(ort.lon)},14z`;
+export const osmSuchLink = (ort) => `https://www.openstreetmap.org/search?query=Supermarkt#map=15/${runden(ort.lat)}/${runden(ort.lon)}`;
 /** Fußweg-Route bei OpenStreetMap; der Start wird auf etwa 100 m gerundet. */
 export const routeLink = (ort, markt) => `https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=${runden(ort.lat)}%2C${runden(ort.lon)}%3B${markt.lat}%2C${markt.lon}`;

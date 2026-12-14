@@ -64,7 +64,7 @@ abgabe/03-web-app/    Unterlagen für den Abgabe-Post
 
 ```
 node tools/pruefe-daten.mjs             alle Rezepte: Felder, Platzhalter, Teigbilanz
-node --test "tools/tests/*.test.mjs"    1412 Tests des Rechenkerns
+node --test "tools/tests/*.test.mjs"    1419 Tests des Rechenkerns
 node tools/rundgang.mjs                 jede Ansicht in sechs Varianten: Konsole, fehlende Dateien, axe (WCAG 2.2 AA), Trefferflächen
 node tools/tastatur.mjs                 Sprunglink, Tastenkürzel, Dialoge, Eingabemaske
 ```
@@ -88,6 +88,6 @@ Alles für den Abgabe-Post steht in [abgabe/03-web-app](abgabe/03-web-app/README
 - Symbole: [Lucide](https://lucide.dev), ISC-Lizenz (`docs/vendor/LUCIDE-LICENSE.txt`), dazu eigene Küchen-Symbole
 - QR-Code: qrcode-generator von Kazuhiko Arase, MIT-Lizenz (`docs/vendor/QRCODE-LICENSE.txt`)
 - Schriften Fraunces, Inter und Atkinson Hyperlegible: SIL Open Font License 1.1 (`docs/fonts/`)
-- Fotos: frei lizenzierte Bilder von Wikimedia Commons und Flickr, keines zeigt Menschen; Urheber und Lizenz jedes Bildes stehen in der App unter „Bildnachweise“ und in `docs/js/daten/bildnachweise.js`. Für 19 Sorten gab es kein solches Foto – dort steht bisher das Plätzchen-Zeichen statt eines Bildes.
+- Fotos: frei lizenzierte Bilder von Wikimedia Commons und Flickr, keines zeigt Menschen; Urheber und Lizenz jedes Bildes stehen in der App unter „Bildnachweise“ und in `docs/js/daten/bildnachweise.js`. Für 19 Sorten gab es kein solches Foto – dort zeigt die App ein mit ChatGPT (OpenAI) erzeugtes Bild, gekennzeichnet als „KI-Bild“ und in den Bildnachweisen eigens aufgeführt.
 - Nur zum Prüfen, nicht Teil der App: axe-core von Deque Systems, Mozilla Public License 2.0 (`tools/vendor/axe.min.js`)
 - Preise sind Richtpreise aus eigener Recherche und keine Tagespreise der genannten Händler.
