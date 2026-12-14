@@ -197,7 +197,7 @@ const DUNKLER_TEIG_L = 52;     // roher Teig dunkler als das: Kamera taugt kaum
 /**
  * Der Bräunungswächter als Zustandsautomat.
  *   const w = new Waechter({ ziel: 3, empfindlichkeit: 'normal' });
- *   w.start(t, messung) → { stufe, hinweise, geeignet }
+ *   w.start(t, messung) → { stufe, hinweise, geeignet, wartet? }   (wartet: Bild taugt noch nicht, Abgleich folgt beim ersten brauchbaren)
  *   w.schritt(t, messung) → { zustand: 'misst'|'stoerung'|'erreicht', stufe, roh, schwelle, abstand, neuErreicht, hinweise, trend, rest }
  * t in Millisekunden Backzeit (im Probelauf die Zeitraffer-Zeit). Störungsregeln verlangen eine Mindestzeit und eine
  * Mindestzahl an Messungen – so bleiben sie im Zeitraffer und in Echtzeit gleich streng.
@@ -216,9 +216,21 @@ export class Waechter {
   }
   korrigieren(lin) { return lin.map((v, i) => v * this.k[i]); }
 
-  /** Merkt sich die Farbe des rohen Teigs und gleicht das Licht darauf ab. */
+  /**
+   * Merkt sich die Farbe des rohen Teigs und gleicht das Licht darauf ab. Taugt das Bild nicht (zu dunkel, überbelichtet,
+   * kaum Gebäck), wartet der Wächter mit dem Abgleich auf die erste brauchbare Messung – sonst würde er auf ein
+   * schwarzes Bild abgleichen und später rohen Teig für dunkelbraun halten. Rückgabe: wartet: true, solange nichts abgeglichen ist.
+   */
   start(t, m) {
     const hinweise = bedingungen(m);
+    Object.assign(this, {
+      gestartet: true, abgeglichen: false, t0: t, glatt: 1, dunkel: false,
+      sprung: null, zoneSeit: null, zoneN: 0, erreicht: false, letzterPunkt: -Infinity, verlauf: [],
+    });
+    if (hinweise.some((h) => BLOCKIERT.has(h))) return { stufe: 1, hinweise, geeignet: false, wartet: true };
+    return this.abgleichen(t, m, hinweise);
+  }
+  abgleichen(t, m, hinweise) {
     this.k = REF_LIN.map((ref, i) => Math.max(0.4, Math.min(2.5, m.lin[i] > 1e-4 ? ref / m.lin[i] : 1)));
     const lab = labAusLinear(this.korrigieren(m.lin));
     const roh = stufeAusLab(lab).stufe;
@@ -226,8 +238,8 @@ export class Waechter {
     const dunkel = m.lab.L < DUNKLER_TEIG_L || absolut >= 3.2;
     if (dunkel) hinweise.push('dunkler-teig');
     Object.assign(this, {
-      gestartet: true, t0: t, startLab: m.lab, glatt: roh, Lglatt: lab.L, linGlatt: this.korrigieren(m.lin),
-      sprung: null, zoneSeit: null, zoneN: 0, erreicht: false, letzterPunkt: -Infinity, verlauf: [{ t: 0, stufe: roh }],
+      abgeglichen: true, dunkel, startLab: m.lab, glatt: roh, Lglatt: lab.L, linGlatt: this.korrigieren(m.lin),
+      letzterPunkt: t - this.t0, verlauf: [{ t: t - this.t0, stufe: roh }],
     });
     return { stufe: roh, hinweise, geeignet: !dunkel && !hinweise.some((h) => BLOCKIERT.has(h)) };
   }
@@ -235,6 +247,12 @@ export class Waechter {
   schritt(t, m) {
     if (!this.gestartet) throw new Error('Erst start() aufrufen');
     const hinweise = bedingungen(m);
+    if (!this.abgeglichen) {
+      const ohne = { zustand: 'stoerung', stufe: 1, schwelle: this.schwelle, ziel: this.ziel, abstand: this.schwelle - 1, neuErreicht: false, hinweise, trend: { proMinute: 0, punkte: 0 }, rest: null };
+      if (hinweise.some((h) => BLOCKIERT.has(h))) return ohne;
+      this.abgleichen(t, m, hinweise);
+      return { ...ohne, zustand: 'misst', stufe: this.glatt, abstand: this.schwelle - this.glatt, roh: this.glatt };
+    }
     const ergebnis = (zustand, extra = {}) => {
       const tr = trend(this.verlauf);
       return {

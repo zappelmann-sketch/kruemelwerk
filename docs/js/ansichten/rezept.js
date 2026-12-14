@@ -41,6 +41,14 @@ const markiere = (s) => `<b class="menge${s.length <= 26 ? ' menge--kurz' : ''}"
 export const schrittHtml = (text, r, kontext) => roh(textFuellen(esc(text), r, kontext, markiere));
 /** Gewählte Stückzahl eines Rezepts (zuletzt eingestellt oder Grundmenge). */
 export const gewaehlteMenge = (r) => klemmen(lesen('mengen')[r.id] || r.ergibt.stueck);
+/** Bei getauschten Zeilen: was das Rezept ursprünglich nennt („statt 1 Ei“) – für Zutatenliste und Backmodus. */
+export function stattText(p, e) {
+  if (!p.vorher) return '';
+  const t = mengeTeile(p.vorher.z, p.vorher.menge, { mass: p.vorher.mass, loeffel: e.loeffel !== false, kurz: true });
+  return `statt ${t.zahl} ${t.name}`;
+}
+/** „Blech“ oder „Durchgang“: Bei Umluft mit mehreren Blechen zugleich zählt der Wecker Durchgänge, nicht Bleche. */
+export const blechWort = (b) => (b.parallel > 1 ? 'Durchgang' : 'Blech');
 
 function zutatenHtml(r, d) {
   const haken = abgehakt.get(r.id) || new Set();
@@ -50,10 +58,11 @@ function zutatenHtml(r, d) {
     ${gruppen.size > 1 || name ? html`<h3 class="zutaten-gruppe">${name}</h3>` : ''}
     <ul class="zutaten" role="list">${liste.map((p) => {
       const t = mengeTeile(p.z, p.menge, { mass: p.mass, loeffel: d.e.loeffel !== false });
+      const klein = [t.zusatz, stattText(p, d.e), p.hinweis].filter(Boolean);
       return html`<li><label class="zutat"><span class="kasten"><input type="checkbox" data-zutat="${p.k}"${haken.has(p.k) ? roh(' checked') : ''}></span>
         <span class="zutat-menge">${t.zahl}</span>
         <span class="zutat-name">${t.name}${p.getauscht ? html` <span class="marke marke--info">getauscht</span>` : ''}${p.optional ? html` <span class="marke">nach Wunsch</span>` : ''}
-          ${t.zusatz || p.hinweis ? html`<small>${[t.zusatz, p.hinweis].filter(Boolean).join(' · ')}</small>` : ''}</span></label></li>`;
+          ${klein.length ? html`<small>${klein.join(' · ')}</small>` : ''}</span></label></li>`;
     })}</ul>`)}`;
 }
 
@@ -68,7 +77,7 @@ function schritteHtml(r, d) {
           <span class="schritt-art">${icon(art.icon)} ${art.name}${s.minuten ? html` · etwa ${dauer(s.minuten)}` : ''}</span></div>
         <p class="schritt-text">${schrittHtml(s.text, r, d.kontext)}</p>
         ${wecker || s.tipp || s.warnung ? html`<div class="schritt-zusatz">
-          ${s.backen && r.ofen && d.bleche.durchgaenge > 1 ? html`<p class="klein leise" style="margin:0">${d.bleche.bleche} Bleche in ${d.bleche.durchgaenge} Backdurchgängen – den Wecker für jedes Blech neu stellen.</p>` : ''}
+          ${s.backen && r.ofen && d.bleche.durchgaenge > 1 ? html`<p class="klein leise" style="margin:0">${zahl(d.bleche.bleche)} Bleche in ${zahl(d.bleche.durchgaenge)} Backdurchgängen – den Wecker für ${d.bleche.parallel > 1 ? 'jeden Durchgang' : 'jedes Blech'} neu stellen.</p>` : ''}
           ${wecker ? html`<button type="button" class="knopf knopf--klein" data-wecker="${i}" data-minuten="${wecker.minuten}" data-name="${wecker.name}">${icon('wecker')} ${wecker.text}</button>` : ''}
           ${s.tipp ? html`<div class="merk merk--tipp">${icon('lampe')}<p><strong>Tipp:</strong> ${s.tipp}</p></div>` : ''}
           ${s.warnung ? html`<div class="merk merk--warnung">${icon('warnung')}<p><strong>Achtung:</strong> ${s.warnung}</p></div>` : ''}
@@ -162,7 +171,9 @@ export async function zeigen(ort, { teile, frage }) {
     ort.innerHTML = html`<div class="huelle abschnitt"><div class="leer">${icon('lupe')}<h1 tabindex="-1">Dieses Rezept gibt es nicht</h1><p>Vielleicht hat sich jemand vertippt – oder die Plätzchen sind schon aufgegessen.</p><a class="knopf knopf--haupt" href="#/">Zu allen Rezepten</a></div></div>`;
     return { titel: 'Rezept nicht gefunden' };
   }
-  if (frage.stueck) setzen('mengen', { ...lesen('mengen'), [r.id]: klemmen(frage.stueck) });
+  // Stückzahl aus einem geteilten Link: Nur eine echte Zahl ab 1 übernehmen – „?stueck=abc“ oder „=0“ setzt nicht still auf 1 Stück.
+  const ausLink = Number(String(frage.stueck ?? '').replace(',', '.'));
+  if (ausLink >= 1) setzen('mengen', { ...lesen('mengen'), [r.id]: klemmen(ausLink) });
   let stueck = gewaehlteMenge(r);
   let d = rechnen(r, stueck);
   const land = LAENDER[r.land];
@@ -203,7 +214,7 @@ export async function zeigen(ort, { teile, frage }) {
       <div class="rz-zeit">${icon('haende')}<div><b>${dauer(r.zeiten.arbeit)}</b><span>Arbeitszeit</span></div></div>
       ${r.zeiten.ruhe ? html`<div class="rz-zeit">${icon('sanduhr')}<div><b>${dauer(r.zeiten.ruhe)}</b><span>Ruhen &amp; Kühlen</span></div></div>` : ''}
       ${o ? html`<div class="rz-zeit">${icon('flamme')}<div><b>${backzeitText(r)}</b><span>Backzeit je Blech</span></div></div>
-      <div class="rz-zeit">${icon('thermometer')}<div><b id="rz-temp">${temperatur(r, d.e)}</b><span>${o.schiene || 'mittlere Schiene'}</span></div></div>` : html`<div class="rz-zeit">${icon('schneeflocke')}<div><b>Ohne Backen</b><span>bleibt der Ofen kalt</span></div></div>`}
+      <div class="rz-zeit">${icon('thermometer')}<div><b id="rz-temp">${roh(esc(temperatur(r, d.e)).replace('-/', '-/<wbr>'))}</b><span>${o.schiene || 'mittlere Schiene'}</span></div></div>` : html`<div class="rz-zeit">${icon('schneeflocke')}<div><b>Ohne Backen</b><span>bleibt der Ofen kalt</span></div></div>`}
       <div class="rz-zeit">${icon('kalender')}<div><b>${r.lagerung.tage >= 14 ? `${Math.round(r.lagerung.tage / 7)} Wochen` : `${r.lagerung.tage} Tage`}</b><span>haltbar</span></div></div>
     </div>
 
@@ -216,8 +227,10 @@ export async function zeigen(ort, { teile, frage }) {
       </div>
       <span class="rechner-wort" aria-hidden="true">Stück</span>
       <div class="rechner-schnell" role="group" aria-label="Schnellwahl">${schnell.map((n) => html`<button type="button" class="chip" data-menge="${n}" aria-pressed="${n === stueck}">${zahl(n)}</button>`)}</div>
-      <p class="rechner-info" id="rechner-info"></p>
+      <p class="rechner-info rechner-info--innen" id="rechner-info"></p>
     </div>
+    <!-- Auf kleinen Bildschirmen steht der Infotext unter der Leiste, damit die mitlaufende Leiste flach bleibt. -->
+    <p class="rechner-info rechner-info--unten"></p>
 
     <div class="rz-spalten">
       <section class="rz-links" aria-labelledby="zt-titel">
@@ -236,7 +249,10 @@ export async function zeigen(ort, { teile, frage }) {
           <h2 id="zb-titel">Zubereitung</h2>
           <ol class="schritte" id="schritte" role="list"></ol>
         </section>
-        ${o && o.braeunung ? html`<div class="hinweis" style="margin-top:var(--s4)">${icon('auge')}<div><p><strong>Woran du erkennst, dass sie fertig sind:</strong> ${o.braeunung.text}</p></div></div>` : ''}
+        ${o ? html`<div class="hinweis" style="margin-top:var(--s4)">${icon('auge')}<div>
+          ${o.braeunung ? html`<p><strong>Woran du erkennst, dass sie fertig sind:</strong> ${o.braeunung.text}</p>` : ''}
+          <p class="nicht-drucken"><a class="knopf knopf--klein knopf--leise rz-waechter" href="#/ofen/kamera?rezept=${r.id}">${icon('kamera')} Bräunungswächter: Die Kamera schaut mit in den Ofen</a></p>
+        </div></div>` : ''}
         <section class="rz-block" aria-labelledby="oma-titel">
           <h2 id="oma-titel">${icon('notiz')} Omas Tricks</h2>
           <div class="zettel"><ul class="zettel-liste">${r.omasTipps.map((t) => html`<li>${t}</li>`)}</ul></div>
@@ -265,7 +281,8 @@ export async function zeigen(ort, { teile, frage }) {
   function mengenteile() {
     $('#zutaten', ort).innerHTML = zutatenHtml(r, d);
     $('#schritte', ort).innerHTML = schritteHtml(r, d);
-    $('#rechner-info', ort).innerHTML = rechnerInfo(r, d, stueck);
+    const infoText = rechnerInfo(r, d, stueck);
+    for (const el of ort.querySelectorAll('.rechner-info')) el.innerHTML = infoText;
     const kostenOffen = !!$('#kosten details[open]', ort);
     $('#kosten', ort).innerHTML = kostenHtml(r, d, stueck);
     if (kostenOffen) { const kl = $('#kosten details', ort); if (kl) kl.open = true; }

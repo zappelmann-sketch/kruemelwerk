@@ -138,7 +138,7 @@ export async function zeigen(ort, { frage }) {
     stream: null, video: null, probe: null, foto: null,
     waechter: null, t0: 0, takt: null, raf: null, sperre: null,
     letzteAnsage: 0, letzteHalbe: 0, nahGemeldet: false, alarmId: null, sicherId: null, festgehalten: null,
-    letzteStoerung: '', ergebnis: null, merk: {}, startHinweise: [],
+    letzteStoerung: '', ergebnis: null, merk: {},
   };
   const rz = () => REZEPT[z.rezept];
   const zielStufe = () => rz().ofen.braeunung?.stufe ?? 3;
@@ -253,8 +253,8 @@ export async function zeigen(ort, { frage }) {
           <div class="of-k-schieben" role="group" aria-labelledby="of-k-schieben-t">
             <span class="feld-name" id="of-k-schieben-t">Messbereich</span>
             <button type="button" class="knopf knopf--rund knopf--klein" data-schieben="-1,0" aria-label="Rahmen nach links">${icon('links')}</button>
-            <button type="button" class="knopf knopf--rund knopf--klein" data-schieben="0,-1" aria-label="Rahmen nach oben">${icon('rechts', 'of-pfeil-hoch')}</button>
-            <button type="button" class="knopf knopf--rund knopf--klein" data-schieben="0,1" aria-label="Rahmen nach unten">${icon('rechts', 'of-pfeil-runter')}</button>
+            <button type="button" class="knopf knopf--rund knopf--klein" data-schieben="0,-1" aria-label="Rahmen nach oben">${icon('pfeil-hoch')}</button>
+            <button type="button" class="knopf knopf--rund knopf--klein" data-schieben="0,1" aria-label="Rahmen nach unten">${icon('pfeil-runter')}</button>
             <button type="button" class="knopf knopf--rund knopf--klein" data-schieben="1,0" aria-label="Rahmen nach rechts">${icon('rechts')}</button>
             <button type="button" class="knopf knopf--rund knopf--klein" data-groesse="-1" aria-label="Rahmen kleiner">${icon('minus')}</button>
             <button type="button" class="knopf knopf--rund knopf--klein" data-groesse="1" aria-label="Rahmen größer">${icon('plus')}</button>
@@ -268,7 +268,7 @@ export async function zeigen(ort, { frage }) {
           <div class="of-k-tun">
             ${laeuft
               ? html`<button type="button" class="knopf knopf--gross" data-tun="messung-aus">${icon('stopp')} Messung beenden</button>`
-              : html`<button type="button" class="knopf knopf--haupt knopf--gross" data-tun="blech">${icon('flamme')} ${probe ? 'Probelauf starten' : 'Blech ist drin'}</button>`}
+              : html`<button type="button" class="knopf knopf--haupt knopf--gross" data-tun="blech">${icon(probe ? 'start' : 'blech')} ${probe ? 'Probelauf starten' : 'Blech ist drin'}</button>`}
             ${probe ? '' : html`<button type="button" class="knopf" data-tun="kamera-aus">${icon('kreuz')} Kamera aus</button>`}
           </div>
         </div>
@@ -329,6 +329,9 @@ export async function zeigen(ort, { frage }) {
 
   // ───────── Kamera ─────────
   async function kameraAn() {
+    // Nur eine Anfrage zur Zeit: Ein zweiter Klick (etwa auf „Noch einmal versuchen“) würde sonst einen zweiten Strom öffnen,
+    // den niemand mehr beendet – die Kamera bliebe nach dem Verlassen der Seite an.
+    if (z.startet || z.stream) return;
     const p = $('[data-panel]', ort);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       p.innerHTML = startHtml({ titel: 'Keine Kamera verfügbar.', text: 'Dieser Browser gibt hier keine Kamera frei – das geht nur in aktuellen Browsern und über eine sichere Verbindung (https).' });
@@ -341,9 +344,11 @@ export async function zeigen(ort, { frage }) {
       if (k) { k.innerHTML = html`${icon('sanduhr')} Wartet auf deine Erlaubnis …`; ansagen('Der Browser wartet auf deine Erlaubnis für die Kamera. Die Abfrage steht meist oben neben der Adresse.'); }
     }, 5000);
     let neu = null;
+    z.startet = true;
     try {
       neu = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
     } catch (fehler) {
+      z.startet = false;
       clearTimeout(warten);
       z.stream = null;
       if (z.weg) return;
@@ -356,16 +361,20 @@ export async function zeigen(ort, { frage }) {
       ansagen(`${art.titel} ${art.text}`, true);
       return;
     }
+    z.startet = false;
     clearTimeout(warten);
     // Kam die Freigabe erst, nachdem die Seite verlassen oder die Messart gewechselt wurde: sofort wieder aus
-    if (z.weg || z.modus !== 'live') { for (const t of neu.getTracks()) t.stop(); return; }
+    if (z.weg || z.modus !== 'live' || z.stream) { for (const t of neu.getTracks()) t.stop(); return; }
     z.stream = neu;
     for (const t of z.stream.getVideoTracks()) {
       t.addEventListener('ended', () => {
-        if (!z.stream) return;
+        if (!z.stream || z.stream !== neu || z.weg) return;
+        // Ohne Bild misst nichts mehr: Messung beenden, Bildschirm darf wieder ausgehen (der Backwecker läuft weiter)
+        messungAus({ still: true });
         kameraAus();
-        if (z.modus === 'live') { $('[data-panel]', ort).innerHTML = startHtml({ titel: 'Die Kamera wurde beendet.', text: 'Vielleicht wurde die Erlaubnis zurückgenommen oder eine andere App hat die Kamera übernommen.' }); }
-        ansagen('Die Kamera wurde beendet.', true);
+        wach(false);
+        if (z.modus === 'live') { $('[data-panel]', ort).innerHTML = startHtml({ titel: 'Die Kamera wurde beendet.', text: 'Vielleicht wurde die Erlaubnis zurückgenommen oder eine andere App hat die Kamera übernommen. Ein laufender Backwecker klingelt trotzdem.' }); }
+        ansagen('Die Kamera wurde beendet. Die Messung ist gestoppt.', true);
       });
     }
     wach(true);
@@ -374,6 +383,7 @@ export async function zeigen(ort, { frage }) {
     ansagen('Kamera läuft. Leg den Rahmen auf die Plätzchen und tipp auf „Blech ist drin“, sobald das Blech im Ofen ist.');
   }
   function kameraAus() {
+    if (z.modus === 'live') clearInterval(z.takt);     // ohne Bild gibt es nichts zu messen
     if (z.stream) { for (const t of z.stream.getTracks()) { try { t.stop(); } catch { /* schon aus */ } } }
     z.stream = null;
     if (z.video) { try { z.video.srcObject = null; } catch { /* egal */ } }
@@ -393,13 +403,20 @@ export async function zeigen(ort, { frage }) {
   }
 
   // Bildschirm wachhalten, solange die Kamera läuft oder ein Probelauf misst
+  // Die Anfrage ist asynchron: Kommt die Sperre erst an, nachdem die Seite verlassen oder wach(false) gerufen wurde,
+  // geben wir sie sofort zurück – sonst bliebe der Bildschirm auf einer ganz anderen Seite dauerhaft an.
   async function wach(an_) {
+    z.wachSoll = an_;
     try {
-      if (an_ && 'wakeLock' in navigator && document.visibilityState === 'visible' && !z.sperre) {
-        z.sperre = await navigator.wakeLock.request('screen');
-        z.sperre.addEventListener('release', () => { z.sperre = null; });
+      if (an_ && 'wakeLock' in navigator && document.visibilityState === 'visible' && !z.sperre && !z.wachFragt) {
+        z.wachFragt = true;
+        let s = null;
+        try { s = await navigator.wakeLock.request('screen'); } finally { z.wachFragt = false; }
+        if (z.weg || !z.wachSoll) { await s.release(); return; }
+        z.sperre = s;
+        s.addEventListener('release', () => { if (z.sperre === s) z.sperre = null; });
       } else if (!an_ && z.sperre) { const s = z.sperre; z.sperre = null; await s.release(); }
-    } catch { z.sperre = null; }
+    } catch { /* der Browser erlaubt es gerade nicht – dann eben ohne */ }
   }
   const sichtbar = () => { if (document.visibilityState === 'visible' && (z.stream || z.waechter)) wach(true); };
 
@@ -528,7 +545,7 @@ export async function zeigen(ort, { frage }) {
       z.merk[h] = jetzt;
     }
     const gemerkt = Object.keys(z.merk).filter((h) => jetzt - z.merk[h] < 8000);
-    hinweiseZeigen([...new Set([...z.startHinweise, ...r.hinweise.filter((x) => x !== stoer), ...gemerkt])]);
+    hinweiseZeigen([...new Set([...(z.waechter && z.waechter.dunkel ? ['dunkler-teig'] : []), ...r.hinweise.filter((x) => x !== stoer), ...gemerkt])]);
     verlaufZeichnen();
     // Ansagen zu Meilensteinen, nicht bei jeder Messung
     const halbe = Math.floor(r.stufe * 2) / 2;
@@ -579,12 +596,15 @@ export async function zeigen(ort, { frage }) {
     wecker.tonFreischalten();
     const m = messen();
     if (!m) { melden('Das Bild ist noch nicht bereit – einen Moment.'); return; }
-    if (z.modus === 'live') await festhalten();
+    if (z.modus === 'live') {
+      await festhalten();
+      if (z.weg || z.modus !== 'live' || !z.stream) return;      // inzwischen Seite verlassen, Messart gewechselt oder Kamera aus
+    }
     if (z.modus === 'probe') { z.probe.z.ms = 0; z.probe.z.laeuft = true; z.probe.z.schattenSeit = null; z.probeEnde = false; }
     z.waechter = new Waechter({ ziel: zielStufe(), empfindlichkeit });
     z.t0 = Date.now();
     const s = z.waechter.start(backzeit(), m);
-    Object.assign(z, { letzteHalbe: Math.floor(s.stufe * 2) / 2, nahGemeldet: false, letzteStoerung: '', alarmId: null, letzteAnsage: 0, merk: {}, startHinweise: s.hinweise.filter((h) => h === 'dunkler-teig') });
+    Object.assign(z, { letzteHalbe: Math.floor(s.stufe * 2) / 2, nahGemeldet: false, letzteStoerung: '', alarmId: null, letzteAnsage: 0, merk: {} });
     const r = rz();
     z.sicherId = null;
     if (z.modus === 'live' && sicherheitsnetz) {
@@ -598,6 +618,7 @@ export async function zeigen(ort, { frage }) {
     const teile = [`Messung läuft${z.modus === 'probe' ? ' im Probelauf' : ''}. Ziel: Stufe ${zielStufe()}, ${STUFEN[zielStufe() - 1].lang}.`];
     if (z.sicherId) teile.push(`Der Backwecker läuft mit: ${dauer(r.ofen.minuten[0])}.`);
     if (!s.geeignet && s.hinweise.includes('dunkler-teig')) teile.push(HINWEIS['dunkler-teig'][1]);
+    if (s.wartet) teile.push('Das Bild taugt gerade nicht zum Messen. Ich merke mir die Farbe des rohen Teigs, sobald die Plätzchen gut zu sehen sind.');
     statusSagen(teile.join(' '));
     if (z.festgehalten && z.modus === 'live') melden(z.festgehalten);
     ($('[data-tun="messung-aus"]', ort) || knopf)?.focus();
@@ -671,8 +692,8 @@ export async function zeigen(ort, { frage }) {
           <p class="klein leise of-k-hilfe" id="of-k-hilfe">Leg den Rahmen auf die Plätzchen. Mit der Tastatur: Pfeiltasten verschieben, Umschalttaste und Pfeiltasten ändern die Größe.</p>
           <div class="of-k-schieben" role="group" aria-label="Messbereich">
             <button type="button" class="knopf knopf--rund knopf--klein" data-schieben="-1,0" aria-label="Rahmen nach links">${icon('links')}</button>
-            <button type="button" class="knopf knopf--rund knopf--klein" data-schieben="0,-1" aria-label="Rahmen nach oben">${icon('rechts', 'of-pfeil-hoch')}</button>
-            <button type="button" class="knopf knopf--rund knopf--klein" data-schieben="0,1" aria-label="Rahmen nach unten">${icon('rechts', 'of-pfeil-runter')}</button>
+            <button type="button" class="knopf knopf--rund knopf--klein" data-schieben="0,-1" aria-label="Rahmen nach oben">${icon('pfeil-hoch')}</button>
+            <button type="button" class="knopf knopf--rund knopf--klein" data-schieben="0,1" aria-label="Rahmen nach unten">${icon('pfeil-runter')}</button>
             <button type="button" class="knopf knopf--rund knopf--klein" data-schieben="1,0" aria-label="Rahmen nach rechts">${icon('rechts')}</button>
             <button type="button" class="knopf knopf--rund knopf--klein" data-groesse="-1" aria-label="Rahmen kleiner">${icon('minus')}</button>
             <button type="button" class="knopf knopf--rund knopf--klein" data-groesse="1" aria-label="Rahmen größer">${icon('plus')}</button>
@@ -721,6 +742,7 @@ export async function zeigen(ort, { frage }) {
     if (!datei || !/^image\//.test(datei.type)) { melden('Das ist kein Bild.'); return; }
     try {
       const bild = await createImageBitmap(datei);
+      if (z.weg || z.modus !== 'foto') { bild.close(); return; }     // inzwischen weitergeklickt – das Foto wird nicht mehr gebraucht
       if (z.foto && z.foto.close) z.foto.close();
       z.foto = bild;
       z.bereich = { x: 0.3, y: 0.3, b: 0.4, h: 0.4 };

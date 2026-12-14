@@ -28,6 +28,7 @@ const LUCIDE = {
   kuehlschrank: 'refrigerator', besteck: 'utensils', topf: 'cooking-pot', kochmuetze: 'chef-hat', schneeflocke: 'snowflake', sanduhr: 'hourglass', thermometer: 'thermometer',
   lineal: 'ruler', haende: 'hand', pinsel: 'paintbrush', tanne: 'tree-pine', timer: 'timer', lupe: 'zoom-in', menue: 'menu', ziel: 'target', rakete: 'rocket', wein: 'wine',
   gewicht: 'weight', anhang: 'paperclip', pin: 'pin', daumen: 'thumbs-up', lampe: 'lightbulb', verlauf: 'history', mehr: 'ellipsis', hand: 'pointer', karteort: 'map',
+  tuer: 'door-open', luefter: 'fan', 'pfeil-hoch': 'arrow-up', 'pfeil-runter': 'arrow-down', datei: 'file-text', paragraf: 'scale', wlan: 'wifi',
 };
 
 fs.mkdirSync(LAGER, { recursive: true });

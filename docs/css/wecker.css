@@ -9,7 +9,7 @@
 .wl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wl-zeit { font-weight: 800; color: var(--tanne-tief); white-space: nowrap; }
 .wl-ring { width: 2rem; height: 2rem; flex: none; }
-.wl-ring circle { fill: none; stroke: var(--linie); stroke-width: 4; }
+.wl-ring circle { fill: none; stroke: var(--linie-stark); stroke-width: 4; }
 .wl-ring .wl-ring-rest { stroke: var(--tanne); stroke-linecap: round; stroke-dasharray: var(--u-rest, 0) 100; transition: stroke-dasharray .3s linear; }
 .wl-pille--laut { background: var(--nein); color: #fff; border-color: transparent; }
 [data-thema="dunkel"] .wl-pille--laut, [data-thema="kontrast"] .wl-pille--laut { color: #1a0a0c; }

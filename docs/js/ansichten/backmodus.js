@@ -6,8 +6,10 @@ import { erlaubt, einwilligen } from '../kern/extern.js';
 import { REZEPT } from '../daten/rezepte/index.js';
 import { SCHRITTE, GERAETE } from '../daten/begriffe.js';
 import { mengeTeile, textFuellen, temperatur, backzeitText, dauer, zahl } from '../rechnen/mengen.js';
-import { rechnen, schrittHtml, gewaehlteMenge } from './rezept.js';
+import { ordenStand, neuErreicht } from '../rechnen/orden.js';
+import { rechnen, schrittHtml, gewaehlteMenge, stattText, blechWort } from './rezept.js';
 import { figur } from '../teile/kruemel.js';
+import { kuerzelAn, tipptText } from '../teile/tasten.js';
 import * as wecker from '../teile/wecker.js';
 import * as vorlesen from '../teile/vorlesen.js';
 
@@ -26,21 +28,29 @@ const BEFEHLE = [
   [/weiter|nächste|erledigt|fertig/, 'weiter'], [/zurück/, 'zurueck'], [/stop|ruhe|still|aufhören/, 'stopp'],
   [/vorlesen|lies|noch ?mal|wiederhol/, 'vorlesen'], [/wecker|timer|uhr/, 'wecker'],
 ];
+// Solange vorgelesen wird, zählt nur ein Stopp als ganzes Wort – „Lass den Teig ruhen“ aus der eigenen Stimme soll nichts auslösen.
+const STOPP_WORT = /(^|[^\p{L}])(stopp?|ruhe|still|aufhören)(?![\p{L}])/u;
 
 /** Hört auf gesprochene Befehle; gibt { stopp } zurück oder null, wenn der Browser das nicht kann. */
 function lauschen(beiBefehl, beiEnde) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return null;
   const sr = new SR();
-  let aktiv = true;
+  let aktiv = true, pannen = 0;   // pannen: Fehler in Folge, ohne dass etwas verstanden wurde
   sr.lang = 'de-DE'; sr.continuous = true; sr.interimResults = false;
   sr.onresult = (e) => {
-    if (vorlesen.spricht()) return;                       // die eigene Vorlesestimme nicht als Befehl verstehen
+    pannen = 0;
     const text = e.results[e.results.length - 1][0].transcript.toLowerCase();
+    // Während die Vorlesestimme spricht, die eigene Stimme nicht als Befehl verstehen – „stopp“ muss aber gerade dann wirken.
+    if (vorlesen.spricht()) { if (STOPP_WORT.test(text)) beiBefehl('stopp'); return; }
     const treffer = BEFEHLE.find(([muster]) => muster.test(text));
     if (treffer) beiBefehl(treffer[1]);
   };
-  sr.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') { aktiv = false; beiEnde(e.error); } };
+  sr.onerror = (e) => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') { aktiv = false; beiEnde(e.error); return; }
+    // Ohne Netz würde die Erkennung sonst endlos neu starten: nach drei Fehlschlägen in Folge ist Schluss.
+    if (e.error === 'network' && ++pannen >= 3) { aktiv = false; beiEnde('network'); }
+  };
   sr.onend = () => { if (aktiv) { try { sr.start(); } catch { /* läuft schon */ } } };
   try { sr.start(); } catch { return null; }
   return { stopp() { aktiv = false; try { sr.stop(); } catch { /* war schon aus */ } } };
@@ -59,15 +69,19 @@ export async function zeigen(ort, { teile }) {
   const d = rechnen(r, stueck);
   const n = r.schritte.length;
   const loeffel = d.e.loeffel !== false;
+  const mitKruemel = lesen('einstellungen.kruemel') !== false;     // „Krümel zeigen“ aus → keine Figur, Tipps als schlichter Kasten
+  const tippsAn = lesen('einstellungen.tipps') !== false;          // „Backtipps zeigen“ aus → Krümels allgemeine Sprüche entfallen
+  const wort = blechWort(d.bleche);                                // „Blech“ oder bei Umluft mit mehreren Blechen „Durchgang“
   const haken = new Set();
-  let blech = 1;
+  let blech = 1;                                                   // laufender Backdurchgang
+  let eingetragen = false;
   let pos = -1;                                             // -1 = Vorbereitung, 0 … n-1 = Schritte, n = geschafft
   const alt = (lesen('backen') || {})[r.id];
   if (alt && alt.stueck === stueck && alt.schritt >= 0 && alt.schritt < n && Date.now() - alt.zeit < 24 * 3600e3) pos = alt.schritt;
 
   const menge = (p) => mengeTeile(p.z, p.menge, { mass: p.mass, loeffel });
   const weckerZu = (s) => {
-    if (s.backen && r.ofen) return { name: `${r.name} backen${d.bleche.durchgaenge > 1 ? ` · Blech ${blech}` : ''}`, minuten: r.ofen.minuten[0], art: 'backen' };
+    if (s.backen && r.ofen) return { name: `${r.name} backen${d.bleche.durchgaenge > 1 ? ` · ${wort} ${blech}` : ''}`, minuten: r.ofen.minuten[0], art: 'backen' };
     return s.timer ? { name: s.timer.name, minuten: s.timer.minuten, art: 'zeit' } : null;
   };
   const laufender = (w) => (w ? wecker.liste().find((x) => x.rezept === r.id && x.name === w.name) : null);
@@ -83,8 +97,8 @@ export async function zeigen(ort, { teile }) {
       <div class="bm-zwei">
         <section aria-labelledby="bm-zt"><h2 id="bm-zt">Zutaten</h2>
           ${[...gruppen].map(([name, liste]) => html`${gruppen.size > 1 && name ? html`<h3 class="bm-gruppe">${name}</h3>` : ''}
-            <ul class="bm-liste" role="list">${liste.map((p) => { const t = menge(p); return html`<li><label><span class="kasten"><input type="checkbox" data-haken="${p.k}"${haken.has(p.k) ? html` checked` : ''}></span>
-              <span><b>${t.zahl}</b> ${t.name}${p.getauscht ? html` <span class="marke marke--info">getauscht</span>` : ''}${t.zusatz || p.hinweis ? html`<small>${[t.zusatz, p.hinweis].filter(Boolean).join(' · ')}</small>` : ''}</span></label></li>`; })}</ul>`)}
+            <ul class="bm-liste" role="list">${liste.map((p) => { const t = menge(p); const klein = [t.zusatz, stattText(p, d.e), p.hinweis].filter(Boolean); return html`<li><label><span class="kasten"><input type="checkbox" data-haken="${p.k}"${haken.has(p.k) ? html` checked` : ''}></span>
+              <span><b>${t.zahl}</b> ${t.name}${p.getauscht ? html` <span class="marke marke--info">getauscht</span>` : ''}${klein.length ? html`<small>${klein.join(' · ')}</small>` : ''}</span></label></li>`; })}</ul>`)}
         </section>
         <section aria-labelledby="bm-gr"><h2 id="bm-gr">Geräte</h2>
           <ul class="bm-chips" role="list">${r.geraete.map((g) => html`<li class="marke">${(GERAETE[g] || { name: g }).name}</li>`)}</ul>
@@ -100,6 +114,9 @@ export async function zeigen(ort, { teile }) {
   }
 
   function kruemelHtml(text, tipp = false) {
+    if (!text) return '';
+    // Ohne Krümel bleibt der Tipp aus dem Rezept als schlichter Kasten stehen; was nur Krümel sagt, entfällt.
+    if (!mitKruemel) return tipp ? html`<div class="merk merk--tipp">${icon('lampe')}<p><strong>Tipp:</strong> ${text}</p></div>` : '';
     return html`<aside class="bm-kruemel" aria-label="${tipp ? 'Krümels Tipp' : 'Krümel sagt'}">
       <button type="button" class="bm-figur" data-tun="weiter" tabindex="-1" aria-hidden="true">${figur()}</button>
       <div class="bm-blase"><p>${tipp ? html`<strong>Krümels Tipp:</strong> ` : ''}${text}</p></div>
@@ -127,14 +144,15 @@ export async function zeigen(ort, { teile }) {
       ${s.backen && r.ofen ? html`<div class="bm-ofen">
         <div>${icon('thermometer')}<span><b>${temperatur(r, d.e)}</b><small>${r.ofen.schiene || 'mittlere Schiene'}</small></span></div>
         <div>${icon('timer')}<span><b>${backzeitText(r)}</b><small>je Blech</small></span></div>
-        ${b.durchgaenge > 1 ? html`<div>${icon('schichten')}<span><b>Blech ${blech} von ${zahl(b.durchgaenge)}</b><small>${blech < b.durchgaenge ? html`<button type="button" class="bm-link" data-tun="blech">Nächstes Blech einschieben</button>` : 'das letzte'}</small></span></div>` : ''}
+        ${b.durchgaenge > 1 ? html`<div>${icon('schichten')}<span><b>${wort} ${blech} von ${zahl(b.durchgaenge)}</b>${b.parallel > 1 ? html`<small>je ${zahl(b.parallel)} Bleche zugleich</small>` : ''}<small>${blech < b.durchgaenge ? html`<button type="button" class="bm-link" data-tun="blech">${b.parallel > 1 ? 'Nächste Bleche einschieben' : 'Nächstes Blech einschieben'}</button>` : b.parallel > 1 ? 'der letzte' : 'das letzte'}</small></span></div>` : ''}
       </div>
-      ${r.ofen.braeunung ? html`<p class="bm-fertigwenn">${icon('auge')}<span><strong>Fertig, wenn:</strong> ${r.ofen.braeunung.text}</span></p>` : ''}` : ''}
+      ${r.ofen.braeunung ? html`<p class="bm-fertigwenn">${icon('auge')}<span><strong>Fertig, wenn:</strong> ${r.ofen.braeunung.text}</span></p>` : ''}
+      <p class="bm-waechter"><a class="knopf knopf--klein knopf--leise" href="#/ofen/kamera?rezept=${r.id}">${icon('kamera')} Bräunungswächter: Die Kamera schaut mit in den Ofen</a></p>` : ''}
       ${nimm.length ? html`<div class="bm-nimm"><h2>Das brauchst du jetzt</h2>
         <ul class="bm-chips" role="list">${nimm.map((p) => { const t = menge(p); const teilweise = s.text.includes(`{${p.k}*`); return html`<li class="marke">${teilweise ? html`${t.name} <span class="leise">(ein Teil)</span>` : html`<b>${t.zahl}</b> ${t.name}`}</li>`; })}</ul></div>` : ''}
       <div class="bm-wecker">${weckerHtml(s)}</div>
       ${s.warnung ? html`<div class="merk merk--warnung">${icon('warnung')}<p><strong>Achtung:</strong> ${s.warnung}</p></div>` : ''}
-      ${kruemelHtml(s.tipp || SPRUCH[s.art] || 'Tipp mich an, wenn du so weit bist.', !!s.tipp)}`;
+      ${kruemelHtml(s.tipp || (tippsAn && SPRUCH[s.art]) || 'Tipp mich an, wenn du so weit bist.', !!s.tipp)}`;
   }
 
   function geschafft() {
@@ -142,10 +160,11 @@ export async function zeigen(ort, { teile }) {
     const haltbar = l.tage >= 14 ? `${Math.round(l.tage / 7)} Wochen` : `${l.tage} Tage`;
     return html`<div class="bm-geschafft">
       <div class="bm-konfetti" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => html`<i style="--i:${i}"></i>`)}</div>
-      <div class="bm-gross" data-stimmung="jubelt">${figur()}</div>
+      ${mitKruemel ? html`<div class="bm-gross" data-stimmung="jubelt">${figur()}</div>` : ''}
       <p class="bm-art">${icon('feier')} Geschafft</p>
       <h1 tabindex="-1">${zahl(stueck)} Stück ${r.name} – selbst gebacken</h1>
       <p class="bm-text">Lass sie vollständig auskühlen, bevor sie in die Dose kommen. ${l.ort} So halten sie etwa ${haltbar}${l.reife ? ` und schmecken nach ${l.reife === 1 ? 'einem Tag' : `${l.reife} Tagen`} Ruhe am besten` : ''}.</p>
+      <div class="bm-orden" id="bm-orden" hidden></div>
       <div class="reihe" style="justify-content:center">
         <button type="button" class="knopf knopf--haupt knopf--gross" data-tun="tagebuch">${icon('buch')} Ins Backtagebuch eintragen</button>
         <a class="knopf knopf--gross" href="#/rezept/${r.id}">Zurück zum Rezept</a>
@@ -201,8 +220,16 @@ export async function zeigen(ort, { teile }) {
     if (laufender(w)) return melden('Der Wecker für diesen Schritt läuft schon.');
     wecker.stellen({ name: w.name, minuten: w.minuten, rezept: r.id, art: w.art, leise: true });
     ansagen(`Wecker gestellt: ${w.name}, ${dauer(w.minuten)}.`);
-    $('.bm-wecker', ort).innerHTML = weckerHtml(s);
+    weckerNeu(s);
     uhrTakt();
+  }
+  // Weckerbereich neu zeichnen; stand der Fokus darin, wandert er auf den neuen Knopf statt ins Leere (an den Seitenanfang).
+  function weckerNeu(s) {
+    const bereich = $('.bm-wecker', ort);
+    if (!bereich) return;
+    const hatteFokus = bereich.contains(document.activeElement);
+    bereich.innerHTML = weckerHtml(s);
+    if (hatteFokus) { const k = $('button', bereich) || $('h1', ort); if (k) k.focus(); }
   }
 
   // Restzeit im Schritt mitlaufen lassen
@@ -210,7 +237,7 @@ export async function zeigen(ort, { teile }) {
     const knopf = $('.bm-lauf', ort);
     if (!knopf) return;
     const w = wecker.liste().find((x) => x.id === knopf.dataset.id);
-    if (!w) { if (pos >= 0 && pos < n) $('.bm-wecker', ort).innerHTML = weckerHtml(r.schritte[pos]); return; }
+    if (!w) { if (pos >= 0 && pos < n) weckerNeu(r.schritte[pos]); return; }
     $('[data-rest]', knopf).textContent = w.status === 'klingelt' ? 'Zeit ist um' : wecker.restText(w.rest);
     wecker.uhrStellen($('.uhr', knopf), w);
   }
@@ -225,29 +252,44 @@ export async function zeigen(ort, { teile }) {
     else if (was === 'vorlesen') vortragen();
     else if (was === 'wecker') weckerStellen();
   };
+  const ohrAus = (grund) => {
+    ohr = null;
+    const k = $('[data-tun="sprache"]', ort);
+    if (k) k.setAttribute('aria-pressed', 'false');
+    melden(grund === 'network' ? 'Die Spracherkennung ist gerade nicht erreichbar – Sprachbefehle sind aus.' : 'Das Mikrofon ist nicht freigegeben – Sprachbefehle bleiben aus.');
+  };
   async function spracheSchalten(knopf) {
     if (ohr) { ohr.stopp(); ohr = null; setzen('einstellungen.sprachbefehle', false); if (knopf) knopf.setAttribute('aria-pressed', 'false'); return melden('Sprachbefehle sind aus.'); }
-    if (!(await einwilligen('sprache'))) return;
-    ohr = lauschen(befehl, () => { ohr = null; const k = $('[data-tun="sprache"]', ort); if (k) k.setAttribute('aria-pressed', 'false'); melden('Das Mikrofon ist nicht freigegeben – Sprachbefehle bleiben aus.'); });
+    if (!(await einwilligen('sprache')) || weg) return;
+    ohr = lauschen(befehl, ohrAus);
     if (!ohr) return melden('Dieser Browser versteht keine Sprachbefehle.');
     setzen('einstellungen.sprachbefehle', true);
     const k = $('[data-tun="sprache"]', ort);
     if (k) k.setAttribute('aria-pressed', 'true');
     melden('Ich höre zu. Sag „weiter“, „zurück“, „vorlesen“, „Wecker“ oder „stopp“.', { dauer: 7000 });
   }
-  if (lesen('einstellungen.sprachbefehle') && erlaubt('sprache')) ohr = lauschen(befehl, () => { ohr = null; });
+  if (lesen('einstellungen.sprachbefehle') && erlaubt('sprache')) ohr = lauschen(befehl, ohrAus);
 
   // Bildschirm wachhalten, solange gebacken wird
-  let sperre = null;
+  let sperre = null, weg = false;
   const wach = async () => {
-    try { if (lesen('einstellungen.wachhalten') && 'wakeLock' in navigator && document.visibilityState === 'visible') sperre = await navigator.wakeLock.request('screen'); } catch { /* nicht erlaubt oder Akku-Sparmodus */ }
+    try {
+      if (weg || (sperre && !sperre.released)) return;
+      if (lesen('einstellungen.wachhalten') && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+        const s = await navigator.wakeLock.request('screen');
+        // Wurde der Backmodus verlassen, während der Browser die Sperre noch vergab, gleich wieder freigeben.
+        if (weg) s.release().catch(() => {}); else sperre = s;
+      }
+    } catch { /* nicht erlaubt oder Akku-Sparmodus */ }
   };
   wach();
 
   const taste = (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented || tipptText(e.target)) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); gehe(pos + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); gehe(pos - 1); }
+    // Buchstaben-Kürzel nur, wenn sie in den Einstellungen nicht abgeschaltet sind (WCAG 2.1.4); die Pfeiltasten gelten immer.
+    else if (!kuerzelAn() || e.repeat) return;
     else if (e.key === 'v' || e.key === 'V') vortragen();
     else if (e.key === 'w' || e.key === 'W') weckerStellen();
   };
@@ -274,21 +316,62 @@ export async function zeigen(ort, { teile }) {
       else if (tun === 'sprache') spracheSchalten(b);
       else if (tun === 'wecker') weckerStellen();
       else if (tun === 'wecker-zeigen') wecker.weckerFenster(b.dataset.id);
-      else if (tun === 'blech') { blech = Math.min(d.bleche.durchgaenge, blech + 1); zeichne({ fokus: false }); ansagen(`Blech ${blech} von ${d.bleche.durchgaenge}`); }
-      else if (tun === 'tagebuch') {
+      else if (tun === 'blech') {
+        blech = Math.min(d.bleche.durchgaenge, blech + 1);
+        zeichne({ fokus: false });
+        // Der Knopf ist beim Neuzeichnen verschwunden: Fokus auf den nächsten sinnvollen Schritt, den Backwecker
+        const ziel = $('[data-tun="wecker"]', ort) || $('[data-tun="blech"]', ort) || $('h1', ort);
+        if (ziel) ziel.focus();
+        ansagen(`${wort} ${blech} von ${d.bleche.durchgaenge}`);
+      } else if (tun === 'tagebuch') {
+        if (eingetragen) return;
+        eingetragen = true;
         aendern('tagebuch', (t) => [{ id: neueId('t'), rezept: r.id, stueck, datum: new Date().toISOString(), notiz: '', sterne: 0 }, ...(t || [])]);
-        b.disabled = true;
-        melden(`${r.name} steht im Backtagebuch.`, { aktion: { text: 'Ansehen', fn: () => { location.hash = '#/tagebuch'; } } });
+        // aria-disabled statt disabled: Der Fokus bleibt auf dem Knopf, statt an den Seitenanfang zu springen.
+        b.setAttribute('aria-disabled', 'true');
+        b.innerHTML = html`${icon('haken')} Im Backtagebuch eingetragen`;
+        const neu = ordenMerken();
+        const gratulation = neu.length ? ordenText(neu) : '';
+        if (gratulation) {
+          const kasten = $('#bm-orden', ort);
+          kasten.innerHTML = html`<div class="bm-blase">${icon('orden')}<p>${gratulation}</p><a class="knopf knopf--klein" href="#/tagebuch?zu=orden">Orden ansehen</a></div>`;
+          kasten.hidden = false;
+        }
+        melden(`${r.name} steht im Backtagebuch.${gratulation ? ` ${gratulation}` : ''}`, { aktion: { text: 'Ansehen', fn: () => { location.hash = gratulation ? '#/tagebuch?zu=orden' : '#/tagebuch'; } } });
       }
     }),
   ];
 
+  /**
+   * Orden gleich nach dem Eintrag ins Tagebuch: dieselbe Rechnung wie im Backtagebuch (rechnen/orden.js), frisch erreichte
+   * bekommen ihr Datum in `orden` – so feiert das Tagebuch sie nicht noch einmal. Rückgabe: die neuen Orden.
+   */
+  function ordenMerken() {
+    try {
+      const jetzt = new Date();
+      const neu = neuErreicht(ordenStand(lesen(), { heute: jetzt }));
+      if (!neu.length) return [];
+      const alt = lesen('orden');
+      const basis = alt && typeof alt === 'object' && !Array.isArray(alt) ? alt : {};
+      setzen('orden', { ...basis, ...Object.fromEntries(neu.map((id) => [id, jetzt.toISOString()])) });
+      const stand = ordenStand(lesen(), { heute: jetzt });
+      return neu.map((id) => stand.find((o) => o.id === id)).filter(Boolean);
+    } catch (e) { console.error(e); return []; }
+  }
+  function ordenText(neu) {
+    const namen = neu.map((o) => `„${o.name}“`);
+    if (neu.length === 1) return `Glückwunsch, ein neuer Orden: ${namen[0]}. ${neu[0].text}`;
+    if (neu.length <= 3) return `Glückwunsch, ${neu.length} neue Orden: ${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}.`;
+    return `Glückwunsch, ${neu.length} neue Orden auf einmal – darunter ${namen[0]} und ${namen[1]}.`;
+  }
+
   zeichne();
-  if (pos > 0) melden(`Weiter bei Schritt ${pos + 1} – dort warst du stehen geblieben.`, { aktion: { text: 'Von vorn', fn: () => gehe(-1) } });
+  if (pos >= 0) melden(`Weiter bei Schritt ${pos + 1} – dort warst du stehen geblieben.`, { aktion: { text: 'Von vorn', fn: () => gehe(-1) } });
 
   return {
     titel: `${r.name} backen`,
     aufraeumen: () => {
+      weg = true;
       ab.forEach((f) => f());
       clearInterval(takt);
       document.removeEventListener('keydown', taste);

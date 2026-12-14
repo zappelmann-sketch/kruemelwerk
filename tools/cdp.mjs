@@ -71,11 +71,13 @@ function kill(pid) { try { execFileSync('taskkill', ['/PID', String(pid), '/T', 
 /** Beendet alle Edge-Prozesse dieser Kennung und zählt nach. Rückgabe: Zahl der übrig gebliebenen (soll 0 sein). */
 export function cleanup(token, pid) {
   if (pid) kill(pid);
-  for (let round = 0; round < 4; round++) {
+  // Unter Last (mehrere Prüfläufe nebeneinander) braucht Windows manchmal einige Sekunden, bis ein beendeter Prozess
+  // wirklich aus der Liste verschwindet. Deshalb geduldig nachzählen – bei 0 ist sofort Schluss.
+  for (let round = 0; round < 12; round++) {
     const left = edgePids(token);
     if (!left.length) return 0;
     left.forEach(kill);
-    execFileSync('powershell.exe', ['-NoProfile', '-Command', 'Start-Sleep -Milliseconds 400'], { windowsHide: true });
+    execFileSync('powershell.exe', ['-NoProfile', '-Command', `Start-Sleep -Milliseconds ${round < 4 ? 400 : 800}`], { windowsHide: true });
   }
   return edgePids(token).length;
 }
@@ -216,12 +218,16 @@ export async function launch(o = {}) {
         for (let i = 1; i <= steps; i++) { await page.move(x1 + ((x2 - x1) * i) / steps, y1 + ((y2 - y1) * i) / steps); await sleep(ms / steps); }
         await page.up(x2, y2);
       },
-      async key(code, ms = 60) {
-        const vk = { Space: 32, Enter: 13, Escape: 27, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 }[code] || (code.startsWith('Key') ? code.charCodeAt(3) : 0);
+      // code: „Tab“, „Enter“, „KeyV“ … oder ein einzelnes Zeichen wie „?“, das dann getippt wird. umschalt = mit Umschalttaste.
+      async key(code, ms = 60, umschalt = false) {
+        const vk = { Space: 32, Enter: 13, Escape: 27, Tab: 9, Home: 36, End: 35, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 }[code] || (code.startsWith('Key') ? code.charCodeAt(3) : 0);
+        const zeichen = [...code].length === 1;
         const key = code === 'Space' ? ' ' : code.startsWith('Key') ? code.slice(3).toLowerCase() : code;
-        await send('Input.dispatchKeyEvent', { type: 'keyDown', code, key, windowsVirtualKeyCode: vk });
+        const mehr = { code: zeichen ? '' : code, key, windowsVirtualKeyCode: vk, modifiers: umschalt ? 8 : 0 };
+        // Enter braucht das Zeichen „\r“: Erst das zugehörige keypress-Ereignis löst in Chromium einen Knopf aus.
+        await send('Input.dispatchKeyEvent', { type: 'keyDown', ...mehr, ...(zeichen ? { text: code } : code === 'Enter' ? { text: '\r' } : {}) });
         await sleep(ms);
-        await send('Input.dispatchKeyEvent', { type: 'keyUp', code, key, windowsVirtualKeyCode: vk });
+        await send('Input.dispatchKeyEvent', { type: 'keyUp', ...mehr });
       },
       sleep,
     };

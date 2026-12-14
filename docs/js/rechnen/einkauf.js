@@ -3,7 +3,8 @@
 //
 //   einkaufsliste(plan, { profil, vorrat, eigenePreise, markt, abgehakt, eigene })  → Liste nach Regalen (siehe unten)
 //   vergleich(plan, optionen)  → [{ kette, name, art, summe }] für alle Ketten, günstigste zuerst (fester Vertrag)
-//   alsText(liste)             → schlichte Textliste zum Teilen und Kopieren
+//   alsText(liste, { laden })  → schlichte Textliste zum Teilen und Kopieren
+//   qrText(liste, { laden })   → dieselbe Liste so kurz, dass sie als reiner Text in einen QR-Code passt (oder passt: false)
 //   planZuText(plan) / planAusText(text)  → Backplan als kurze, URL-taugliche Zeichenkette („zimtsterne.100-vanillekipferl.60“)
 import { ZUTATEN, REGALE } from '../daten/zutaten.js';
 import { PREISE, KETTEN, PREIS_STAND } from '../daten/preise.js';
@@ -49,16 +50,20 @@ export function packungText(id, menge) {
   return menge >= 1000 ? `${zahl(menge / 1000, 2)} kg` : `${zahl(menge)} g`;
 }
 
-const gueltigerPreis = (p) => p && Number(p.preis) > 0 && Number(p.menge) > 0;
+const gueltigerPreis = (p) => p && typeof p === 'object' && Number(p.preis) > 0 && Number(p.menge) > 0 && Number.isFinite(Number(p.preis)) && Number.isFinite(Number(p.menge));
+const kurzText = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 
 /**
  * Packungspreis eines Artikels bei einer Kette.
  * Reihenfolge: eigener Preis → belegter Kettenpreis → Richtpreis × Preisniveau der Kette.
  * Güte: 3 belegt · 2 plausibel · 1 geschätzt · 'eigen'. Ein über das Preisniveau umgerechneter Preis gilt höchstens als plausibel.
+ * Beim eigenen Preis kommen der Produktname und der Strichcode mit, falls gescannt (name, ean).
  */
 export function packungspreis(id, markt = 'aldi', eigenePreise = {}) {
   const eigen = eigenePreise && eigenePreise[id];
-  if (gueltigerPreis(eigen)) return { preis: Number(eigen.preis), menge: Number(eigen.menge), guete: 'eigen', quelle: 'eigen', markt: eigen.markt || '' };
+  if (gueltigerPreis(eigen)) {
+    return { preis: Number(eigen.preis), menge: Number(eigen.menge), guete: 'eigen', quelle: 'eigen', markt: KETTEN[eigen.markt] ? eigen.markt : '', name: kurzText(eigen.name, 80), ean: /^\d{8,14}$/.test(eigen.ean || '') ? eigen.ean : '' };
+  }
   const p = PREISE[id];
   if (!p) return null;
   const kette = KETTEN[markt] ? markt : 'aldi';
@@ -156,6 +161,7 @@ function bewertenArtikel(a, { vorrat, eigenePreise, markt, abgehakt }) {
     summe, rest, restText: rest >= 0.5 ? mengeLesbar(a.id, rest) : '',
     verbacken: pp ? (gesamt / pp.menge) * pp.preis : 0,
     guete: pp ? pp.guete : null, gueteText: pp ? GUETE[pp.guete] : 'ohne Preis', quelle: pp ? pp.quelle : null, preisMarkt: pp ? pp.markt : '',
+    produkt: pp && pp.name ? pp.name : '', ean: pp && pp.ean ? pp.ean : '',
     rezepte: [...a.rezepte.values()].map((rz) => ({ id: rz.id, name: rz.name, stueck: rz.stueck, text: rezeptText(a, rz) })),
     teile: [...a.teile.values()].map((t) => ({ z: t.z, menge: t.menge, text: teilText(t.z, t.menge) })),
     uebrig: uebrigeTeile(a),
@@ -213,6 +219,18 @@ export function vergleich(plan, { profil = null, ...optionen } = {}) {
     .sort((a, b) => a.summe - b.summe || a.name.localeCompare(b.name, 'de'));
 }
 
+/**
+ * Zahl aus einem Eingabefeld, deutsch oder englisch geschrieben: „1,29“ · „1.29“ · „1.000“ (tausend) · „1.234,5“ · „ 250 g “ → NaN bei Unsinn.
+ * Die Felder der App zeigen Mengen mit Tausenderpunkt an (zahl(1000) → „1.000“); wer so ein Feld unverändert
+ * abschickt, muss wieder 1000 bekommen – nicht 1.
+ */
+export function zahlLesen(wert) {
+  let s = String(wert ?? '').replace(/\s|€|eur/gi, '');
+  if (s === '') return NaN;
+  if (s.includes(',') || /^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\.(?=\d{3}(?:\D|$))/g, '').replace(',', '.');
+  return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
+}
+
 /** „2026-12“ → „Dezember 2026“ */
 export function standText(stand = PREIS_STAND) {
   const [j, m] = String(stand).split('-').map(Number);
@@ -220,16 +238,27 @@ export function standText(stand = PREIS_STAND) {
   return m >= 1 && m <= 12 ? `${monate[m - 1]} ${j}` : String(stand);
 }
 
-/** Schlichte Textliste zum Teilen, Kopieren und Speichern. */
-export function alsText(liste, { mitPreisen = true } = {}) {
+/** Gewählter Markt aus der Marktsuche (liste.laden) als eine Zeile: „Aldi Süd, Zimtsternweg 4“ – oder '' ohne gültigen Eintrag. */
+export function ladenText(laden) {
+  if (!laden || typeof laden !== 'object') return '';
+  const name = kurzText(laden.name, 80);
+  if (!name) return '';
+  const adresse = kurzText(laden.adresse, 120);
+  return adresse ? `${name}, ${adresse}` : name;
+}
+
+/** Schlichte Textliste zum Teilen, Kopieren und Speichern. laden: gewählter Markt (liste.laden), erscheint als eigene Zeile. */
+export function alsText(liste, { mitPreisen = true, laden = null } = {}) {
   const z = ['Einkaufsliste – Krümelwerk'];
+  const meiner = ladenText(laden);
   if (liste.fuer.length) z.push('Für: ' + liste.fuer.map((f) => `${zahl(f.stueck)} ${f.name}`).join(', '));
-  if (mitPreisen && liste.artikel.length) z.push(`Markt: ${liste.kette.name} (Richtpreise, Stand ${standText(liste.stand)})`);
+  if (meiner) z.push(`Mein Markt: ${meiner}`);
+  if (mitPreisen && liste.artikel.length) z.push(`${meiner ? 'Preise' : 'Markt'}: ${liste.kette.name} (Richtpreise, Stand ${standText(liste.stand)})`);
   for (const g of liste.gruppen) {
     z.push('', g.name.toUpperCase());
     for (const a of g.artikel) {
       const pack = a.packungen ? ` (${a.packungen} × ${a.packText}${mitPreisen && a.summe != null ? `, ${geld(a.summe)}` : ''})` : '';
-      z.push(`[${a.abgehakt ? 'x' : ' '}] ${a.name}: ${a.bedarfText}${pack}`);
+      z.push(`[${a.abgehakt ? 'x' : ' '}] ${a.name}: ${a.bedarfText}${pack}${a.produkt ? ` – ${a.produkt}` : ''}`);
     }
   }
   if (liste.eigene.length) {
@@ -239,6 +268,27 @@ export function alsText(liste, { mitPreisen = true } = {}) {
   if (liste.zuHause.length) z.push('', 'Schon zu Hause: ' + liste.zuHause.map((a) => a.name).join(', '));
   if (mitPreisen && liste.artikel.length) z.push('', `Voraussichtlich an der Kasse: ${geld(liste.summen.kasse)}`);
   return z.join('\n');
+}
+
+// So viele Bytes trägt ein QR-Code, den eine Handykamera vom Bildschirm noch sicher liest (etwa Version 25, Fehlerkorrektur M).
+export const QR_GRENZE = 1000;
+const bytes = (s) => new TextEncoder().encode(s).length;
+
+/**
+ * Die Liste als reiner Text für einen QR-Code: erst vollständig (ohne Preise), passt das nicht, knapp – nur was noch
+ * fehlt, ohne Regal-Überschriften und Packungen. → { text, bytes, passt, knapp }
+ * passt: false heißt, auch die knappe Form ist zu lang für einen gut lesbaren Code.
+ */
+export function qrText(liste, { laden = null, grenze = QR_GRENZE } = {}) {
+  const voll = alsText(liste, { mitPreisen: false, laden });
+  if (bytes(voll) <= grenze) return { text: voll, bytes: bytes(voll), passt: true, knapp: false };
+  const z = ['Einkaufsliste – Krümelwerk (noch offen)'];
+  const meiner = ladenText(laden);
+  if (meiner) z.push(`Mein Markt: ${meiner}`);
+  for (const g of liste.gruppen) for (const a of g.artikel) if (!a.abgehakt) z.push(`- ${a.name}: ${a.bedarfText}`);
+  for (const e of liste.eigene) if (!e.abgehakt) z.push(`- ${e.text}${e.menge ? `: ${e.menge}` : ''}`);
+  const knapp = z.join('\n');
+  return { text: knapp, bytes: bytes(knapp), passt: bytes(knapp) <= grenze, knapp: true };
 }
 
 /** Backplan → „zimtsterne.100-vanillekipferl.60“ (Rezeptkennungen enthalten nur a–z, 0–9 und Bindestriche). */

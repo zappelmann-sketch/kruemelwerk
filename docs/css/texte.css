@@ -1,0 +1,135 @@
+/* Textseiten und Hilfe (#/datenschutz, #/impressum, #/barrierefreiheit, #/bildnachweise, #/hilfe) – Präfix .tx-. Mobil zuerst. */
+
+.tx { padding-block: var(--s5) var(--s7); }
+.tx-seite { max-width: 68ch; margin-inline: auto; min-width: 0; container: tx / inline-size; }
+
+/* ───────── Kopf ───────── */
+.tx-kopf { margin-bottom: var(--s5); }
+.tx-kopf h1 { overflow-wrap: anywhere; }
+.tx-einleitung { font-size: 1.08rem; color: var(--tinte-2); margin-bottom: var(--s2); }
+.tx-stand { margin: 0 0 var(--s3); font-size: .875rem; font-weight: 600; color: var(--tinte-2); }
+.tx-werkzeug { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.tx-werkzeug .knopf[aria-pressed="true"] { background: var(--tanne); color: var(--auf-tanne); border-color: var(--tanne); }
+
+/* ───────── Inhaltsverzeichnis ───────── */
+.tx-inhalt { margin-bottom: var(--s6); padding: var(--s4); border: 1px solid var(--linie); border-radius: var(--r-m); background: var(--flaeche); }
+.tx-inhalt-titel { font-family: var(--schrift); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--tinte-2); margin-bottom: var(--s2); }
+.tx-inhalt-liste { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.tx-sprung { display: block; width: 100%; min-height: var(--ziel); padding: .4rem var(--s3); border: 0; border-radius: var(--r-s); background: transparent; color: var(--tanne); font: inherit; font-weight: 600; text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
+.tx-sprung:hover { background: var(--tanne-hauch); text-decoration-thickness: 2px; }
+
+/* ───────── Text ───────── */
+.tx-abschnitt { margin-bottom: var(--s6); scroll-margin-top: calc(var(--kopf-h) + var(--s4)); }
+.tx-abschnitt > h2 { scroll-margin-top: calc(var(--kopf-h) + var(--s4)); margin-bottom: var(--s3); overflow-wrap: anywhere; }
+.tx-abschnitt > h2:focus { outline-offset: 4px; }
+.tx-abschnitt h3 { margin-top: var(--s5); margin-bottom: var(--s2); }
+.tx-text { overflow-wrap: break-word; }
+.tx-text p, .tx-text li { max-width: 68ch; }
+.tx-text ul, .tx-text ol { padding-left: 1.3rem; }
+.tx-text li + li { margin-top: var(--s2); }
+.tx-text code { padding: .1em .4em; border-radius: var(--r-s); background: var(--flaeche-2); border: 1px solid var(--linie); font-size: .9em; overflow-wrap: anywhere; }
+.tx-extern .icon { display: inline-block; width: .85em; height: .85em; margin-left: .25em; vertical-align: -.05em; }
+.tx-beschriftung { margin: var(--s3) 0 var(--s1); font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--tinte-2); }
+.tx-fuss { margin-top: var(--s6); }
+
+/* Zusammenfassung mit Haken */
+.tx-haken { list-style: none; display: grid; gap: var(--s3); padding: var(--s4) !important; border: 1.5px solid var(--ok); border-radius: var(--r-m); background: var(--ok-hauch); }
+.tx-haken li { display: grid; grid-template-columns: auto 1fr; gap: var(--s3); align-items: start; margin: 0 !important; }
+.tx-haken .icon { color: var(--ok); margin-top: .2em; }
+
+/* Dienste */
+.tx-dienst { padding: var(--s4); border: 1px solid var(--linie); border-radius: var(--r-m); background: var(--flaeche); }
+.tx-dienst h3 { margin-top: 0; }
+.tx-dienst p:last-child, .tx-dienst ul:last-child { margin-bottom: 0; }
+
+/* Lizenzen */
+.tx-lizenzen { list-style: none; padding-left: 0 !important; }
+.tx-lizenzen li { padding: var(--s3); border: 1px solid var(--linie); border-radius: var(--r-m); background: var(--flaeche); }
+
+/* ───────── Bildnachweise ───────── */
+.tx-bilder { list-style: none; padding: 0 !important; display: grid; gap: var(--s3); }
+.tx-bild { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--s3); margin: 0 !important; padding: var(--s3); border: 1px solid var(--linie); border-radius: var(--r-m); background: var(--flaeche); }
+.tx-bild-vorschau { display: block; width: 96px; height: 72px; border-radius: var(--r-s); }
+.tx-bild-vorschau img { width: 96px; height: 72px; object-fit: cover; }
+.tx-bild-titel { margin: 0 0 var(--s2); overflow-wrap: anywhere; line-height: 1.35; }
+.tx-bild-daten { margin: 0; display: grid; gap: .15rem; font-size: .875rem; }
+.tx-bild-daten > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5ch; }
+.tx-bild-daten dt { font-weight: 700; color: var(--tinte-2); }
+.tx-bild-daten dt::after { content: ":"; }
+.tx-bild-daten dd { margin: 0; overflow-wrap: anywhere; min-width: 0; }
+/* Lizenz, Quelle und Rezept sind eigene Ziele zum Antippen – deshalb so hoch wie ein Knopf */
+.tx-bild-daten dd a { display: inline-flex; align-items: center; min-height: var(--ziel); }
+
+/* ───────── Hilfe ───────── */
+.tx-schritte { list-style: none; padding: 0 !important; display: grid; gap: var(--s3); counter-reset: schritt; }
+.tx-schritt { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: var(--s3); margin: 0 !important; padding: var(--s4); border: 1px solid var(--linie); border-radius: var(--r-m); background: var(--flaeche); }
+.tx-schritt-nr { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--tanne); color: var(--auf-tanne); font-weight: 700; }
+.tx-schritt h3 { margin: 0 0 var(--s1); font-size: 1.15rem; }
+.tx-schritt p { margin-bottom: var(--s3); }
+.tx-schritt-text { min-width: 0; }
+.tx-fragen { max-width: 68ch; }
+.tx-antwort p:last-child { margin-bottom: 0; }
+.tx-weiter { padding-left: 1.3rem; }
+.tx-weiter li + li { margin-top: 0; }
+.tx-weiter a { display: inline-flex; align-items: center; min-height: var(--ziel); }
+
+.tx-tabelle { margin-block: var(--s4); }
+/* Die Tabellen der Tastenkürzel brechen um, statt seitlich zu scrollen – auch bei 160 % Schrift auf dem Handy */
+.tx-tabelle { overflow-x: visible; }
+.tx-tabelle table { min-width: 0; table-layout: fixed; }
+.tx-tabelle th, .tx-tabelle td { overflow-wrap: anywhere; }
+.tx-tabelle caption { padding: var(--s3) var(--s4); text-align: left; font-weight: 700; font-family: var(--schrift-titel); font-size: 1.1rem; background: var(--flaeche); border-bottom: 1px solid var(--linie); }
+.tx-tabelle tbody th { font-weight: 400; white-space: normal; width: 45%; }
+kbd { display: inline-block; min-width: 1.7em; padding: .1em .5em; border: 1px solid var(--linie-stark); border-bottom-width: 3px; border-radius: var(--r-s); background: var(--flaeche-2); color: var(--tinte); font: inherit; font-size: .88em; font-weight: 650; text-align: center; line-height: 1.4; }
+
+/* „Seite nicht gefunden“ */
+.tx-leer { padding-block: var(--s7); }
+.tx-leer .reihe { justify-content: center; }
+
+/* ───────── Schmale Spalte im Verhältnis zur Schrift ─────────
+   Die Breite wird in rem gemessen, also an der eingestellten Schriftgröße: Die Regeln greifen bei 320 px Breite
+   ebenso wie auf einem Handy mit 160 % Schrift. Dann steht alles untereinander statt nebeneinander. */
+@container tx (max-width: 20rem) {
+  .tx-text { hyphens: auto; }
+  .tx-schritt { display: block; }
+  .tx-schritt-nr { float: left; margin: 0 var(--s3) var(--s2) 0; }
+  .tx-schritt h3 { display: flex; align-items: center; min-height: 2.5rem; hyphens: manual; }
+  .tx-schritt p { clear: left; }
+  .tx-tabelle table, .tx-tabelle tbody, .tx-tabelle tr, .tx-tabelle tbody th, .tx-tabelle td, .tx-tabelle caption { display: block; width: auto; }
+  .tx-tabelle thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tx-tabelle tbody tr { padding: var(--s3) var(--s4); border-bottom: 1px solid var(--linie); }
+  .tx-tabelle tbody tr:last-child { border-bottom: 0; }
+  .tx-tabelle tbody th, .tx-tabelle td { padding: 0; border: 0; text-align: left; }
+  .tx-tabelle td { margin-top: var(--s1); }
+  .tx-bild { grid-template-columns: 1fr; }
+}
+
+/* ───────── Breite Bildschirme ───────── */
+@media (min-width: 40rem) {
+  .tx-bild { grid-template-columns: 120px minmax(0, 1fr); padding: var(--s4); }
+  .tx-bild-vorschau, .tx-bild-vorschau img { width: 120px; height: 90px; }
+}
+@media (min-width: 48rem) {
+  .tx { padding-block: var(--s6) var(--s8); }
+  .tx-inhalt-liste { grid-template-columns: 1fr 1fr; column-gap: var(--s3); }
+}
+
+/* ───────── Themen ───────── */
+[data-thema="kontrast"] .tx-haken, [data-thema="kontrast"] .tx-dienst, [data-thema="kontrast"] .tx-bild, [data-thema="kontrast"] .tx-schritt, [data-thema="kontrast"] .tx-inhalt { border-width: 2px; }
+[data-thema="kontrast"] kbd { border-color: var(--tinte); }
+
+/* ───────── Druck ───────── */
+@media print {
+  .tx { padding: 0; }
+  .tx-seite { max-width: none; }
+  .tx-abschnitt { break-inside: auto; margin-bottom: 1.2rem; }
+  .tx-abschnitt > h2, .tx-text h3 { break-after: avoid; }
+  .tx-dienst, .tx-bild, .tx-schritt, .tx-lizenzen li, details.klappe { break-inside: avoid; }
+  .tx-haken, .tx-dienst, .tx-bild, .tx-schritt, .tx-lizenzen li { border-color: #999; background: none; }
+  .tx-text a[target="_blank"]::after, .tx-text a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .85em; word-break: break-all; }
+  .tx-extern .icon { display: none; }
+  .tx-text a { color: #000; text-decoration: underline; }
+  details.klappe:not([open]) > .klappe-inhalt { display: block; }
+  .tx-bild-vorschau { display: none; }
+  .tx-bild { grid-template-columns: 1fr; }
+}

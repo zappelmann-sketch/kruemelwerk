@@ -4,12 +4,17 @@ import { MARKE } from './teile/marke.js';
 import { einrichten } from './kern/einstellungen.js';
 import { starten } from './kern/router.js';
 import { lesen, abonnieren } from './kern/speicher.js';
+import { APP } from './daten/app.js';
 
 document.body.insertAdjacentHTML('afterbegin', SPRITE + MARKE);
 einrichten();
 
 // Fehlt ein Foto, bleibt die Ersatzfläche mit dem Plätzchen-Symbol stehen.
 document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement && 'ersatz' in e.target.dataset) e.target.hidden = true; }, true);
+
+// Stand und Version in der Fußzeile – eine Quelle für alle Stellen (daten/app.js)
+const stand = document.getElementById('fuss-stand');
+if (stand) stand.textContent = `Version ${APP.version} · Stand ${APP.standText}`;
 
 // Zahlen an der Navigation: Rezepte im Backplan, offene Posten, laufende Wecker, neue Bestellungen
 function zahl(id, n, text) {
@@ -41,6 +46,7 @@ erste.then(async () => {
   await teil(() => import('./teile/wecker.js'), 'Wecker');
   await teil(() => import('./teile/kruemel.js'), 'Krümel');
   await teil(() => import('./teile/extras.js'), 'Extras');
+  await teil(() => import('./teile/tasten.js'), 'Tastenkürzel');
   window.__kw = Object.assign(window.__kw || {}, { bereit: true });
 });
 teil(() => import('./teile/vorspann.js'), 'Vorspann');

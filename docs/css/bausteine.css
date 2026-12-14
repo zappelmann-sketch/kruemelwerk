@@ -51,6 +51,9 @@
 .knopf--klein::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--ziel); transform: translateY(-50%); }
 .knopf--rund.knopf--klein::after { left: 50%; right: auto; width: var(--ziel); transform: translate(-50%, -50%); }
 .knopf[aria-pressed="true"] { --k-grund: var(--tanne); --k-tinte: var(--auf-tanne); --k-rand: var(--tanne); }
+/* Trefferfläche für Links, die allein stehen (Überschrift, Listenzeile): unsichtbar so hoch wie ein Knopf, ohne das Bild zu verändern */
+.tippbar { position: relative; }
+.tippbar::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--ziel); transform: translateY(-50%); }
 
 /* ───────── Karten ───────── */
 .karte { background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--r-l); box-shadow: var(--schatten-1); }
@@ -76,6 +79,8 @@
 .rezeptkarte-daten span { display: inline-flex; align-items: center; gap: .3em; }
 .rezeptkarte-oben { position: absolute; z-index: 2; inset: var(--s3) var(--s3) auto var(--s3); display: flex; justify-content: space-between; align-items: start; gap: var(--s2); pointer-events: none; }
 .rezeptkarte-oben > * { pointer-events: auto; }
+/* Das Schild ist kein Knopf: Ein Tipp darauf geht durch zum Link der Karte */
+.rezeptkarte-oben > .marke { pointer-events: none; }
 .herz { width: var(--ziel); height: var(--ziel); display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255, 253, 248, .92); color: #7a2a33; box-shadow: var(--schatten-1); transition: transform var(--dauer) var(--kurve); }
 .herz:hover { transform: scale(1.1); }
 .herz[aria-pressed="true"] { background: #a3202f; color: #fff; }
@@ -139,7 +144,7 @@
 .zaehler { display: inline-flex; align-items: center; border: 1.5px solid var(--rand-eingabe); border-radius: var(--r-voll); background: var(--flaeche); }
 .zaehler button { width: var(--ziel); height: var(--ziel); border: 0; background: none; border-radius: 50%; display: grid; place-items: center; color: var(--tanne); }
 .zaehler button:hover { background: var(--tanne-hauch); }
-.zaehler input { width: 5.2ch; min-width: 4rem; border: 0; background: none; text-align: center; font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; padding: 0; }
+.zaehler input { width: 5.2ch; min-width: 4rem; border: 0; background: none; text-align: center; font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; padding: 0; align-self: stretch; min-height: var(--ziel); }
 .zaehler input::-webkit-outer-spin-button, .zaehler input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
 .regler { width: 100%; accent-color: var(--tanne); min-height: var(--ziel); }

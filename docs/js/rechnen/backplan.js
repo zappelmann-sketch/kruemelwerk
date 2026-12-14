@@ -100,6 +100,8 @@ const RASTER = 5;                       // Zeitleiste in 5-Minuten-Schritten
 export const LANGE_RUHE = 480;          // ab 8 Stunden Ruhe wird der Teig an einem Vortag angesetzt
 /** Faustwerte für einen Haushaltsbackofen (die meisten brauchen 10 bis 15 Minuten zum Vorheizen). */
 export const OFEN = { vorheizen: 15, hochJeGrad: 0.2, runterJeGrad: 0.4, ausNach: 30 };
+/** So viele Minuten darf ein Backtag länger dauern, damit der Ofen nicht zwischendurch herunterregeln muss. */
+export const UMSTELLEN_SPAETER = 15;
 // Arbeit je Stück (wächst mit der Stückzahl) – alles andere ist Teigarbeit, die mit der Menge nur halb so stark wächst.
 const STUECKARBEIT = new Set(['formen', 'ausstechen', 'ausrollen', 'spritzen', 'fuellen', 'bestreichen', 'verzieren', 'schneiden']);
 const TEIGARBEIT = new Set(['kneten', 'ruehren', 'aufschlagen', 'unterheben']);
@@ -221,6 +223,7 @@ const ORDNUNG = { arbeit: 0, vorheizen: 1, ofen: 2, ruhe: 3 };
  * → { start, bloecke: [{ art, rezept, name, ids, stueck, titel, von, bis, temp?, wie? }], ende, nachlauf, arbeit, ofenzeit,
  *     vorheizen (wie oft aus dem Kalten), temperaturen (Backtemperatur der Sorten in ihrer Reihenfolge), steigend, ansetzen: [Namen] }
  *   Zeiten in Minuten ab Mitternacht. ende = letzte Arbeit oder letztes Blech; nachlauf = auch das letzte Ruhen/Trocknen.
+ *   Müsste der Ofen herunterregeln, wird geprüft, ob die kühlere Sorte zuerst backen kann (siehe UMSTELLEN_SPAETER).
  */
 export function tagesablauf(eintraege, { start = '09:00', ofen = 'ober', gleichzeitig = 2, grad = 'C' } = {}) {
   const t0 = typeof start === 'number' && Number.isFinite(start) ? Math.round(start) : minutenAus(start);
@@ -249,120 +252,147 @@ export function tagesablauf(eintraege, { start = '09:00', ofen = 'ober', gleichz
     g.teil = teil;
     g.kette = teil === 'ansetzen' ? (lr >= 0 ? voll.slice(0, lr) : []) : teil === 'backen' && lr >= 0 ? voll.slice(lr + 1) : voll;
     g.langeRuhe = lr >= 0 ? voll[lr].minuten : 0;
-    g.i = 0; g.bereit = t0; g.temp = ofenTemp(g.r, ofen) ?? 0;
+    g.temp = ofenTemp(g.r, ofen) ?? 0;
   }
 
-  // 2. Durchspielen
-  const bloecke = [];
-  const neu = (art, g, titel, von, bis, mehr = {}) => bloecke.push({ art, rezept: g.r.id, name: g.r.name, ids: g.ids, stueck: g.stueck, titel, von, bis, ...mehr });
-  const ofenZ = { frei: t0, temp: null };
-  const wartend = [];
-  const temperaturen = [];
-  let kalt = 0;
+  // 2. Durchspielen. sperre: Gruppe → Gruppen, die vorher im Ofen gewesen sein müssen (nur heißere warten auf kühlere,
+  //    darum kann keine Sperre im Kreis laufen). Ergebnis null, wenn trotzdem etwas übrig bliebe.
+  const durchspielen = (sperre) => {
+    for (const g of gruppen) { g.i = 0; g.bereit = t0; g.wartet = false; g.ofenBereit = undefined; g.minEnde = undefined; g.warImOfen = false; }
+    const bloecke = [];
+    const neu = (art, g, titel, von, bis, mehr = {}) => bloecke.push({ art, rezept: g.r.id, name: g.r.name, ids: g.ids, stueck: g.stueck, titel, von, bis, ...mehr });
+    const ofenZ = { frei: t0, temp: null, nr: null };
+    const wartend = [];
+    const temperaturen = [];
+    const runter = [];         // [{ heiss, kuehl }] – nach welcher Gruppe der Ofen für welche herunterregeln musste
+    let kalt = 0;
 
-  const weiter = (g) => {
-    while (g.i < g.kette.length) {
+    const weiter = (g) => {
+      while (g.i < g.kette.length) {
+        const s = g.kette[g.i];
+        if (s.art === 'ruhe') { neu('ruhe', g, s.titel, g.bereit, g.bereit + s.minuten); g.bereit += s.minuten; g.i++; continue; }
+        if (s.art === 'ofen' && !g.wartet) { wartend.push({ g, s, bereit: g.ofenBereit ?? g.bereit, minEnde: g.minEnde ?? 0 }); g.wartet = true; }
+        return;
+      }
+    };
+
+    // Ofen: Wer bereit ist, kommt hinein; bei mehreren die Temperatur, die am wenigsten Umstellen kostet (lieber hoch als runter).
+    const einschieben = (w, warm) => {
+      const { g, s } = w;
+      const ziel = g.temp;
+      let wechsel = OFEN.vorheizen, wie = 'kalt';
+      if (warm) {
+        const d = ziel - ofenZ.temp;
+        wechsel = d > 0 ? Math.ceil((d * OFEN.hochJeGrad) / RASTER) * RASTER : d < 0 ? Math.ceil((-d * OFEN.runterJeGrad) / RASTER) * RASTER : 0;
+        wie = d > 0 ? 'hoch' : d < 0 ? 'runter' : 'gleich';
+      }
+      let von = raster(Math.max(w.bereit, ofenZ.frei + wechsel));
+      if (warm && von - wechsel - ofenZ.frei > OFEN.ausNach) { wechsel = OFEN.vorheizen; wie = 'kalt'; von = raster(Math.max(w.bereit, ofenZ.frei + wechsel)); }
+      if (wechsel > 0) {
+        const t = temperatur(g.r, { ofen, grad });
+        const titel = wie === 'kalt' ? `Ofen vorheizen auf ${t}` : wie === 'hoch' ? `Ofen höher stellen auf ${t}` : `Ofen herunterregeln auf ${t} – Tür kurz öffnen`;
+        neu('vorheizen', g, titel, von - wechsel, von, { temp: ziel, wie });
+      }
+      if (wie === 'kalt') kalt++;
+      if (wie === 'runter') runter.push({ heiss: ofenZ.nr, kuehl: g.nr });
+      const bis = raster(Math.max(von + s.minuten, w.minEnde));
+      neu('ofen', g, s.titel, von, bis, { temp: ziel });
+      if (s.haupt) temperaturen.push(ziel);       // Reihenfolge der Sorten (ein zweites Backen wie bei Cantuccini zählt nicht neu)
+      ofenZ.frei = bis; ofenZ.temp = ziel; ofenZ.nr = g.nr;
+      g.bereit = bis; g.i++; g.wartet = false; g.ofenBereit = undefined; g.minEnde = undefined; g.warImOfen = true;
+      weiter(g);
+    };
+    const darf = (w) => (sperre.get(w.g.nr) || []).every((nr) => gruppen[nr].warImOfen);
+    const ofenPlanen = (horizont) => {
+      let etwas = false;
+      for (;;) {
+        const bereit = wartend.filter(darf);
+        if (!bereit.length) break;
+        const c = Math.max(ofenZ.frei, Math.min(...bereit.map((w) => w.bereit)));
+        const warm = ofenZ.temp != null && c - ofenZ.frei <= OFEN.ausNach;
+        // Kalter Ofen heizt ohnehin vor: Wer in dieser Zeit fertig wird, darf mitbewerben (die kühlere Sorte zuerst).
+        const fenster = warm ? c : c + OFEN.vorheizen;
+        if (fenster > horizont) break;
+        const preis = (w) => (!warm ? w.g.temp : w.g.temp >= ofenZ.temp ? w.g.temp - ofenZ.temp : (ofenZ.temp - w.g.temp) * 3);
+        const kand = bereit.filter((w) => w.bereit <= fenster).sort((a, b) => preis(a) - preis(b) || a.bereit - b.bereit || a.g.nr - b.g.nr);
+        wartend.splice(wartend.indexOf(kand[0]), 1);
+        einschieben(kand[0], warm);
+        etwas = true;
+      }
+      return etwas;
+    };
+
+    // Person: erst die Teige von heute ansetzen, die ruhen müssen (längere Ruhe zuerst, bei ähnlicher Ruhe die kühlere Sorte –
+    // so kommt sie auch zuerst in den Ofen), dann was in den Ofen soll (kühlste Temperatur zuerst), zuletzt Verzieren und
+    // Teig für einen späteren Backtag – das füllt Lücken.
+    const ruheDanach = (g) => { const n = g.kette[g.i + 1]; return n && n.art === 'ruhe' ? n.minuten : 0; };
+    const klasse = (g) => {
+      const vorOfen = g.kette.slice(g.i).some((s) => s.art === 'ofen');
+      if (vorOfen && ruheDanach(g) >= 20) return 0;
+      return vorOfen ? 1 : 2;
+    };
+    const vorrang = (a, b) => {
+      const ka = klasse(a), kb = klasse(b);
+      if (ka !== kb) return ka - kb;
+      if (ka === 0) return Math.round(ruheDanach(b) / 30) - Math.round(ruheDanach(a) / 30) || a.temp - b.temp || a.nr - b.nr;
+      if (ka === 1) return a.temp - b.temp || a.nr - b.nr;
+      return a.bereit - b.bereit || a.nr - b.nr;
+    };
+
+    for (const g of gruppen) weiter(g);
+    let T = t0;
+    for (let schutz = 0; schutz < 10000; schutz++) {
+      const offen = gruppen.filter((g) => g.i < g.kette.length && g.kette[g.i].art === 'arbeit');
+      const frueh = offen.length ? Math.min(...offen.map((g) => Math.max(T, g.bereit))) : Infinity;
+      if (ofenPlanen(frueh)) continue;
+      if (!offen.length) break;
+      const g = offen.filter((x) => Math.max(T, x.bereit) <= frueh).sort(vorrang)[0];
       const s = g.kette[g.i];
-      if (s.art === 'ruhe') { neu('ruhe', g, s.titel, g.bereit, g.bereit + s.minuten); g.bereit += s.minuten; g.i++; continue; }
-      if (s.art === 'ofen' && !g.wartet) { wartend.push({ g, s, bereit: g.ofenBereit ?? g.bereit, minEnde: g.minEnde ?? 0 }); g.wartet = true; }
-      return;
+      const von = frueh, bis = von + s.minuten;
+      neu('arbeit', g, s.titel, von, bis);
+      T = bis; g.bereit = bis;
+      // Blech für Blech: Der Ofen darf anfangen, sobald das erste Blech belegt ist.
+      let j = g.i + 1, kurz = 0;
+      while (j < g.kette.length && g.kette[j].art === 'ruhe' && g.kette[j].minuten <= 30) { kurz += g.kette[j].minuten; j++; }
+      const naechster = g.kette[j];
+      if (naechster && naechster.art === 'ofen' && naechster.durchgaenge > 1 && s.stueckarbeit) {
+        g.ofenBereit = von + Math.ceil((bis - von) / naechster.durchgaenge) + kurz;
+        g.minEnde = bis + kurz + naechster.jeDurchgang;
+      }
+      g.i++;
+      weiter(g);
     }
+    if (wartend.length) return null;
+
+    bloecke.sort((a, b) => a.von - b.von || ORDNUNG[a.art] - ORDNUNG[b.art] || a.bis - b.bis);
+    const haupt = bloecke.filter((b) => b.art !== 'ruhe');
+    const ende = haupt.length ? Math.max(...haupt.map((b) => b.bis)) : bloecke.length ? Math.max(...bloecke.map((b) => b.bis)) : t0;
+    let ofenzeit = 0, letzte = null;
+    for (const b of bloecke.filter((x) => x.art === 'ofen' || x.art === 'vorheizen')) {
+      ofenzeit += b.bis - b.von;
+      if (letzte != null && !(b.art === 'vorheizen' && b.wie === 'kalt')) ofenzeit += Math.max(0, b.von - letzte);
+      letzte = b.bis;
+    }
+    return { bloecke, temperaturen, runter, kalt, ende, ofenzeit, sperre };
   };
 
-  // Ofen: Wer bereit ist, kommt hinein; bei mehreren die Temperatur, die am wenigsten Umstellen kostet (lieber hoch als runter).
-  const einschieben = (w, warm) => {
-    const { g, s } = w;
-    const ziel = g.temp;
-    let wechsel = OFEN.vorheizen, wie = 'kalt';
-    if (warm) {
-      const d = ziel - ofenZ.temp;
-      wechsel = d > 0 ? Math.ceil((d * OFEN.hochJeGrad) / RASTER) * RASTER : d < 0 ? Math.ceil((-d * OFEN.runterJeGrad) / RASTER) * RASTER : 0;
-      wie = d > 0 ? 'hoch' : d < 0 ? 'runter' : 'gleich';
-    }
-    let von = raster(Math.max(w.bereit, ofenZ.frei + wechsel));
-    if (warm && von - wechsel - ofenZ.frei > OFEN.ausNach) { wechsel = OFEN.vorheizen; wie = 'kalt'; von = raster(Math.max(w.bereit, ofenZ.frei + wechsel)); }
-    if (wechsel > 0) {
-      const t = temperatur(g.r, { ofen, grad });
-      const titel = wie === 'kalt' ? `Ofen vorheizen auf ${t}` : wie === 'hoch' ? `Ofen höher stellen auf ${t}` : `Ofen herunterregeln auf ${t} – Tür kurz öffnen`;
-      neu('vorheizen', g, titel, von - wechsel, von, { temp: ziel, wie });
-    }
-    if (wie === 'kalt') kalt++;
-    const bis = raster(Math.max(von + s.minuten, w.minEnde));
-    neu('ofen', g, s.titel, von, bis, { temp: ziel });
-    if (s.haupt) temperaturen.push(ziel);       // Reihenfolge der Sorten (ein zweites Backen wie bei Cantuccini zählt nicht neu)
-    ofenZ.frei = bis; ofenZ.temp = ziel;
-    g.bereit = bis; g.i++; g.wartet = false; g.ofenBereit = undefined; g.minEnde = undefined;
-    weiter(g);
-  };
-  const ofenPlanen = (horizont) => {
-    let etwas = false;
-    while (wartend.length) {
-      const c = Math.max(ofenZ.frei, Math.min(...wartend.map((w) => w.bereit)));
-      const warm = ofenZ.temp != null && c - ofenZ.frei <= OFEN.ausNach;
-      // Kalter Ofen heizt ohnehin vor: Wer in dieser Zeit fertig wird, darf mitbewerben (die kühlere Sorte zuerst).
-      const fenster = warm ? c : c + OFEN.vorheizen;
-      if (fenster > horizont) break;
-      const preis = (w) => (!warm ? w.g.temp : w.g.temp >= ofenZ.temp ? w.g.temp - ofenZ.temp : (ofenZ.temp - w.g.temp) * 3);
-      const kand = wartend.filter((w) => w.bereit <= fenster).sort((a, b) => preis(a) - preis(b) || a.bereit - b.bereit || a.g.nr - b.g.nr);
-      wartend.splice(wartend.indexOf(kand[0]), 1);
-      einschieben(kand[0], warm);
-      etwas = true;
-    }
-    return etwas;
-  };
-
-  // Person: erst die Teige von heute ansetzen, die ruhen müssen (längere Ruhe zuerst, bei ähnlicher Ruhe die kühlere Sorte –
-  // so kommt sie auch zuerst in den Ofen), dann was in den Ofen soll (kühlste Temperatur zuerst), zuletzt Verzieren und
-  // Teig für einen späteren Backtag – das füllt Lücken.
-  const ruheDanach = (g) => { const n = g.kette[g.i + 1]; return n && n.art === 'ruhe' ? n.minuten : 0; };
-  const klasse = (g) => {
-    const vorOfen = g.kette.slice(g.i).some((s) => s.art === 'ofen');
-    if (vorOfen && ruheDanach(g) >= 20) return 0;
-    return vorOfen ? 1 : 2;
-  };
-  const vorrang = (a, b) => {
-    const ka = klasse(a), kb = klasse(b);
-    if (ka !== kb) return ka - kb;
-    if (ka === 0) return Math.round(ruheDanach(b) / 30) - Math.round(ruheDanach(a) / 30) || a.temp - b.temp || a.nr - b.nr;
-    if (ka === 1) return a.temp - b.temp || a.nr - b.nr;
-    return a.bereit - b.bereit || a.nr - b.nr;
-  };
-
-  for (const g of gruppen) weiter(g);
-  let T = t0;
-  for (let schutz = 0; schutz < 10000; schutz++) {
-    const offen = gruppen.filter((g) => g.i < g.kette.length && g.kette[g.i].art === 'arbeit');
-    const frueh = offen.length ? Math.min(...offen.map((g) => Math.max(T, g.bereit))) : Infinity;
-    if (ofenPlanen(frueh)) continue;
-    if (!offen.length) break;
-    const g = offen.filter((x) => Math.max(T, x.bereit) <= frueh).sort(vorrang)[0];
-    const s = g.kette[g.i];
-    const von = frueh, bis = von + s.minuten;
-    neu('arbeit', g, s.titel, von, bis);
-    T = bis; g.bereit = bis;
-    // Blech für Blech: Der Ofen darf anfangen, sobald das erste Blech belegt ist.
-    let j = g.i + 1, kurz = 0;
-    while (j < g.kette.length && g.kette[j].art === 'ruhe' && g.kette[j].minuten <= 30) { kurz += g.kette[j].minuten; j++; }
-    const naechster = g.kette[j];
-    if (naechster && naechster.art === 'ofen' && naechster.durchgaenge > 1 && s.stueckarbeit) {
-      g.ofenBereit = von + Math.ceil((bis - von) / naechster.durchgaenge) + kurz;
-      g.minEnde = bis + kurz + naechster.jeDurchgang;
-    }
-    g.i++;
-    weiter(g);
+  // Muss der Ofen herunterregeln, probeweise die heißere Sorte warten lassen, bis die kühlere im Ofen war. Übernommen wird
+  // das nur, wenn der Ofen dabei nicht öfter vorheizt und nicht länger läuft und der Tag höchstens UMSTELLEN_SPAETER Minuten länger dauert.
+  const grund = durchspielen(new Map());
+  let lauf = grund;
+  for (let versuch = 0; versuch < 6 && lauf.runter.length; versuch++) {
+    const { heiss, kuehl } = lauf.runter[0];
+    const sperre = new Map([...lauf.sperre].map(([k, v]) => [k, [...v]]));
+    sperre.set(heiss, [...(sperre.get(heiss) || []), kuehl]);
+    const probe = durchspielen(sperre);
+    if (!probe || probe.runter.length >= lauf.runter.length || probe.kalt > grund.kalt || probe.ofenzeit > grund.ofenzeit
+      || probe.ende > grund.ende + UMSTELLEN_SPAETER) break;
+    lauf = probe;
   }
 
   // 3. Auswerten
-  bloecke.sort((a, b) => a.von - b.von || ORDNUNG[a.art] - ORDNUNG[b.art] || a.bis - b.bis);
-  const haupt = bloecke.filter((b) => b.art !== 'ruhe');
-  const ende = haupt.length ? Math.max(...haupt.map((b) => b.bis)) : bloecke.length ? Math.max(...bloecke.map((b) => b.bis)) : t0;
+  const { bloecke, temperaturen, kalt, ende, ofenzeit } = lauf;
   const nachlauf = bloecke.length ? Math.max(...bloecke.map((b) => b.bis)) : t0;
-  let ofenzeit = 0, letzte = null;
-  for (const b of bloecke.filter((x) => x.art === 'ofen' || x.art === 'vorheizen')) {
-    ofenzeit += b.bis - b.von;
-    if (letzte != null && !(b.art === 'vorheizen' && b.wie === 'kalt')) ofenzeit += Math.max(0, b.von - letzte);
-    letzte = b.bis;
-  }
   return {
     start: t0, bloecke, ende, nachlauf,
     arbeit: summe(bloecke.filter((b) => b.art === 'arbeit'), (b) => b.bis - b.von),

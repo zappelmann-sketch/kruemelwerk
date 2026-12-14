@@ -28,8 +28,8 @@ ${ids.map((id) => `import ${name(id)} from './${id}.js';`).join('\n')}
 
 /** Alle Rezepte in der Reihenfolge der Übersicht. */
 export const REZEPTE = [${ids.map(name).join(', ')}];
-/** Rezept zu einer Kennung. */
-export const REZEPT = Object.fromEntries(REZEPTE.map((r) => [r.id, r]));
+/** Rezept zu einer Kennung. Ohne geerbte Namen: REZEPT['constructor'] ist undefined, auch wenn eine Sicherung so etwas enthält. */
+export const REZEPT = Object.assign(Object.create(null), Object.fromEntries(REZEPTE.map((r) => [r.id, r])));
 `;
 fs.writeFileSync(path.join(ORDNER, 'index.js'), text);
 console.log(`rezepte/index.js: ${ids.length} Rezepte`);

@@ -141,7 +141,11 @@
 .bp-tag-sorte { display: grid; gap: var(--s2); padding-block: var(--s3); border-top: 1px solid var(--linie); }
 @media (min-width: 48rem) { .bp-tag-sorte { grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--s4); } }
 .bp-tag-sorte-name { margin: 0; }
-.bp-tag-sorte-name a { color: inherit; text-underline-offset: .18em; }
+/* Antippfläche 44 px hoch (Polster), die negativen Ränder halten die Zeile so niedrig wie vorher */
+.bp-tag-sorte-name a {
+  display: inline-block; color: inherit; text-underline-offset: .18em;
+  padding-block: max(0px, (var(--ziel) - 1lh) / 2); margin-block: min(0px, (1lh - var(--ziel)) / 2);
+}
 .bp-tag-sorte-name .marke { vertical-align: 1px; margin-left: .2rem; white-space: normal; }
 .bp-grund { margin: .2rem 0 0; font-size: .92rem; color: var(--tinte-2); }
 .bp-grund::first-letter { text-transform: uppercase; }

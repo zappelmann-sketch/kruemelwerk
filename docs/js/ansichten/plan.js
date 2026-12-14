@@ -18,6 +18,9 @@ import {
 } from '../rechnen/backplan.js';
 import { figur } from '../teile/kruemel.js';
 
+// Zahl und Einheit bleiben zusammen: „1 Std. 10 Min.“ bricht höchstens zwischen Stunden und Minuten um.
+const fest = (text) => String(text).replace(/(\d) /g, '$1\u00a0');
+
 const MAX = 5000;
 const SCHNELL = [20, 50, 100];
 const REITER = [
@@ -47,19 +50,21 @@ const AN = roh(' checked');
 const AUS = roh(' disabled');
 const bleche = (n) => (n === 1 ? '1 Blech' : `${zahl(n)} Bleche`);
 const stueckText = (n) => `${zahl(n)} Stück`;
+// Nur echte Rezepte – REZEPT ist ein gewöhnliches Objekt, REZEPT['constructor'] gäbe es sonst auch.
+const istRezept = (id) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(REZEPT, id);
 
 /** Alles, was die Ansicht aus dem Zustand braucht – der Kalender nur, wenn er gebraucht wird. */
 function lage(mitKalender) {
   const e = kuechenEinstellungen();
-  const roh_ = lesen('plan') || [];
-  const plan = roh_.filter((p) => p && REZEPT[p.rezept]);
+  const roh_ = Array.isArray(lesen('plan')) ? lesen('plan') : [];
+  const plan = roh_.filter((p) => p && istRezept(p.rezept));
   const pl = { ziel: '', tage: [6, 0], minuten: 240, start: '09:00', termine: {}, ...(lesen('planung') || {}) };
   const heute = heuteText();
   const s = saison(heute);
   const ziel = gueltig(pl.ziel) ? pl.ziel : s.heiligabend;
   const opt = { ofen: e.ofen, gleichzeitig: e.blecheGleichzeitig };
   const k = mitKalender ? kalender(plan, { heute, ziel: pl.ziel, tage: pl.tage, minuten: pl.minuten, termine: pl.termine || {}, start: pl.start, ...opt }) : null;
-  return { e, plan, fremd: roh_.filter((p) => p && !REZEPT[p.rezept]), pl, heute, s, ziel, opt, k };
+  return { e, plan, fremd: roh_.filter((p) => p && !istRezept(p.rezept)), pl, heute, s, ziel, opt, k };
 }
 
 function kostenVon(r, stueck, e) {
@@ -110,7 +115,7 @@ function sorteHtml(p, L) {
   return html`<li class="bp-sorte" aria-labelledby="bp-s-${d}">
     <div class="bp-sorte-bild bildflaeche"${bild.farbe ? html` style="background-color:${bild.farbe}"` : ''}>${icon('plaetzchen')}<img src="bilder/rezepte/${r.id}-k.webp" alt="" width="640" height="480" loading="lazy" decoding="async" data-ersatz></div>
     <div class="bp-sorte-kopf">
-      <h3 class="bp-sorte-titel" id="bp-s-${d}"><a href="#/rezept/${r.id}?stueck=${stueck}" data-fokus="link-${p.id}">${r.name}</a></h3>
+      <h3 class="bp-sorte-titel" id="bp-s-${d}"><a class="tippbar" href="#/rezept/${r.id}?stueck=${stueck}" data-fokus="link-${p.id}">${r.name}</a></h3>
       <p class="bp-marken">${fuerMarke(p)}${eignungMarke(r)}<span class="marke">${KATEGORIEN[r.kategorie]?.name || ''}</span></p>
     </div>
     <div class="bp-menge" role="group" aria-label="Stückzahl ${r.name}">
@@ -125,10 +130,10 @@ function sorteHtml(p, L) {
     </div>
     <dl class="bp-fakten">
       <div><dt>${icon('blech')} Bleche</dt><dd>${r.ofen ? html`${bleche(kw.bleche)}<small>${kw.durchgaenge === 1 ? 'in 1 Durchgang' : `in ${zahl(kw.durchgaenge)} Durchgängen`}</small>` : 'ohne Ofen'}</dd></div>
-      <div><dt>${icon('haende')} Arbeit</dt><dd>${dauer(kw.arbeit)}<small>ungefähr</small></dd></div>
-      <div><dt>${icon('sanduhr')} Ruhen</dt><dd>${kw.ruhe ? dauer(kw.ruhe) : '–'}${kw.vortag ? html`<small>Teig ${kw.vortag === 1 ? 'am Vortag' : `${kw.vortag} Tage vorher`}</small>` : ''}</dd></div>
-      <div><dt>${icon('flamme')} Backen</dt><dd>${kw.ofen ? dauer(kw.ofen) : '–'}<small>im Ofen</small></dd></div>
-      <div><dt>${icon('euro')} Kosten</dt><dd>≈ ${geld(ko.gesamt)}<small>${ko.unsicher ? 'grob geschätzt' : 'Richtpreise'}</small></dd></div>
+      <div><dt>${icon('haende')} Arbeit</dt><dd>${fest(dauer(kw.arbeit))}<small>ungefähr</small></dd></div>
+      <div><dt>${icon('sanduhr')} Ruhen</dt><dd>${kw.ruhe ? fest(dauer(kw.ruhe)) : '–'}${kw.vortag ? html`<small>Teig ${kw.vortag === 1 ? 'am Vortag' : `${kw.vortag} Tage vorher`}</small>` : ''}</dd></div>
+      <div><dt>${icon('flamme')} Backen</dt><dd>${kw.ofen ? fest(dauer(kw.ofen)) : '–'}<small>im Ofen</small></dd></div>
+      <div><dt>${icon('euro')} Kosten</dt><dd>≈ ${fest(geld(ko.gesamt))}<small>${ko.unsicher ? 'grob geschätzt' : 'Richtpreise'}</small></dd></div>
     </dl>
     <div class="bp-sorte-fuss"><button type="button" class="knopf knopf--leise knopf--gefahr" data-weg="${p.id}" data-fokus="weg-${p.id}">${icon('muell')} Entfernen<span class="nur-vorlesen">: ${r.name}</span></button></div>
   </li>`;
@@ -143,7 +148,7 @@ function summeHtml(L) {
       <div><dt>Stück gesamt</dt><dd>${zahl(s.stueck)}</dd></div>
       <div><dt>Sorten</dt><dd>${zahl(s.sorten)}</dd></div>
       <div><dt>Bleche</dt><dd>${zahl(s.bleche)}</dd></div>
-      <div><dt>Reine Arbeitszeit</dt><dd>${dauer(s.arbeit)}</dd></div>
+      <div><dt>Reine Arbeitszeit</dt><dd>${fest(dauer(s.arbeit))}</dd></div>
       <div><dt>Zutaten (Richtpreis)</dt><dd>≈ ${geld(s.zutaten)}</dd></div>
       <div><dt>Strom (geschätzt)</dt><dd>${s.gas ? 'Gas' : `≈ ${geld(s.strom)}`}</dd></div>
     </dl>
@@ -362,6 +367,20 @@ function zeitleisteHtml(a) {
   </ol>`;
 }
 
+/** Was der Ofen zwischen den Sorten tut – nur behaupten, was die Zeitleiste auch zeigt. */
+function ofenSatz(a, temps, folge) {
+  const neuVorheizen = `der Ofen darf aus und heizt neu vor (insgesamt ${a.vorheizen}-mal)`;
+  if (a.steigend) {
+    return a.vorheizen === 1
+      ? `Die Sorten kommen nach steigender Temperatur in den Ofen (${temps.join(' → ')} °C): Er bleibt warm und heizt nur einmal richtig vor – das spart Strom.`
+      : `Die Sorten kommen nach steigender Temperatur in den Ofen (${temps.join(' → ')} °C). Zwischen manchen Backgängen ist länger Pause – dann ${neuVorheizen}.`;
+  }
+  if (a.bloecke.some((b) => b.wie === 'runter')) {
+    return `Der Ofen muss zwischendurch herunterregeln (${folge.join(' → ')} °C), weil die Teige zu unterschiedlichen Zeiten fertig werden. Lass die Tür dafür kurz offen.`;
+  }
+  return `Die Sorten brauchen unterschiedliche Temperaturen (${folge.join(' → ')} °C). Dazwischen ist länger Pause – ${neuVorheizen}.`;
+}
+
 function ablaufHtml(L) {
   const tage = L.k.tage.filter((t) => t.eintraege.length || t.ansetzen.length);
   if (!tage.length) {
@@ -387,14 +406,12 @@ function ablaufHtml(L) {
     </div>
     <p class="hinweis bp-ungefaehr">${icon('info')}<span><strong>Ungefähr:</strong> eine ehrliche Schätzung aus den Zeiten der Rezepte, für eine Person und einen Ofen${L.e.ofen === 'umluft' ? ` mit ${L.e.blecheGleichzeitig} Blechen zugleich, wo das Rezept es erlaubt` : ''}. Teig, Ofen und Küche sind überall ein wenig anders.</span></p>
     <div class="kennzahlen bp-kennzahlen">
-      <div class="kennzahl bp-fertig"><b>${uhrzeit(a.ende)} Uhr</b><span>fertig gegen</span></div>
-      <div class="kennzahl"><b>${dauer(a.arbeit)}</b><span>reine Arbeitszeit</span></div>
-      <div class="kennzahl"><b>${a.ofenzeit ? dauer(a.ofenzeit) : '–'}</b><span>Ofen läuft</span></div>
-      <div class="kennzahl"><b>${!a.ofenzeit ? '–' : kwh == null ? 'Gas' : `≈ ${geld(kwh * (Number(L.e.strompreis) || 0))}`}</b><span>Strom, geschätzt</span></div>
+      <div class="kennzahl bp-fertig"><b>${uhrzeit(a.ende)} Uhr</b><span>fertig gegen</span></div>
+      <div class="kennzahl"><b>${fest(dauer(a.arbeit))}</b><span>reine Arbeitszeit</span></div>
+      <div class="kennzahl"><b>${a.ofenzeit ? fest(dauer(a.ofenzeit)) : '–'}</b><span>Ofen läuft</span></div>
+      <div class="kennzahl"><b>${!a.ofenzeit ? '–' : kwh == null ? 'Gas' : `≈ ${fest(geld(kwh * (Number(L.e.strompreis) || 0)))}`}</b><span>Strom, geschätzt</span></div>
     </div>
-    ${temps.length > 1 ? html`<p class="bp-strom">${icon(a.steigend ? 'blitz' : 'thermometer')} ${a.steigend
-      ? `Die Sorten kommen nach steigender Temperatur in den Ofen (${temps.join(' → ')} °C): Er bleibt warm und heizt ${a.vorheizen === 1 ? 'nur einmal' : `${a.vorheizen}-mal`} richtig vor – das spart Strom.`
-      : `Der Ofen muss zwischendurch herunterregeln (${folge.join(' → ')} °C), weil die Teige zu unterschiedlichen Zeiten fertig werden. Lass die Tür dafür kurz offen.`}</p>` : ''}
+    ${temps.length > 1 ? html`<p class="bp-strom">${icon(a.steigend && a.vorheizen === 1 ? 'blitz' : 'thermometer')} ${ofenSatz(a, temps, folge)}</p>` : ''}
     ${a.ansetzen.length ? html`<p class="bp-strom">${icon('sanduhr')} Heute setzt du ${tag.eintraege.length ? 'außerdem ' : ''}den Teig für ${a.ansetzen.join(', ')} an – er ruht bis zum Backtag.</p>` : ''}
     ${diagrammHtml(a)}
     ${zeitleisteHtml(a)}`;
@@ -465,7 +482,26 @@ export async function zeigen(ort, { frage = {} }) {
 
   let L = null;
   const finde = (schluessel) => $$('[data-fokus]', ort).find((x) => x.dataset.fokus === schluessel);
-  const fokussieren = (schluessel) => { const el = finde(schluessel); if (el) el.focus(); };
+  const fokussieren = (schluessel) => { const el = finde(schluessel); if (el) el.focus(); return !!el; };
+
+  // Eingabefelder melden ihre Änderung beim Verlassen. Neu gezeichnet wird erst, wenn der Fokus angekommen (Tab) bzw. der
+  // Klick zu Ende ist – sonst ersetzt das Neuzeichnen das Ziel, und Fokus oder Klick gehen verloren. Ein Klick in der
+  // Ansicht speichert eine noch ausstehende Eingabe vorher, ohne das angeklickte Element zu ersetzen.
+  let ausstehend = null, zeigerUnten = false, still = false;
+  const nachholen = () => { const fn = ausstehend; ausstehend = null; if (fn) fn(); };
+  const vorKlick = () => {
+    if (!ausstehend) return;
+    still = true;
+    try { nachholen(); } finally { still = false; }
+    setTimeout(() => { if (ort.isConnected && $('#bp', ort)) zeichnen(); }, 0);
+  };
+  const spaeter = (fn) => {
+    ausstehend = fn;
+    if (!zeigerUnten) { setTimeout(nachholen, 0); return; }
+    const los = () => { window.removeEventListener('pointerup', los); window.removeEventListener('pointercancel', los); setTimeout(nachholen, 0); };
+    window.addEventListener('pointerup', los); window.addEventListener('pointercancel', los);
+  };
+  const zeiger = (e) => { zeigerUnten = e.type === 'pointerdown'; };
 
   function zeichnen() {
     const aktiv = document.activeElement;
@@ -479,7 +515,12 @@ export async function zeigen(ort, { frage = {} }) {
     if (reiter === 'sorten') $('#bp-p-sorten', ort).innerHTML = sortenHtml(L);
     else if (reiter === 'kalender') { formAbgleichen(L); $('#bp-kal-aus', ort).innerHTML = kalenderHtml(L); }
     else $('#bp-p-ablauf', ort).innerHTML = ablaufHtml(L);
-    if (fokus && !(aktiv && ort.contains(aktiv) && aktiv.isConnected)) { const el = finde(fokus); if (el) el.focus({ preventScroll: true }); }
+    if (fokus && !(aktiv && ort.contains(aktiv) && aktiv.isConnected)) {
+      let el = finde(fokus);
+      // Ist der Knopf jetzt gesperrt (Minus bei 1 Stück, „früher“ am ersten Backtag), bleibt der Fokus beim Feld daneben.
+      if (el && el.disabled) el = el.closest('.zaehler, .bp-verlegen')?.querySelector('input, select') || null;
+      if (el) el.focus({ preventScroll: true });
+    }
   }
 
   function reiterWechseln(id, { fokus = 'tab' } = {}) {
@@ -511,7 +552,7 @@ export async function zeigen(ort, { frage = {} }) {
     const nachbar = plan[i + 1]?.id || plan[i - 1]?.id;
     setzen('plan', plan.filter((p) => p.id !== id));
     if (termin) aendern('planung.termine', (t) => { const x = { ...(t || {}) }; delete x[id]; return x; });
-    if (nachbar) fokussieren(`weg-${nachbar}`); else fokussieren('hinzufuegen');
+    if (!(nachbar && fokussieren(`weg-${nachbar}`))) fokussieren('hinzufuegen');
     const name = REZEPT[alt.rezept]?.name || 'Die Sorte';
     melden(`${name} ist aus dem Backplan genommen.`, { aktion: { text: 'Rückgängig', fn: () => {
       aendern('plan', (p) => { const x = [...(p || [])]; x.splice(Math.min(i, x.length), 0, alt); return x; });
@@ -559,7 +600,18 @@ export async function zeigen(ort, { frage = {} }) {
     ansagen(`Backkalender neu berechnet: ${tage === 1 ? 'ein Backtag' : `${tage} Backtage`}${k.ungeplant.length ? `, ${k.ungeplant.length} nicht eingeplant` : ''}.`);
   };
 
+  document.addEventListener('pointerdown', zeiger, true);
+  document.addEventListener('pointerup', zeiger, true);
+  document.addEventListener('pointercancel', zeiger, true);
+  ort.addEventListener('click', vorKlick, true);
+  const beiAenderung = () => { if (!still) zeichnen(); };
   const ab = [
+    () => {
+      document.removeEventListener('pointerdown', zeiger, true);
+      document.removeEventListener('pointerup', zeiger, true);
+      document.removeEventListener('pointercancel', zeiger, true);
+      ort.removeEventListener('click', vorKlick, true);
+    },
     an(ort, 'click', '[role="tab"]', (e, t) => reiterWechseln(t.dataset.reiter)),
     an(ort, 'keydown', '[role="tab"]', (e, t) => {
       const ids = REITER.map((x) => x.id);
@@ -585,7 +637,7 @@ export async function zeigen(ort, { frage = {} }) {
       const n = Number(String(i.value).replace(',', '.'));
       if (!Number.isFinite(n) || n < 1) { i.value = String(klemmen(p.stueck)); ansagen(`Bitte eine Zahl von 1 bis ${zahl(MAX)}. Es bleibt bei ${stueckText(klemmen(p.stueck))}.`); return; }
       if (n > MAX) melden(`Mehr als ${zahl(MAX)} Stück plant Krümelwerk nicht – es sind jetzt ${zahl(MAX)}.`);
-      mengeSetzen(p.id, n);
+      spaeter(() => mengeSetzen(p.id, n));
     }),
     an(ort, 'keydown', '[data-menge-feld]', (e, i) => { if (e.key === 'Enter') { e.preventDefault(); i.dispatchEvent(new Event('change', { bubbles: true })); } }),
     an(ort, 'click', '[data-weg]', (e, b) => entfernen(b.dataset.weg)),
@@ -596,7 +648,7 @@ export async function zeigen(ort, { frage = {} }) {
       else if (was === 'leeren') leeren();
       else if (was === 'ics') icsSpeichern();
       else if (was === 'drucken') window.print();
-      else if (was === 'fremd-weg') { setzen('plan', (lesen('plan') || []).filter((p) => p && REZEPT[p.rezept])); ansagen('Aufgeräumt.'); }
+      else if (was === 'fremd-weg') { setzen('plan', (lesen('plan') || []).filter((p) => p && istRezept(p.rezept))); fokussieren('hinzufuegen'); ansagen('Aufgeräumt.'); }
       else if (was === 'termine-weg') {
         const alt = lesen('planung.termine') || {};
         setzen('planung.termine', {});
@@ -609,8 +661,7 @@ export async function zeigen(ort, { frage = {} }) {
       const v = i.value;
       const j = Number(v.slice(0, 4));
       if (!gueltig(v) || j < Number(L.heute.slice(0, 4)) || j > Number(L.heute.slice(0, 4)) + 2) return;   // halb getippt – noch warten
-      setzen('planung.ziel', v === L.s.heiligabend ? '' : v);
-      planungAnsage();
+      spaeter(() => { setzen('planung.ziel', v === L.s.heiligabend ? '' : v); planungAnsage(); });
     }),
     an(ort, 'click', '[data-ziel]', (e, b) => { setzen('planung.ziel', b.dataset.ziel); planungAnsage(); }),
     an(ort, 'change', '[data-wochentag]', () => {
@@ -620,8 +671,8 @@ export async function zeigen(ort, { frage = {} }) {
     an(ort, 'change', '#bp-zeit', (e, s) => { setzen('planung.minuten', Number(s.value) || 240); planungAnsage(); }),
     an(ort, 'change', '#bp-beginn, #bp-ab-beginn', (e, i) => {
       if (!/^\d{2}:\d{2}$/.test(i.value)) return;
-      setzen('planung.start', i.value);
-      if (i.id === 'bp-ab-beginn' && L?.k) ansagen(`Beginn ${i.value} Uhr.`);
+      const v = i.value, imAblauf = i.id === 'bp-ab-beginn';
+      spaeter(() => { setzen('planung.start', v); if (imAblauf && L?.k) ansagen(`Beginn ${v} Uhr.`); });
     }),
     // Backkalender: Sorten verlegen
     an(ort, 'change', '[data-verlegen]', (e, s) => terminSetzen(s.dataset.verlegen, s.value)),
@@ -634,9 +685,10 @@ export async function zeigen(ort, { frage = {} }) {
       const fertig = $('.bp-fertig b', ort)?.textContent || '';
       ansagen(`Tagesablauf für ${datumText(s.value, { lang: true })}: fertig gegen ${fertig}.`);
     }),
-    abonnieren('plan', zeichnen), abonnieren('planung', zeichnen), abonnieren('einstellungen', zeichnen),
-    abonnieren('profil', zeichnen), abonnieren('preise', zeichnen), abonnieren('liste.markt', zeichnen),
+    abonnieren('plan', beiAenderung), abonnieren('planung', beiAenderung), abonnieren('einstellungen', beiAenderung),
+    abonnieren('profil', beiAenderung), abonnieren('preise', beiAenderung), abonnieren('liste.markt', beiAenderung),
   ];
   zeichnen();
-  return { titel: 'Backplan', aufraeumen: () => ab.forEach((f) => f()) };
+  // Erst abmelden, dann eine noch ausstehende Eingabe speichern (ohne neu zu zeichnen) – sie soll beim Wegklicken nicht verloren gehen.
+  return { titel: 'Backplan', aufraeumen: () => { ab.forEach((f) => f()); nachholen(); } };
 }

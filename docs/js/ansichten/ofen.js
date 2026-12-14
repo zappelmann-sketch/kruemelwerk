@@ -21,6 +21,8 @@ function gasStufe(c) {
   return Number.isInteger(s) ? String(s) : `${Math.floor(s)}–${Math.ceil(s)}`;
 }
 const zahlLesen = (w) => { const s = String(w ?? '').trim().replace(/\s/g, '').replace(',', '.'); return s === '' ? NaN : Number(s); };
+/** Rezept zu einer Kennung – nur eigene Einträge („toString“ aus einer Sicherung ist kein Rezept). */
+const rezeptVon = (id) => (typeof id === 'string' && Object.hasOwn(REZEPT, id) ? REZEPT[id] : null);
 const artText = (w) => (w.art === 'kamera' ? 'Bräunungswächter' : w.art === 'backen' ? 'Backwecker' : 'Wecker');
 
 // ───────── Zeichnungen ─────────
@@ -84,11 +86,11 @@ export async function zeigen(ort) {
 
   // ───────── Demo-Ofen: Zustand ─────────
   const demo = { zustand: 'aus', temp: 20, soll: 0, rezept: null, modus: 'ober', tuer: false, licht: false, heizt: false, t: 0, verlauf: [{ t: 0, temp: 20 }], weckerId: null, heissBei: null };
-  let simUhr = null, gesendetUhr = null;
+  let simUhr = null, gesendetUhr = null, weg = false;
 
   function planRezepte() {
     const ids = [...new Set((lesen('plan') || []).map((p) => p.rezept))];
-    return ids.map((id) => REZEPT[id]).filter(Boolean);
+    return ids.map(rezeptVon).filter(Boolean);
   }
   function startRezept() {
     const p = planRezepte().find((r) => r.ofen);
@@ -103,7 +105,7 @@ export async function zeigen(ort) {
       <h1 tabindex="-1">Wecker und Ofen</h1>
       <p class="of-einleitung">Alle Wecker an einem Ort, passende Back- und Kühlzeiten aus deinem Backplan, Weckton und Ofen nach deinem Geschmack – und ein Bräunungswächter, der für dich ins Ofenfenster schaut.</p>
       <nav class="of-sprung" aria-label="Auf dieser Seite">
-        ${[['of-wecker-t', 'wecker', 'Wecker'], ['of-neu-t', 'plus', 'Neuer Wecker'], ['of-waechter-t', 'kamera', 'Bräunungswächter'], ['of-signal-t', 'glocke', 'Weckton'], ['of-mein-t', 'regler', 'Mein Ofen'], ['of-demo-t', 'thermometer', 'Demo-Ofen']]
+        ${[['of-wecker-t', 'wecker', 'Wecker'], ['of-neu-t', 'plus', 'Neuer Wecker'], ['of-waechter-t', 'kamera', 'Bräunungswächter'], ['of-signal-t', 'glocke', 'Weckton'], ['of-mein-t', 'ofen', 'Mein Ofen'], ['of-demo-t', 'wlan', 'Demo-Ofen']]
           .map(([ziel, ic, text]) => html`<button type="button" class="chip" data-springe="${ziel}">${icon(ic)} ${text}</button>`)}
       </nav>
     </header>
@@ -225,7 +227,7 @@ export async function zeigen(ort) {
   // ───────── Wecker ─────────
   let signatur = null;
   function weckerKarte(w) {
-    const r = w.rezept && REZEPT[w.rezept];
+    const r = rezeptVon(w.rezept);
     const status = w.status === 'klingelt' ? ['nein', 'glocke', 'Zeit ist um'] : w.status === 'pause' ? ['achtung', 'pause', 'Angehalten'] : ['ok', 'start', 'Läuft'];
     return html`<li class="of-wecker karte" data-wid="${w.id}" data-status="${w.status}">
       <div class="of-w-uhr">${wecker.uhrSvg()}</div>
@@ -288,17 +290,21 @@ export async function zeigen(ort) {
       return;
     }
     const laeuft = wecker.liste();
+    // Ein Chip, dessen Wecker schon läuft, bleibt fokussierbar (aria-disabled statt disabled) – so verliert niemand nach dem Tippen den Fokus
+    const ak = document.activeElement;
+    const fokus = ak && ziel.contains(ak) && ak.dataset.vorschlag ? { r: ak.dataset.vorschlag, n: ak.dataset.name } : null;
     ziel.innerHTML = html`<ul class="of-vorschlaege" role="list">${rz.map((r) => {
       const posten = [
         ...(r.ofen ? [{ name: `${r.name} backen`, minuten: r.ofen.minuten[0], art: 'backen', text: `Backzeit · ${backzeitText(r)}`, ic: 'flamme' }] : []),
         ...r.schritte.filter((s) => s.timer).map((s) => ({ name: s.timer.name, minuten: s.timer.minuten, art: 'zeit', text: `${s.timer.name} · ${dauer(s.timer.minuten)}`, ic: 'sanduhr' })),
       ];
-      return html`<li><p class="of-v-rezept"><a href="#/rezept/${r.id}">${r.name}</a></p>
+      return html`<li><p class="of-v-rezept"><a class="tippbar" href="#/rezept/${r.id}">${r.name}</a></p>
         <div class="of-v-knoepfe">${posten.map((p) => {
           const an_ = laeuft.some((w) => w.rezept === r.id && w.name === p.name);
-          return html`<button type="button" class="chip of-v" data-vorschlag="${r.id}" data-name="${p.name}" data-minuten="${p.minuten}" data-art="${p.art}"${an_ ? AUS : ''}>${icon(an_ ? 'haken' : p.ic)} ${p.text}${an_ ? html`<span class="nur-vorlesen"> (läuft schon)</span>` : ''}</button>`;
+          return html`<button type="button" class="chip of-v" data-vorschlag="${r.id}" data-name="${p.name}" data-minuten="${p.minuten}" data-art="${p.art}"${an_ ? roh(' aria-disabled="true"') : ''}>${icon(an_ ? 'haken' : p.ic)} ${p.text}${an_ ? html`<span class="nur-vorlesen"> (läuft schon)</span>` : ''}</button>`;
         })}</div></li>`;
     })}</ul>`;
+    if (fokus) [...ziel.querySelectorAll('[data-vorschlag]')].find((b) => b.dataset.vorschlag === fokus.r && b.dataset.name === fokus.n)?.focus();
   }
 
   function weckerStellen({ name, minuten, rezept = null, art = 'zeit' }) {
@@ -320,7 +326,7 @@ export async function zeigen(ort) {
       </fieldset>
       <div class="feld of-laut">
         <label for="of-laut">Lautstärke <output class="zahl" for="of-laut" data-laut-zahl>${Math.round((x.lautstaerke ?? 0.8) * 100)} %</output></label>
-        <input id="of-laut" class="regler" type="range" min="0" max="100" step="5" value="${Math.round((x.lautstaerke ?? 0.8) * 100)}" data-einst="lautstaerke">
+        <input id="of-laut" class="regler" type="range" min="0" max="100" step="5" value="${Math.round((x.lautstaerke ?? 0.8) * 100)}" aria-valuetext="${Math.round((x.lautstaerke ?? 0.8) * 100)} Prozent" data-einst="lautstaerke">
       </div>
       <div class="of-schalter">
         <label class="schalter"><span class="schalter-text"><span>Ton</span><small>Wecker klingeln hörbar</small></span><input type="checkbox" role="switch" data-einst="ton"${x.ton ? CHECKED : ''}></label>
@@ -364,7 +370,7 @@ export async function zeigen(ort) {
       <h3 class="of-unter">Umrechnen</h3>
       <div class="feld">
         <label for="of-umr">Ober-/Unterhitze: <output class="zahl" for="of-umr" data-umr-zahl>${umrC} °C</output></label>
-        <input id="of-umr" class="regler" type="range" min="120" max="250" step="5" value="${umrC}" data-umr>
+        <input id="of-umr" class="regler" type="range" min="120" max="250" step="5" value="${umrC}" aria-valuetext="${umrC} Grad Celsius" data-umr>
       </div>
       <dl class="of-umr-werte" data-umr-werte></dl>
       <p class="klein leise">Richtwerte: Umluft braucht etwa 20 °C weniger. Gasherde unterscheiden sich – im Zweifel gilt die Anleitung deines Herds.</p>`;
@@ -374,9 +380,10 @@ export async function zeigen(ort) {
     const ziel = $('[data-umr-werte]', ort);
     if (!ziel) return;
     $('[data-umr-zahl]', ort).textContent = `${umrC} °C`;
+    $('[data-umr]', ort)?.setAttribute('aria-valuetext', `${umrC} Grad Celsius`);
     ziel.innerHTML = html`
-      <div><dt>${icon('flamme')} Ober-/Unterhitze</dt><dd class="zahl">${umrC} °C</dd></div>
-      <div><dt>${icon('wuerfel')} Umluft</dt><dd class="zahl">${umrC - 20} °C</dd></div>
+      <div><dt>${icon('ofen')} Ober-/Unterhitze</dt><dd class="zahl">${umrC} °C</dd></div>
+      <div><dt>${icon('luefter')} Umluft</dt><dd class="zahl">${umrC - 20} °C</dd></div>
       <div><dt>${icon('flamme')} Gasherd</dt><dd class="zahl">Stufe ${gasStufe(umrC)}</dd></div>
       <div><dt>${icon('thermometer')} Fahrenheit</dt><dd class="zahl">${fahrenheit(umrC)} °F <small>(Umluft ${fahrenheit(umrC - 20)} °F)</small></dd></div>`;
   }
@@ -389,7 +396,7 @@ export async function zeigen(ort) {
     const opt = (r) => html`<option value="${r.id}"${r.id === demo.rezept ? roh(' selected') : ''}>${r.name}</option>`;
     $('[data-demo-rezept]', ort).innerHTML = html`${plan.length ? html`<optgroup label="Aus deinem Backplan">${plan.map(opt)}</optgroup>` : ''}<optgroup label="${plan.length ? 'Weitere Rezepte' : 'Alle Rezepte'}">${rest.map(opt)}</optgroup>`;
   }
-  const SCHRITTE = [['gesendet', 'senden', 'Programm gesendet'], ['heizt', 'flamme', 'Vorheizen'], ['heiss', 'thermometer', 'Ofen ist heiß'], ['backt', 'timer', 'Blech im Ofen']];
+  const SCHRITTE = [['gesendet', 'senden', 'Programm gesendet'], ['heizt', 'flamme', 'Vorheizen'], ['heiss', 'thermometer', 'Ofen ist heiß'], ['backt', 'blech', 'Blech im Ofen']];
   function demoZeichnen() {
     const r = REZEPT[demo.rezept];
     const x = e();
@@ -398,14 +405,21 @@ export async function zeigen(ort) {
     const stufe = SCHRITTE.findIndex(([z]) => z === demo.zustand);
     $('[data-demo-schritte]', ort).innerHTML = html`${SCHRITTE.map(([z, ic, text], i) => html`<li class="of-schritt${i < stufe ? ' of-schritt--fertig' : ''}"${i === stufe ? roh(' aria-current="step"') : ''}>${icon(i < stufe ? 'haken' : ic)}<span>${text}${i < stufe ? html`<span class="nur-vorlesen"> – erledigt</span>` : ''}</span></li>`)}`;
     const heiss = demo.zustand === 'heiss' || demo.zustand === 'backt';
-    $('[data-demo-knoepfe]', ort).innerHTML = html`
+    // Gesperrte Knöpfe bleiben fokussierbar (aria-disabled): Wer gerade „An den Ofen senden“ gedrückt hat, behält den Fokus,
+    // auch wenn der Knopf beim nächsten Zustand zu „Blech ist drin“ wird.
+    const knoepfe = $('[data-demo-knoepfe]', ort);
+    const ak = document.activeElement;
+    const fokus = ak && knoepfe.contains(ak) ? ak.dataset.tun || 'kamera-link' : null;
+    const gesperrt = (ja) => (ja ? roh(' aria-disabled="true"') : '');
+    knoepfe.innerHTML = html`
       ${demo.zustand === 'aus' || demo.zustand === 'gesendet'
-        ? html`<button type="button" class="knopf knopf--haupt" data-tun="senden"${demo.zustand === 'gesendet' ? AUS : ''}>${icon('senden')} An den Ofen senden</button>`
-        : html`<button type="button" class="knopf knopf--haupt" data-tun="blech"${demo.zustand !== 'heiss' ? AUS : ''}>${icon('timer')} Blech ist drin</button>`}
-      <button type="button" class="knopf" data-tun="tuer" aria-pressed="${demo.tuer}">${icon('aussen')} Tür ${demo.tuer ? 'schließen' : 'öffnen'}</button>
+        ? html`<button type="button" class="knopf knopf--haupt" data-tun="senden"${gesperrt(demo.zustand === 'gesendet')}>${icon('senden')} An den Ofen senden</button>`
+        : html`<button type="button" class="knopf knopf--haupt" data-tun="blech"${gesperrt(demo.zustand !== 'heiss')}>${icon('blech')} Blech ist drin</button>`}
+      <button type="button" class="knopf" data-tun="tuer" aria-pressed="${demo.tuer}">${icon('tuer')} Tür ${demo.tuer ? 'schließen' : 'öffnen'}</button>
       <button type="button" class="knopf" data-tun="licht" aria-pressed="${demo.licht}">${icon('lampe')} Licht</button>
-      <button type="button" class="knopf knopf--gefahr" data-tun="ofen-aus"${!aktiv ? AUS : ''}>${icon('stopp')} Ausschalten</button>
-      ${heiss ? html`<a class="knopf knopf--leise" href="#/ofen/kamera?rezept=${r.id}">${icon('kamera')} Bräunung mit der Kamera beobachten</a>` : ''}`;
+      <button type="button" class="knopf knopf--gefahr" data-tun="ofen-aus"${gesperrt(!aktiv)}>${icon('stopp')} Ausschalten</button>
+      ${heiss ? html`<a class="knopf knopf--leise" href="#/ofen/kamera?rezept=${r.id}" data-tun="kamera-link">${icon('kamera')} Bräunung mit der Kamera beobachten</a>` : ''}`;
+    if (fokus) (knoepfe.querySelector(`[data-tun="${fokus}"]`) || knoepfe.querySelector('[data-tun]')).focus();
     $('[data-demo-rezept]', ort).disabled = aktiv;
     herdStellen();
     demoText();
@@ -507,7 +521,7 @@ export async function zeigen(ort) {
     status(`Der Demo-Ofen ist heiß: ${grad(demo.soll)} ${OFENART[demo.modus]}. Jetzt kann das Blech mit ${r.name} hinein.`, { laut: true });
     try {
       const k = await import('../teile/kruemel.js');
-      k.sagen(`Der Ofen ist heiß. Jetzt kann das Blech mit ${r.name} hinein.`, { stimmung: 'jubelt', leise: true });
+      if (!weg) k.sagen(`Der Ofen ist heiß. Jetzt kann das Blech mit ${r.name} hinein.`, { stimmung: 'jubelt', leise: true });
     } catch { /* Krümel ist gerade nicht da – die Ansage reicht */ }
   }
   function demoWeckerPruefen(l) {
@@ -572,9 +586,9 @@ export async function zeigen(ort) {
     else if (k === 'blecheGleichzeitig') wert = Math.max(1, Math.min(4, Math.round(Number(feld.value) || 1)));
     else if (k === 'strompreis') {
       const n = zahlLesen(feld.value);
-      const ok = Number.isFinite(n) && n >= 0.05 && n <= 2;
+      const ok = Number.isFinite(n) && n >= 0.01 && n <= 2;      // dieselben Grenzen wie in den Einstellungen
       feld.setAttribute('aria-invalid', String(!ok));
-      $('#of-strom-hilfe', ort).textContent = ok ? 'Für die Stromkosten beim Backen. Steht auf deiner Stromrechnung.' : 'Bitte einen Preis zwischen 0,05 und 2 Euro eingeben, z. B. 0,36.';
+      $('#of-strom-hilfe', ort).textContent = ok ? 'Für die Stromkosten beim Backen. Steht auf deiner Stromrechnung.' : 'Bitte einen Preis zwischen 0,01 und 2 Euro eingeben, z. B. 0,36.';
       if (!ok) return;
       wert = Math.round(n * 1000) / 1000;
     } else wert = feld.value;
@@ -615,8 +629,12 @@ export async function zeigen(ort) {
       weckerStellen({ name, minuten: gesamt / 60 });
       $('#of-name', ort).value = '';
     }),
-    an(ort, 'click', '[data-vorschlag]', (ev, b) => weckerStellen({ name: b.dataset.name, minuten: Number(b.dataset.minuten), rezept: b.dataset.vorschlag, art: b.dataset.art })),
+    an(ort, 'click', '[data-vorschlag]', (ev, b) => {
+      if (b.getAttribute('aria-disabled') === 'true') { ansagen(`${b.dataset.name}: Dieser Wecker läuft schon.`); return; }
+      weckerStellen({ name: b.dataset.name, minuten: Number(b.dataset.minuten), rezept: b.dataset.vorschlag, art: b.dataset.art });
+    }),
     an(ort, 'click', '[data-tun]', async (ev, b) => {
+      if (b.getAttribute('aria-disabled') === 'true') return;
       const tun = b.dataset.tun, id = b.dataset.id;
       const w = id ? wecker.liste().find((x) => x.id === id) : null;
       if (tun === 'pause' && w) { if (w.status === 'pause') wecker.fortsetzen(id); else wecker.pausieren(id); ansagen(`${w.name}: ${w.status === 'pause' ? 'läuft weiter' : 'angehalten'}`); weckerTakt(); }
@@ -647,7 +665,7 @@ export async function zeigen(ort) {
       ansagen(`${neu} ${neu === 1 ? 'Blech' : 'Bleche'} gleichzeitig`);
     }),
     an(ort, 'change', '[data-einst]', (ev, feld) => einstellung(feld)),
-    an(ort, 'input', '[data-einst="lautstaerke"]', (ev, feld) => { $('[data-laut-zahl]', ort).textContent = `${feld.value} %`; }),
+    an(ort, 'input', '[data-einst="lautstaerke"]', (ev, feld) => { $('[data-laut-zahl]', ort).textContent = `${feld.value} %`; feld.setAttribute('aria-valuetext', `${feld.value} Prozent`); }),
     an(ort, 'input', '[data-umr]', (ev, feld) => { umrC = Number(feld.value); umrechnenWerte(); }),
     an(ort, 'change', '[data-demo-rezept]', (ev, feld) => { demo.rezept = feld.value; demoZeichnen(); }),
   ];
@@ -655,6 +673,7 @@ export async function zeigen(ort) {
   return {
     titel: 'Ofen & Wecker',
     aufraeumen: () => {
+      weg = true;
       ab.forEach((f) => f());
       clearInterval(simUhr);
       clearTimeout(gesendetUhr);

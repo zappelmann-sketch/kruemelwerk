@@ -27,6 +27,8 @@ let aktuell = null;          // { aufraeumen }
 let laufNr = 0;
 const scroll = new Map();
 let letzteAdresse = null;
+let fertigNr = 0;            // laufNr der zuletzt fertig gezeichneten Ansicht
+let klickZeit = -1e9;        // wann zuletzt ein Link der App angeklickt oder gehe() gerufen wurde
 let perVerlauf = false;
 
 function zerlegen() {
@@ -36,6 +38,9 @@ function zerlegen() {
   return { pfad: pfad.replace(/\/+$/, ''), frage };
 }
 
+// Eine Adresse mit kaputter Prozent-Kodierung (#/rezept/%E0%A4%A) passt auf keine Ansicht, statt einen Fehler zu werfen.
+const entziffern = (s) => { try { return decodeURIComponent(s); } catch { return null; } };
+
 function finden(pfad) {
   const stuecke = pfad ? pfad.split('/') : [];
   for (const r of ROUTEN) {
@@ -44,7 +49,7 @@ function finden(pfad) {
     const teile = {};
     let passt = true;
     for (let i = 0; i < m.length; i++) {
-      if (m[i].startsWith(':')) teile[m[i].slice(1)] = decodeURIComponent(stuecke[i]);
+      if (m[i].startsWith(':')) { const wert = entziffern(stuecke[i]); if (wert === null) { passt = false; break; } teile[m[i].slice(1)] = wert; }
       else if (m[i] !== stuecke[i]) { passt = false; break; }
     }
     if (passt) return { route: r, teile };
@@ -58,6 +63,9 @@ const imOfen = (titel, text) => html`<div class="huelle abschnitt"><div class="l
 
 async function wechseln() {
   const nr = ++laufNr;
+  // Ein Klick auf einen Link löst wie der Zurück-Knopf „popstate“ aus – unterscheiden lässt sich beides nur über den Klick davor.
+  const perKlick = performance.now() - klickZeit < 1500;
+  klickZeit = -1e9;
   const ort = document.getElementById('inhalt');
   const { pfad, frage } = zerlegen();
   if (letzteAdresse != null) scroll.set(letzteAdresse, window.scrollY);
@@ -66,7 +74,9 @@ async function wechseln() {
   let ergebnis = null;
   if (aktuell && aktuell.aufraeumen) { try { aktuell.aufraeumen(); } catch (e) { console.error(e); } }
   aktuell = null;
-  document.body.dataset.ansicht = treffer ? (treffer.route.muster.split('/')[0] || 'start') : 'fehlt';
+  // Kennung der Ansicht für Gestaltung und Krümel: erster Teil des Musters; die Textseiten (:seite) heißen gemeinsam „text“
+  const kopf = treffer ? treffer.route.muster.split('/')[0] : null;
+  document.body.dataset.ansicht = kopf === null ? 'fehlt' : kopf.startsWith(':') ? 'text' : kopf || 'start';
   try {
     if (!treffer) throw Object.assign(new Error('unbekannt'), { unbekannt: true });
     const modul = await treffer.route.lade();
@@ -85,15 +95,23 @@ async function wechseln() {
     else { console.error(e); ort.innerHTML = imOfen('Da ist etwas angebrannt', 'Beim Anzeigen dieser Seite ist ein Fehler aufgetreten. Bitte lade die Seite neu.'); }
     ergebnis = { titel: 'Hinweis' };
   }
-  if (nr !== laufNr) return;
+  if (nr !== laufNr) {
+    // Inzwischen wurde weitergeblättert: Die verspätete Ansicht räumt sofort wieder auf. War die neuere schon gezeichnet,
+    // hat die verspätete sie überschrieben – dann wird die aktuelle Adresse noch einmal gezeichnet.
+    if (ergebnis && ergebnis.aufraeumen) { try { ergebnis.aufraeumen(); } catch (e) { console.error(e); } }
+    if (fertigNr > nr) wechseln();
+    return;
+  }
+  fertigNr = nr;
   aktuell = ergebnis || {};
   const titel = (ergebnis && ergebnis.titel) || 'Krümelwerk';
   document.title = titel === 'Krümelwerk' ? 'Krümelwerk – Die Plätzchen-Werkstatt' : `${titel} · Krümelwerk`;
   for (const a of document.querySelectorAll('.hauptnav a')) {
     if (treffer && a.dataset.nav === treffer.route.nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
-  // Scrollposition: beim Zurückgehen wiederherstellen, sonst nach oben. Fokus auf die Überschrift, damit Screenreader wissen, wo sie sind.
-  const zurueck = perVerlauf && scroll.has(adresse);
+  // Scrollposition: beim Zurück- und Vorblättern wiederherstellen, sonst nach oben – auch nach einem Klick auf einen Link.
+  // Fokus auf die Überschrift, damit Screenreader wissen, wo sie sind.
+  const zurueck = perVerlauf && !perKlick && scroll.has(adresse);
   window.scrollTo(0, zurueck ? scroll.get(adresse) : 0);
   if (letzteAdresse != null) {
     const h = ort.querySelector('h1');
@@ -109,6 +127,10 @@ async function wechseln() {
 export function starten() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.addEventListener('popstate', () => { perVerlauf = true; });
+  window.addEventListener('click', (e) => {
+    const a = !e.defaultPrevented && e.target instanceof Element ? e.target.closest('a[href]') : null;
+    if (a && (a.getAttribute('href') || '').startsWith('#')) klickZeit = performance.now();
+  });
   window.addEventListener('hashchange', wechseln);
   return wechseln();
 }
@@ -116,6 +138,7 @@ export function starten() {
 /** Zu einer Ansicht gehen: gehe('rezept/zimtsterne') */
 export function gehe(pfad, { ersetzen = false } = {}) {
   const ziel = '#/' + pfad.replace(/^#?\/?/, '');
+  klickZeit = performance.now();
   if (ersetzen) { history.replaceState(null, '', ziel); wechseln(); } else if (location.hash === ziel) wechseln(); else location.hash = ziel;
 }
 export const neuZeichnen = () => wechseln();

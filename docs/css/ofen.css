@@ -7,9 +7,9 @@
 .of-kopf { display: grid; gap: var(--s3); margin-bottom: var(--s5); }
 .of-kopf h1, .of-kopf .vorzeile { margin: 0; }
 .of-einleitung { max-width: 46rem; margin: 0; font-size: 1.06rem; color: var(--tinte-2); }
-.of-sprung { display: flex; gap: var(--s2); overflow-x: auto; padding: 4px; margin: 0 -4px; scrollbar-width: none; }
-.of-sprung::-webkit-scrollbar { display: none; }
-.of-sprung .chip { flex: none; min-height: var(--ziel); }
+/* Sprungchips brechen um – auf dem Handy liefen sie sonst unsichtbar seitlich aus dem Bild */
+.of-sprung { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.of-sprung .chip { min-height: var(--ziel); }
 .of-sprung .icon { color: var(--gold-tief); }
 
 .of-raster { display: grid; gap: var(--s5); }
@@ -64,8 +64,8 @@
 .of-v-knoepfe { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .of-v { min-height: var(--ziel); text-align: left; }
 .of-v .icon { color: var(--gold-tief); }
-.of-v[disabled] { cursor: default; border-style: dashed; color: var(--tinte-2); }
-.of-v[disabled] .icon { color: var(--ok); }
+.of-v[aria-disabled="true"] { cursor: default; border-style: dashed; color: var(--tinte-2); }
+.of-v[aria-disabled="true"] .icon { color: var(--ok); }
 .of-v-leer { display: flex; gap: var(--s2); align-items: flex-start; margin: 0; }
 .of-v-leer .icon { color: var(--gold-tief); margin-top: .1rem; }
 
@@ -97,8 +97,8 @@
 .of-strom { max-width: 9rem; }
 .of-beispiel { display: flex; gap: .55rem; align-items: flex-start; margin: 0; padding: var(--s3); border-radius: var(--r-m); background: var(--flaeche-2); border: 1px solid var(--linie); }
 .of-beispiel .icon { color: var(--zimt); margin-top: .1rem; }
-.zaehler button[disabled] { opacity: .4; cursor: not-allowed; background: none; }
-.zaehler input[disabled] { color: var(--tinte-3); }
+.of-mein .zaehler button[disabled] { opacity: .4; cursor: not-allowed; background: none; }
+.of-mein .zaehler input[disabled] { color: var(--tinte-3); }
 .of-umrechnen { padding: var(--s4); border-radius: var(--r-m); background: var(--flaeche-2); border: 1px solid var(--linie); }
 .of-umrechnen .of-unter { margin-top: 0; }
 .of-umrechnen output { color: var(--tinte-2); font-weight: 650; margin-left: .3rem; }
@@ -193,8 +193,6 @@
 
 .of-k-reiter { margin: var(--s5) 0 var(--s4); }
 .of-k-reiter button { display: inline-flex; align-items: center; gap: .45em; }
-.of-pfeil-hoch { transform: rotate(-90deg); }
-.of-pfeil-runter { transform: rotate(90deg); }
 .of-k-panel:focus-visible { outline: 3px solid var(--fokus); outline-offset: 4px; }
 
 .of-k-start { display: grid; justify-items: start; gap: var(--s3); max-width: 42rem; }

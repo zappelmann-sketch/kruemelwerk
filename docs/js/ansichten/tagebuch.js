@@ -7,7 +7,7 @@ import { REZEPTE, REZEPT } from '../daten/rezepte/index.js';
 import { LAENDER } from '../daten/begriffe.js';
 import { BILDER } from '../daten/bildnachweise.js';
 import { zahl } from '../rechnen/mengen.js';
-import { ordenStand, neuErreicht, bilanz, tagebuchLesen, sortieren, datumLesen, tagSchluessel } from '../rechnen/orden.js';
+import { ordenStand, neuErreicht, bilanz, tagebuchLesen, sortieren, datumLesen, tagSchluessel, rezeptVon } from '../rechnen/orden.js';
 import { figur, sagen } from '../teile/kruemel.js';
 
 const BALKEN = 8;                       // so viele Sorten zeigt das Diagramm; die Tabelle nennt alle
@@ -18,13 +18,13 @@ const datumLang = (d) => (d ? d.toLocaleDateString('de-DE', { weekday: 'long', d
 const datumKurz = (d) => (d ? d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }) : 'ohne Datum');
 const monatText = (d) => (d ? d.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' }) : 'Ohne Datum');
 const sterneText = (n) => (n ? `${n} von 5 ${n === 1 ? 'Stern' : 'Sternen'}` : 'keine Wertung');
-const nameVon = (id) => (REZEPT[id] ? REZEPT[id].name : 'Rezept nicht mehr vorhanden');
+const nameVon = (id) => (rezeptVon(id) ? rezeptVon(id).name : 'Rezept nicht mehr vorhanden');
 const sprache = (r) => (r && LAENDER[r.land] && LAENDER[r.land].sprache !== 'de' ? LAENDER[r.land].sprache : null);
 const rezeptLink = (id) => {
-  const r = REZEPT[id];
+  const r = rezeptVon(id);
   if (!r) return html`<span class="tb-fehlt">Rezept nicht mehr vorhanden</span>`;
   const l = sprache(r);
-  return html`<a href="#/rezept/${r.id}"${l ? html` lang="${l}"` : ''}>${r.name}</a>`;
+  return html`<a class="tippbar" href="#/rezept/${r.id}"${l ? html` lang="${l}"` : ''}>${r.name}</a>`;
 };
 
 // ───────── Bilanz ─────────
@@ -44,7 +44,7 @@ function bilanzHtml(b) {
     ${b.jeSorte.length ? html`<figure class="tb-diagramm" aria-labelledby="tb-dia-titel">
       <figcaption class="tb-dia-titel" id="tb-dia-titel">Stück je Sorte${rest.length ? html` <span class="leise">(die ${BALKEN} meistgebackenen)</span>` : ''}</figcaption>
       <div class="tb-balken" aria-hidden="true">${top.map((s) => html`<div class="tb-balken-zeile">
-        <span class="tb-balken-name"${sprache(REZEPT[s.rezept]) ? html` lang="${sprache(REZEPT[s.rezept])}"` : ''}>${nameVon(s.rezept)}</span>
+        <span class="tb-balken-name"${sprache(rezeptVon(s.rezept)) ? html` lang="${sprache(rezeptVon(s.rezept))}"` : ''}>${nameVon(s.rezept)}</span>
         <span class="tb-balken-spur"><i style="width:${Math.max(1.5, (s.stueck / hoechst) * 100).toFixed(1)}%"></i></span>
         <span class="tb-balken-zahl zahl">${zahl(s.stueck)}</span></div>`)}</div>
       ${rest.length ? html`<p class="klein leise tb-dia-rest" aria-hidden="true">Dazu ${rest.length === 1 ? 'eine weitere Sorte' : `${rest.length} weitere Sorten`} mit zusammen ${zahl(rest.reduce((n, s) => n + s.stueck, 0))} Stück.</p>` : ''}
@@ -71,7 +71,7 @@ function sterneHtml(e, name) {
 }
 
 function eintragHtml(e) {
-  const r = REZEPT[e.rezept];
+  const r = rezeptVon(e.rezept);
   const name = nameVon(e.rezept);
   const i = e.index;
   const iso = e.datum ? tagSchluessel(e.datum) : '';
@@ -94,7 +94,7 @@ function eintragHtml(e) {
         </div>
         <p class="tb-nur-druck tb-druck-notiz" data-druck="${i}"${e.notiz.trim() ? '' : html` hidden`}>Notiz: ${e.notiz}</p>
         <div class="tb-knoepfe nicht-drucken">
-          ${r ? html`<a class="knopf knopf--klein" href="#/rezept/${r.id}?stueck=${Math.max(1, e.stueck || r.ergibt.stueck)}">${icon('verlauf')} Nochmal backen<span class="nur-vorlesen">: ${name}, ${zahl(Math.max(1, e.stueck || r.ergibt.stueck))} Stück</span></a>` : ''}
+          ${r ? html`<a class="knopf knopf--klein" href="#/rezept/${r.id}?stueck=${Math.max(1, e.stueck || r.ergibt.stueck)}">${icon('verlauf')} Noch einmal backen<span class="nur-vorlesen">: ${name}, ${zahl(Math.max(1, e.stueck || r.ergibt.stueck))} Stück</span></a>` : ''}
           <button type="button" class="knopf knopf--klein knopf--leise tb-weg" data-weg="${i}" aria-label="Löschen: ${name} vom ${datumKurz(e.datum)}">${icon('muell')} Löschen</button>
         </div>
       </div>
@@ -142,7 +142,7 @@ function ordenHtml(stand, heute) {
           <p>${versteckt ? html`<span class="tb-wink">Ein Wink:</span> ${o.wink}` : o.text}</p>
           ${o.erreicht
             ? html`<p class="tb-orden-stand tb-orden-stand--da">${icon('haken')} Erreicht${seit ? ` am ${datumKurz(seit)}` : ''}</p>`
-            : html`<p class="tb-orden-stand">${soll > 1 ? html`Noch offen · <span class="zahl">${zahl(ist)} von ${zahl(soll)}</span>` : 'Noch offen'}</p>
+            : html`<p class="tb-orden-stand tb-orden-stand--offen">${soll > 1 ? html`Noch offen · <span class="tb-orden-wert zahl">${zahl(ist)} von ${zahl(soll)}</span>` : 'Noch offen'}</p>
               ${soll > 1 ? html`<div class="fortschritt tb-fortschritt" aria-hidden="true"><i style="--wert:${((ist / soll) * 100).toFixed(1)}%"></i></div>` : ''}`}
         </div>
       </li>`;

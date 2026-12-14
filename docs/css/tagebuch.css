@@ -98,6 +98,9 @@
 .tb-orden-stand { display: flex; align-items: center; gap: .35rem; font-size: .84rem !important; font-weight: 650; }
 .tb-orden-stand .icon { width: 1.1rem; height: 1.1rem; stroke-width: 2.4; }
 .tb-orden-stand--da { color: var(--ok) !important; }
+/* Fortschritt als ein Satz: „Noch offen · 160 von 1.000“ – bricht höchstens vor der Zahl um, nie mitten in ihr */
+.tb-orden-stand--offen { display: block; }
+.tb-orden-wert { white-space: nowrap; }
 .tb-fortschritt { height: .5rem; margin-top: .1rem; }
 .tb-neu .icon { width: 1em; height: 1em; }
 @media (prefers-reduced-motion: no-preference) {

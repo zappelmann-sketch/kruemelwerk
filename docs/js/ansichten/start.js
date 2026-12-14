@@ -4,7 +4,7 @@ import { lesen, setzen, aendern, abonnieren } from '../kern/speicher.js';
 import { REZEPTE } from '../daten/rezepte/index.js';
 import { BILDER } from '../daten/bildnachweise.js';
 import { KATEGORIEN, LAENDER, SCHWIERIGKEIT } from '../daten/begriffe.js';
-import { kennzahlen, glaetten } from '../rechnen/kennzahlen.js';
+import { kennzahlen, glaetten, passtZuSuche } from '../rechnen/kennzahlen.js';
 import { bewerten, STUFEN } from '../rechnen/eignung.js';
 import { dauer, zahl } from '../rechnen/mengen.js';
 
@@ -92,7 +92,7 @@ function auswahl() {
     if (filter.art && !ARTEN[filter.art][1](r, k)) return false;
     if (filter.favoriten && !favoriten.includes(r.id)) return false;
     if (filter.passend && profil.aktiv.length && ['nein'].includes(bewerten(r, profil).stufe)) return false;
-    if (worte.length) { const t = glaetten(k.suchtext + ' ' + LAENDER[r.land].name + ' ' + KATEGORIEN[r.kategorie].lang); if (!worte.every((w) => t.includes(w))) return false; }
+    if (worte.length && !passtZuSuche(k.suchtext + ' ' + LAENDER[r.land].name + ' ' + KATEGORIEN[r.kategorie].lang, worte)) return false;
     return true;
   });
   const s = SORTIERUNG[filter.sortierung][1];

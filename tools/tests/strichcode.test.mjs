@@ -2,7 +2,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  pruefziffer, gueltig, normalisieren, muster, pixelzeile, bildAusZeile, laeufe, zeileLesen, lesen,
+  pruefziffer, gueltig, normalisieren, upcE, muster, pixelzeile, bildAusZeile, laeufe, zeileLesen, lesen,
   allergeneAusTags, mengeLesen, produktAuswerten, zutatZumCode, zutatVorschlaege, preiseAuswerten, grundpreis,
 } from '../../docs/js/rechnen/strichcode.js';
 import { PREISE } from '../../docs/js/daten/preise.js';
@@ -233,6 +233,57 @@ describe('Produktdaten', () => {
     assert.deepEqual(p[0], { preis: 0.99, waehrung: 'EUR', datum: '2026-12-09', ort: 'Markt B', je: 'Stück' });
     assert.equal(p[1].ort, 'Markt A, Musterstadt');
     assert.deepEqual(preiseAuswerten(null), []);
+  });
+  test('Open Food Facts: Felder vom falschen Typ bringen die Auswertung nicht zum Absturz', () => {
+    const p = produktAuswerten({ status: 1, code: 4061458229326, product: {
+      product_name: 12345, quantity: 250, nutriscore_grade: ['a'], brands: { x: 1 }, product_quantity: '250 g', product_quantity_unit: 'g',
+      allergens_tags: 'en:milk', traces_tags: [null, 'en:nuts'], labels_tags: [{}], categories_tags: [1, 'en:butters'],
+    } });
+    assert.equal(p.name, '12345');
+    assert.equal(p.mengeText, '250');
+    assert.equal(p.nutriscore, null);
+    assert.equal(p.marke, null);
+    assert.equal(p.code, '4061458229326');
+    assert.deepEqual(p.allergene, []);
+    assert.deepEqual(p.spuren, ['nuss']);
+    assert.deepEqual(p.kategorien, ['en:butters']);
+    assert.ok(p.menge === null || Number.isFinite(p.menge.wert), '„250 g“ in product_quantity darf nicht als NaN durchrutschen');
+    const q = produktAuswerten({ status: 1, product: { product_quantity: '250 g', product_quantity_unit: 'g', quantity: '250 g' } });
+    assert.deepEqual(q.menge, { wert: 250, einheit: 'g' }, 'dann zählt die Angabe in quantity');
+    assert.equal(produktAuswerten({ status: 1, product: 'kaputt' }), null);
+  });
+  test('Open Food Facts: lange Texte werden gekürzt, unsinnige Mengen verworfen', () => {
+    const p = produktAuswerten({ status: 1, product: { product_name: 'Mehl '.repeat(200), brands: 'B'.repeat(500), product_quantity: -5, product_quantity_unit: 'g', quantity: '1 kg' } });
+    assert.ok(p.name.length <= 120);
+    assert.ok(p.marke.length <= 60);
+    assert.deepEqual(p.menge, { wert: 1000, einheit: 'g' });
+  });
+  test('Mengen mit Tausenderpunkt', () => {
+    assert.deepEqual(mengeLesen('1.000 g'), { wert: 1000, einheit: 'g' });
+    assert.deepEqual(mengeLesen('1.500 ml'), { wert: 1500, einheit: 'ml' });
+    assert.deepEqual(mengeLesen('1,5 kg'), { wert: 1500, einheit: 'g' });
+    assert.deepEqual(mengeLesen('0,5 l'), { wert: 500, einheit: 'ml' });
+    assert.deepEqual(mengeLesen('0,125 g'), { wert: 0.125, einheit: 'g' });
+  });
+  test('Open Prices: kaputte Einträge fallen weg', () => {
+    const p = preiseAuswerten({ items: [null, 'x', { price: 1e9 }, { price: 1.29, currency: { x: 1 } }, { price: 0.99, currency: 'EUR', date: 12345, location: { osm_name: 'M'.repeat(300) } }, { price: 1.09 }] });
+    assert.equal(p.length, 2);
+    assert.equal(p.find((x) => x.preis === 0.99).datum, null);
+    assert.ok(p.find((x) => x.preis === 0.99).ort.length <= 60);
+    assert.equal(p.find((x) => x.preis === 1.09).waehrung, 'EUR');
+  });
+  test('UPC-E: Prüfziffer gehört zur ausgeschriebenen UPC-A-Form', () => {
+    assert.equal(gueltig('04252614'), false, 'als EAN-8 gelesen fällt ein UPC-E fast immer durch');
+    assert.equal(upcE('04252614'), '0042100005264');
+    assert.equal(gueltig(upcE('04252614')), true);
+    // Alle vier Bildungsregeln (letzte Datenziffer 0–2, 3, 4, 5–9)
+    for (const [kurz, lang] of [['01234505', '0012000003455'], ['01234531', '0012300000451'], ['01234542', '0012340000052'], ['01234565', '0012345000065']]) {
+      const ohne = lang.slice(0, -1);
+      assert.equal(upcE(kurz.slice(0, -1) + String(pruefziffer(ohne))), ohne + String(pruefziffer(ohne)), kurz);
+    }
+    assert.equal(upcE('04252615'), null, 'falsche Prüfziffer');
+    assert.equal(upcE('24252614'), null, 'Zahlensystem muss 0 oder 1 sein');
+    assert.equal(upcE('1234'), null);
   });
   test('Grundpreis je kg bzw. Stück', () => {
     assert.equal(grundpreis(0.99, 250, 'g'), 3.96);

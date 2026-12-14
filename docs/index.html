@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Die Seite lädt nur eigene Dateien. Verbindungen nach außen sind auf die vier Dienste beschränkt, denen man in der App einzeln zustimmen kann. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://photon.komoot.io https://overpass-api.de https://world.openfoodfacts.org https://prices.openfoodfacts.org; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
 <title>Krümelwerk – Die Plätzchen-Werkstatt</title>
 <meta name="description" content="36 Weihnachtsplätzchen aus 13 Ländern: auf jede Stückzahl umgerechnet, mit Einkaufsliste, Preisen, Backwecker, Vorlesen, Gesundheitsfiltern und Schritt-für-Schritt-Backmodus. Läuft direkt im Browser.">
 <meta name="theme-color" content="#14503f">
@@ -75,7 +78,7 @@
   <div class="huelle fuss-innen">
     <div class="fuss-marke">
       <svg class="logo-zeichen" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#kw-zeichen"/></svg>
-      <p><strong>Krümelwerk</strong> – die Plätzchen-Werkstatt.<br><span class="leise">Ein Beitrag zum Ship It Adventure 2026. Ohne Konto, ohne Werbung, ohne Tracking.</span></p>
+      <p><strong>Krümelwerk</strong> – die Plätzchen-Werkstatt.<br><span class="leise">Ein Beitrag zum Ship It Adventure 2026. Ohne Konto, ohne Werbung, ohne Tracking.</span><br><span class="leise klein" id="fuss-stand"></span></p>
     </div>
     <nav aria-label="Rechtliches und Hilfe">
       <ul role="list" class="fuss-links">

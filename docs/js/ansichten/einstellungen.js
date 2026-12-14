@@ -4,14 +4,14 @@
 import { html, icon, an, $, $$, ansagen, melden, fragen, entprellen, bewegungErlaubt, stil } from '../kern/dom.js';
 import { lesen, setzen, abonnieren, STANDARD, exportieren, importieren, allesLoeschen, speicherVerfuegbar } from '../kern/speicher.js';
 import { themaErmitteln } from '../kern/einstellungen.js';
-import { DIENSTE, erlauben, einwilligen } from '../kern/extern.js';
+import { DIENSTE, erlauben, erlaubt, einwilligen } from '../kern/extern.js';
 import { WECKTOENE, tonProbe } from '../teile/wecker.js';
 import * as vorlesen from '../teile/vorlesen.js';
 import { figur } from '../teile/kruemel.js';
 import { REZEPTE } from '../daten/rezepte/index.js';
+import { APP } from '../daten/app.js';
 import { zahl } from '../rechnen/mengen.js';
 
-const STAND = 'Dezember 2026';
 const istObjekt = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 const kopie = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
 const holen = (o, pfad) => pfad.split('.').reduce((a, k) => (a == null ? undefined : a[k]), o);
@@ -22,10 +22,11 @@ const idVon = (pfad) => `es-${pfad.replace(/\./g, '-')}`;
 const glatt = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
 const komma = (w, stellen = 1) => (Math.round(w * 10 ** stellen) / 10 ** stellen).toFixed(stellen).replace('.', ',');
 const ERKENNUNG = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+const STIMME_AUTO = 'Stimme des Geräts (automatisch)';
 const MEDIEN = ['(prefers-color-scheme: dark)', '(prefers-contrast: more)', '(prefers-reduced-motion: reduce)'].map((m) => window.matchMedia(m));
 
 const GRUPPEN = [
-  { id: 'darstellung', name: 'Darstellung', icon: 'kontrast' },
+  { id: 'darstellung', name: 'Darstellung und Bedienung', icon: 'kontrast' },
   { id: 'ton', name: 'Ton und Wecker', icon: 'wecker' },
   { id: 'vorlesen', name: 'Vorlesen und Sprache', icon: 'laut' },
   { id: 'kueche', name: 'Küche', icon: 'ofen' },
@@ -74,6 +75,7 @@ const REGLER = {
 
 const SCHALTER = {
   grosseKnoepfe: { name: 'Große Knöpfe', text: 'Alle Knöpfe und Felder werden größer – leichter zu treffen, auch mit Teig an den Fingern.', an: 'Große Knöpfe sind an.', aus: 'Große Knöpfe sind aus.' },
+  kuerzel: { name: 'Tastenkürzel', text: 'Einzelne Tasten als Abkürzung: ? öffnet die Hilfe, / springt zur Rezeptsuche, g und danach r, p, e, o oder f wechselt die Seite; im Backmodus V zum Vorlesen und W für den Wecker. Abschalten, wenn du mit Sprachsteuerung arbeitest oder die Kürzel dich stören. Tab, Enter, Esc und die Pfeiltasten funktionieren immer.', an: 'Tastenkürzel sind an.', aus: 'Tastenkürzel sind aus. Tab, Enter, Esc und die Pfeiltasten funktionieren weiter.' },
   vorspann: { name: 'Vorspann beim Start zeigen', text: 'Der kurze Auftakt mit dem Zimtstern läuft einmal je Sitzung – nur, wenn Bewegung erlaubt ist.', an: 'Der Vorspann läuft wieder beim Start.', aus: 'Kein Vorspann mehr beim Start.' },
   ton: { name: 'Töne abspielen', text: 'Weckerklingeln, Ticken und Probetöne.', an: 'Töne sind an.', aus: 'Töne sind aus. Ein Wecker zeigt sich dann nur noch im Bild und vibriert, wenn das Gerät es kann.' },
   ticken: { name: 'Leises Ticken', text: 'Tickt jede Sekunde, solange ein Wecker läuft.', an: 'Ticken ist an.', aus: 'Ticken ist aus.' },
@@ -139,14 +141,15 @@ const heuteText = () => { const d = new Date(); return `${d.getFullYear()}-${Str
 
 // ───────── Bausteine der Seite ─────────
 
-function schalterHtml(pfad, { zusatz = '', such = '' } = {}) {
+/** nachher: html`` unter dem Schalter, außerhalb des Labels (etwa ein Link) */
+function schalterHtml(pfad, { zusatz = '', such = '', nachher = '' } = {}) {
   const s = SCHALTER[pfad], id = idVon(pfad);
   const beschreibung = [`${id}-t`, zusatz ? `${id}-z` : ''].filter(Boolean).join(' ');
   return html`<div class="es-zeile" data-such="${glatt(`${s.name} ${s.text} ${zusatz} ${such}`)}">
     <label class="schalter es-schalter" for="${id}">
       <span class="schalter-text"><span class="es-name" id="${id}-n">${s.name}</span><small id="${id}-t">${s.text}</small>${zusatz ? html`<small class="es-zusatz" id="${id}-z">${icon('info')} ${zusatz}</small>` : ''}</span>
       <input type="checkbox" role="switch" id="${id}" data-schalter="${pfad}" aria-labelledby="${id}-n" aria-describedby="${beschreibung}"${einst(pfad) ? html` checked` : ''}>
-    </label></div>`;
+    </label>${nachher}</div>`;
 }
 
 function wahlHtml(pfad, { text = '', klasse = '', option = null, vor = '', such = '' } = {}) {
@@ -199,6 +202,7 @@ function darstellungHtml() {
     ${wahlHtml('schrift', { klasse: 'es-wahl--karten es-wahl--schrift', option: probe, text: 'Atkinson Hyperlegible wurde für Menschen mit Sehschwäche entwickelt: Buchstaben wie I, l und 1 sind klar zu unterscheiden.', such: 'schriftart lesbarkeit legasthenie sehschwaeche' })}
     ${reglerHtml('schriftgroesse', { knoepfe: true, text: 'Wirkt sofort auf die ganze App. Bei 160 % passt immer noch alles aufs Handy.', such: 'gross klein text zoom lupe' })}
     ${schalterHtml('grosseKnoepfe', { such: 'tasten zielgroesse motorik finger' })}
+    ${schalterHtml('kuerzel', { such: 'tastatur tastenkombination abkuerzung shortcut hotkey sprachsteuerung spracheingabe bedienung fragezeichen schraegstrich', nachher: html`<p class="es-hilfe es-mehr"><a href="#/hilfe">Alle Tastenkürzel in der Hilfe</a></p>` })}
     ${wahlHtml('bewegung', { text: 'Bewegung heißt: sanfte Übergänge, der Vorspann, Konfetti und Puderzucker. Wem davon schwindlig wird, stellt auf „Wenig Bewegung“ – alles funktioniert genauso.', such: 'animation schwindel reduzieren' })}
     ${schalterHtml('vorspann', { such: 'intro start animation zimtstern' })}`;
 }
@@ -220,10 +224,10 @@ function vorlesenHtml() {
   const sprachZusatz = ERKENNUNG ? DIENSTE.sprache.wozu : 'Dieser Browser bringt keine Spracherkennung mit – deshalb bleibt der Schalter aus. In Edge, Chrome und Safari gibt es sie.';
   return html`
     ${geht ? '' : html`<div class="hinweis hinweis--achtung es-zeile" data-such="vorlesen stimme">${icon('warnung')}<div><p><strong>Vorlesen geht in diesem Browser nicht.</strong> Er bringt keine Sprachausgabe mit. Die Einstellungen hier gelten, sobald du Krümelwerk in einem Browser öffnest, der vorlesen kann.</p></div></div>`}
-    <div class="es-zeile" data-such="${glatt('stimme vorlesen sprache sprecher deutsch voice online')}">
+    <div class="es-zeile" data-such="${glatt('stimme vorlesen sprache sprecher deutsch voice online server automatisch geraet')}">
       <label class="es-name" for="es-stimme">Stimme</label>
-      <p class="es-hilfe" id="es-stimme-t">Die Stimmen bringt dein Gerät mit – welche es gibt, hängt von Betriebssystem und Browser ab.</p>
-      <select class="auswahl es-stimme" id="es-stimme" aria-describedby="es-stimme-t es-stimme-z"${geht ? '' : html` disabled`}><option value="">Standardstimme des Geräts</option></select>
+      <p class="es-hilfe" id="es-stimme-t">Ohne eigene Wahl liest immer eine Stimme deines Geräts – dabei verlässt kein Text das Gerät. Eine Online-Stimme rechnet der Hersteller deines Browsers auf seinen Servern; dafür geht der vorgelesene Text dorthin, und Krümelwerk fragt vorher um Erlaubnis.</p>
+      <select class="auswahl es-stimme" id="es-stimme" aria-describedby="es-stimme-t es-stimme-z"${geht ? '' : html` disabled`}><option value="">${STIMME_AUTO}</option></select>
       <p class="es-hilfe es-stimme-zusatz" id="es-stimme-z">${geht ? 'Stimmen werden geladen …' : ''}</p>
     </div>
     ${reglerHtml('vorlesen.tempo', { such: 'geschwindigkeit schnell langsam vorlesen' })}
@@ -283,7 +287,7 @@ function diensteHtml() {
       <div class="es-anbieter" id="es-ext-${g}-a"><p class="es-anbieter-titel">Dann geht eine Anfrage an:</p>
         <ul>${d.anbieter.map((a) => html`<li><strong>${a.name}</strong> – ${a.zweck} <span class="leise">(${a.ort})</span></li>`)}</ul></div>
     </div>`)}
-    <p class="es-zeile es-fuss klein leise" data-such="${glatt('ip adresse server datenschutz')}">Bei jeder Anfrage erfährt der Anbieter technisch bedingt deine IP-Adresse. Krümelwerk selbst speichert nichts auf einem Server. Vorgabe ist bei allen drei: aus.</p>`;
+    <p class="es-zeile es-fuss klein leise" data-such="${glatt('ip adresse server datenschutz')}">Bei jeder Anfrage erfährt der Anbieter technisch bedingt deine IP-Adresse. Krümelwerk selbst speichert nichts auf einem Server. Vorgabe ist bei allen ${['', '', 'zwei', 'drei', 'vier', 'fünf', 'sechs'][Object.keys(DIENSTE).length] || Object.keys(DIENSTE).length}: aus.</p>`;
 }
 
 function datenHtml() {
@@ -320,7 +324,7 @@ function datenHtml() {
 function ueberHtml() {
   const links = [['hilfe', 'Hilfe und Tastenkürzel'], ['barrierefreiheit', 'Erklärung zur Barrierefreiheit'], ['datenschutz', 'Datenschutzerklärung'], ['impressum', 'Impressum'], ['bildnachweise', 'Bildnachweise']];
   return html`<div class="es-zeile" data-such="${glatt('version stand hilfe barrierefreiheit datenschutz impressum bildnachweise rechtliches')}">
-    <p><strong>Krümelwerk – die Plätzchen-Werkstatt</strong><br><span class="leise">Stand ${STAND} · ${REZEPTE.length} Rezepte · Datenformat Version ${STANDARD.v}</span></p>
+    <p><strong>${APP.name} – ${APP.unterzeile}</strong><br><span class="leise">Version ${APP.version} · Stand ${APP.standText} · ${REZEPTE.length} Rezepte</span></p>
     <ul class="es-links" role="list">${links.map(([pfad, name]) => html`<li><a href="#/${pfad}">${name}</a></li>`)}</ul>
   </div>`;
 }
@@ -411,11 +415,15 @@ export async function zeigen(ort, { frage = {} } = {}) {
   function stimmenZeigen(liste) {
     if (!vorlesen.verfuegbar()) return;
     stimmenListe = liste;
-    stimme.innerHTML = html`<option value="">Standardstimme des Geräts</option>${liste.map((s) => html`<option value="${s.name}">${s.name}${s.localService ? '' : ' (online)'}</option>`)}`;
+    const lokal = liste.filter((s) => !vorlesen.istOnline(s)), online = liste.filter((s) => vorlesen.istOnline(s));
+    stimme.innerHTML = html`<option value="">${STIMME_AUTO}</option>
+      ${lokal.length ? html`<optgroup label="Auf diesem Gerät">${lokal.map((s) => html`<option value="${s.name}">${s.name}</option>`)}</optgroup>` : ''}
+      ${online.length ? html`<optgroup label="Online – der Text geht an den Browser-Hersteller">${online.map((s) => html`<option value="${s.name}">${s.name} (online)</option>`)}</optgroup>` : ''}`;
     stimmeWaehlen();
     const zusatz = $('#es-stimme-z', ort);
     if (!liste.length) zusatz.textContent = 'Auf diesem Gerät ist keine deutsche Stimme installiert. Vorgelesen wird dann mit der Standardstimme – oft mit fremdem Akzent. Deutsche Stimmen lassen sich in den Sprach- oder Bedienungshilfe-Einstellungen des Geräts nachinstallieren.';
-    else zusatz.textContent = `${liste.length === 1 ? 'Eine deutsche Stimme' : `${liste.length} deutsche Stimmen`} gefunden.${liste.some((s) => !s.localService) ? ' Stimmen mit dem Zusatz „online“ rechnet der Hersteller deines Browsers auf seinen Servern – dafür geht der vorgelesene Text dorthin. Alle anderen laufen auf deinem Gerät.' : ' Sie laufen alle auf deinem Gerät.'}`;
+    else if (!lokal.length) zusatz.textContent = `Dieses Gerät bringt nur ${online.length === 1 ? 'eine Online-Stimme' : 'Online-Stimmen'} mit. Bevor Krümelwerk damit vorliest, fragt es, ob der Text dafür an den Hersteller deines Browsers gehen darf.`;
+    else zusatz.textContent = `${lokal.length === 1 ? 'Eine deutsche Stimme' : `${lokal.length} deutsche Stimmen`} auf diesem Gerät${online.length ? `, dazu ${online.length === 1 ? 'eine Online-Stimme' : `${online.length} Online-Stimmen`} (mit dem Zusatz „online“)` : ''}.`;
   }
   const stimmenNeu = () => stimmenZeigen(vorlesen.stimmen('de'));
   if (vorlesen.verfuegbar()) {
@@ -497,20 +505,29 @@ export async function zeigen(ort, { frage = {} } = {}) {
     fehlerZeigen('');
     if (!f) return;
     const nichtsVeraendert = ' Es wurde nichts verändert.';
-    if (f.size > 5 * 1024 * 1024) return fehlerZeigen(`Diese Datei ist viel zu groß für eine Krümelwerk-Sicherung.${nichtsVeraendert}`);
-    let o;
-    try { o = JSON.parse(await f.text()); } catch { return fehlerZeigen(`„${f.name}“ lässt sich nicht lesen – die Datei ist beschädigt oder keine Krümelwerk-Sicherung.${nichtsVeraendert}`); }
-    if (!istObjekt(o) || o.app !== 'kruemelwerk' || !istObjekt(o.daten)) return fehlerZeigen(`„${f.name}“ ist keine Krümelwerk-Sicherung.${nichtsVeraendert}`);
+    // Was nicht passt, erklärt importieren() selbst (fehler.message) – ohne dass sich etwas ändert. Vorab wird nur geprüft,
+    // ob sich die Rückfrage lohnt; riesige Dateien liest die App gar nicht erst ein.
+    const text = f.size > 20 * 1024 * 1024 ? null : await f.text().catch(() => null);
+    if (text === null) return fehlerZeigen(`„${f.name}“ lässt sich nicht lesen oder ist viel zu groß für eine Krümelwerk-Sicherung.${nichtsVeraendert}`);
+    let o = null;
+    try { o = JSON.parse(text); } catch { /* importieren() erklärt den Fehler */ }
+    if (!istObjekt(o) || o.app !== 'kruemelwerk' || !istObjekt(o.daten) || Number(o.daten.v) > STANDARD.v || text.length > 4000000) {
+      try { importieren(text); } catch (fehler) { return fehlerZeigen(`${fehler.message}${nichtsVeraendert}`); }
+      melden('Sicherung eingespielt.');
+      return;
+    }
     const z = { n: 0 };
     const daten = bereinigen(STANDARD, o.daten, '', z);
+    // Wecker aus der Sicherung sind längst abgelaufen und würden sofort klingeln – die laufenden Wecker bleiben, wie sie sind
+    daten.wecker = kopie(lesen('wecker')) || [];
     const vom = datumText(o.exportiert);
     const ja = await fragen({
       titel: 'Sicherung einspielen?',
-      text: `Die Sicherung${vom ? ` vom ${vom}` : ''} ersetzt alles, was jetzt in diesem Browser gespeichert ist: Einstellungen, Backplan, Einkaufsliste, Preise, Tagebuch, Orden und Familie. Was du seitdem geändert hast, geht verloren.`,
+      text: `Die Sicherung${vom ? ` vom ${vom}` : ''} ersetzt alles, was jetzt in diesem Browser gespeichert ist: Einstellungen, Backplan, Einkaufsliste, Preise, Tagebuch, Orden und Familie. Was du seitdem geändert hast, geht verloren. Laufende Wecker laufen weiter.`,
       ja: 'Sicherung einspielen', gefahr: true,
     });
     if (!ja) { ansagen('Abgebrochen. Es wurde nichts verändert.'); return; }
-    try { importieren(JSON.stringify({ app: 'kruemelwerk', daten })); } catch { return fehlerZeigen(`Die Sicherung ließ sich nicht einspielen.${nichtsVeraendert}`); }
+    try { importieren(JSON.stringify({ app: 'kruemelwerk', daten })); } catch (fehler) { return fehlerZeigen(`${fehler.message}${nichtsVeraendert}`); }
     melden(`Sicherung${vom ? ` vom ${vom}` : ''} eingespielt.${z.n ? ` ${z.n === 1 ? 'Eine Angabe war' : `${z.n} Angaben waren`} unbrauchbar und ${z.n === 1 ? 'steht' : 'stehen'} wieder auf dem Standardwert.` : ''}`);
   }
   async function zuruecksetzen(id) {
@@ -587,9 +604,18 @@ export async function zeigen(ort, { frage = {} } = {}) {
       tonProbe(b.dataset.probe);
       ansagen(`Probe: ${(WECKTOENE[b.dataset.probe] || {}).name || ''}.`);
     }),
-    an(ort, 'change', '#es-stimme', (ev, s) => {
-      setze('vorlesen.stimme', s.value);
-      ansagen(`Stimme: ${s.value ? s.options[s.selectedIndex].text : 'Standardstimme des Geräts'}.`);
+    an(ort, 'change', '#es-stimme', async (ev, s) => {
+      const name = s.value, text = s.value ? s.options[s.selectedIndex].text : STIMME_AUTO;
+      const gewaehlt = stimmenListe.find((x) => x.name === name);
+      // Eine Online-Stimme nur mit Zustimmung – bei „Nein“ springt die Auswahl zurück auf automatisch
+      if (gewaehlt && vorlesen.istOnline(gewaehlt) && !erlaubt('stimme') && !(await einwilligen('stimme'))) {
+        setze('vorlesen.stimme', '');
+        stimme.value = '';
+        ansagen(`Ohne Zustimmung keine Online-Stimme. Stimme: ${STIMME_AUTO}.`);
+        return;
+      }
+      setze('vorlesen.stimme', name);
+      ansagen(`Stimme: ${text}.`);
     }),
     an(ort, 'click', '[data-tun="sprechprobe"]', (ev, b) => {
       vorlesen.umschalten(['Hallo, ich bin Krümel. So klinge ich, wenn ich dir ein Rezept vorlese: 250 g Butter, 2 Eigelb und ½ TL Zimt.'], { knopf: b });
@@ -620,7 +646,13 @@ export async function zeigen(ort, { frage = {} } = {}) {
       const g = i.dataset.extern, d = DIENSTE[g];
       erlauben(g, i.checked);
       if (g === 'sprache' && !i.checked && einst('sprachbefehle')) setze('sprachbefehle', false);
-      ansagen(i.checked ? `${d.name}: Einwilligung erteilt.` : `${d.name}: Einwilligung zurückgenommen. An diese Dienste geht keine Anfrage mehr.`);
+      let extra = '';
+      if (g === 'stimme' && !i.checked) {
+        // Zustimmung zurückgenommen: Eine gewählte Online-Stimme darf nicht mehr lesen – zurück auf automatisch
+        const s = vorlesen.stimmen('de').find((x) => x.name === einst('vorlesen.stimme'));
+        if (s && vorlesen.istOnline(s)) { setze('vorlesen.stimme', ''); extra = ` Vorgelesen wird wieder mit der ${STIMME_AUTO}.`; }
+      }
+      ansagen(i.checked ? `${d.name}: Einwilligung erteilt.` : `${d.name}: Einwilligung zurückgenommen. An diese Dienste geht keine Anfrage mehr.${extra}`);
     }),
     an(ort, 'click', '[data-zu]', (ev, a) => { ev.preventDefault(); springen(a.dataset.zu); }),
     an(ort, 'input', '#es-such', entprellen((ev, i) => suchen(i.value), 140)),

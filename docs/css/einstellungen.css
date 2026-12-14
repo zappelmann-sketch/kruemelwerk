@@ -51,6 +51,8 @@ label.es-name { display: block; }
 .es-schalter:has(input:disabled) { cursor: not-allowed; }
 .es-zusatz { display: flex !important; gap: .4rem; align-items: flex-start; margin-top: .3rem; }
 .es-zusatz .icon { flex: none; width: 1.05rem; height: 1.05rem; margin-top: .12rem; color: var(--info); }
+.es-mehr { margin-top: .1rem; }
+.es-mehr a { display: inline-flex; align-items: center; min-height: var(--ziel); font-weight: 600; }
 
 /* Auswahl (Radiogruppen) */
 .es-wahl > legend { float: left; width: 100%; padding: 0; }

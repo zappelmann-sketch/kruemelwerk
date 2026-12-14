@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   entfernung, peilung, richtung, entfernungText, fussweg, runden, projizieren, entzerren, ringe,
   ostersonntag, feiertage, istFeiertag, oeffnungLesen, oeffnungStatus, oeffnungDeutsch, uhrText,
-  ketteZuordnen, anschrift, overpassAbfrage, maerkteAusOverpass, photonAuswerten, osmLink, routeLink,
+  ketteZuordnen, anschrift, overpassAbfrage, maerkteAusOverpass, overpassFehler, photonAuswerten, osmLink, routeLink,
 } from '../../docs/js/rechnen/geo.js';
 
 const nah = (a, b, d, text) => assert.ok(Math.abs(a - b) <= d, `${text || ''} ${a} ≉ ${b}`);
@@ -182,6 +182,48 @@ describe('Märkte', () => {
     assert.equal(t[1].text, 'Hauptstraße 5'); assert.equal(t[1].zusatz, '12345 Musterstadt');
     assert.equal(t[2].zusatz, 'Österreich');
     assert.deepEqual(photonAuswerten(undefined), []);
+  });
+  test('Kartenprojektion über die Datumsgrenze: der kürzere Weg zählt', () => {
+    // 179,995° Ost → −179,995° (also 179,995° West) sind gut 1 km nach Osten, nicht 358° nach Westen
+    const p = projizieren({ lat: -17, lon: 179.995 }, { lat: -17, lon: -179.995 }, 2000);
+    assert.equal(p.aussen, false);
+    nah(p.x, (entfernung({ lat: -17, lon: 179.995 }, { lat: -17, lon: -179.995 }) / 2000) * 100, 0.5);
+    nah(p.y, 0, 1e-9);
+    const w = projizieren({ lat: 0, lon: -179.999 }, { lat: 0, lon: 179.999 }, 1000);
+    assert.ok(w.x < 0 && !w.aussen, 'von −179,999° aus liegt 179,999° im Westen');
+  });
+  test('Overpass: kaputte Einträge fallen weg, Texte werden gekürzt', () => {
+    const ort = { lat: 50, lon: 10 };
+    const m = maerkteAusOverpass({ elements: [
+      null, 'quatsch', 42,
+      { type: 'node', id: 1, lat: 1000, lon: 10, tags: { name: 'außerhalb der Erde' } },
+      { type: 'node', id: 2, lat: 50.001, lon: 'zehn', tags: { name: 'Text statt Zahl' } },
+      { type: 'node', id: { x: 1 }, lat: 50.001, lon: 10, tags: { name: 'kaputte Kennung' } },
+      { type: '<script>', id: 3, lat: 50.002, lon: 10, tags: { name: 'x'.repeat(5000), opening_hours: { kaputt: true }, 'addr:street': ['a'] } },
+    ] }, ort);
+    assert.equal(m.length, 1);
+    assert.equal(m[0].osm.typ, 'node');
+    assert.equal(m[0].id, 'node-3');
+    assert.ok(m[0].name.length <= 80);
+    assert.equal(m[0].oeffnung, null);
+    assert.equal(m[0].adresse, null);
+  });
+  test('Overpass meldet einen Abbruch mit HTTP 200 – das ist ein Fehler, keine leere Gegend', () => {
+    assert.equal(overpassFehler({ version: 0.6, elements: [], remark: 'runtime error: Query timed out in "query" at line 1 after 21 seconds.' }), true);
+    assert.equal(overpassFehler({ elements: [], remark: 'runtime error: Query run out of memory using about 2048 MB of RAM.' }), true);
+    assert.equal(overpassFehler(null), true);
+    assert.equal(overpassFehler({ fehler: 'keine Liste' }), true);
+    assert.equal(overpassFehler({ version: 0.6, elements: [] }), false);
+    assert.equal(overpassFehler({ elements: [{ type: 'node', id: 1, lat: 50, lon: 10 }] }), false);
+  });
+  test('Photon: kaputte Treffer fallen weg, keine Ausnahme', () => {
+    assert.deepEqual(photonAuswerten({ features: { a: 1 } }), []);
+    assert.deepEqual(photonAuswerten({ features: 'abc' }), []);
+    const t = photonAuswerten({ features: [null, 7, { geometry: { coordinates: [200, 50] }, properties: { name: 'falsche Länge' } },
+      { geometry: { coordinates: [10, 50] }, properties: { name: 'y'.repeat(500), city: { x: 1 } } }] });
+    assert.equal(t.length, 1);
+    assert.ok(t[0].text.length <= 60);
+    assert.equal(t[0].zusatz, '');
   });
   test('Links zu OpenStreetMap', () => {
     const m = { osm: { typ: 'way', id: 7 }, lat: 50.01, lon: 10 };

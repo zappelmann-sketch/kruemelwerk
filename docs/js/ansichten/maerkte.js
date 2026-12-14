@@ -8,7 +8,7 @@ import { KETTEN } from '../daten/preise.js';
 import { geld } from '../rechnen/mengen.js';
 import {
   entfernungText, fussweg, runden, projizieren, entzerren, ringe, oeffnungStatus, oeffnungDeutsch,
-  overpassAbfrage, maerkteAusOverpass, photonAuswerten, osmLink, routeLink,
+  overpassAbfrage, overpassFehler, maerkteAusOverpass, photonAuswerten, osmLink, routeLink,
 } from '../rechnen/geo.js';
 
 const UMKREISE = [1000, 2000, 5000];
@@ -49,8 +49,18 @@ const FEHLER = {
   offline: { titel: 'Keine Internetverbindung', text: 'Ohne Netz kann die App keine Märkte suchen. Deine Einkaufsliste funktioniert trotzdem.', knopf: 'Erneut versuchen' },
   netz: { titel: 'Der Kartendienst ist nicht erreichbar', text: 'Vielleicht blockiert ein Werbeblocker oder Firmennetz die Verbindung. Versuch es später noch einmal.', knopf: 'Erneut versuchen' },
 };
+// Dieselben Fehlerbilder für die Ortssuche (Photon) – eigener Wortlaut, denn dort gibt es weder Overpass noch Umkreis.
+const ORTSFEHLER = {
+  zeit: { titel: 'Die Ortssuche antwortet gerade nicht rechtzeitig', text: 'Versuch es gleich noch einmal.' },
+  voll: { titel: 'Die Ortssuche ist gerade überlastet', text: 'Der Dienst bittet um eine kurze Pause (zu viele Anfragen). Warte etwa eine Minute und versuch es dann erneut.' },
+  dienst: { titel: 'Die Ortssuche meldet einen Fehler', text: 'Das liegt nicht an dir. Versuch es später noch einmal.' },
+  offline: { titel: 'Keine Internetverbindung', text: 'Ohne Netz kann die App keinen Ort suchen. Deine Einkaufsliste funktioniert trotzdem.' },
+  netz: { titel: 'Die Ortssuche ist nicht erreichbar', text: 'Vielleicht blockiert ein Werbeblocker oder Firmennetz die Verbindung. Versuch es später noch einmal.' },
+  ohne: { titel: 'Ohne deine Zustimmung sucht die App nicht', text: 'Du kannst dir das Beispiel ansehen.' },
+};
 function fehlerArt(e) {
   if (e && e.ohneZustimmung) return 'ohne';
+  if (e && e.abgebrochen) return 'zeit';                 // Overpass hat die Abfrage selbst abgebrochen (HTTP 200 mit Vermerk)
   if (e && e.name === 'AbortError') return 'zeit';
   if (e && [429, 502, 503, 504].includes(e.status)) return 'voll';
   if (e && e.status) return 'dienst';
@@ -199,7 +209,8 @@ export async function zeigen(ort) {
     navigator.geolocation.getCurrentPosition((pos) => {
       fertig();
       if (weg) return;
-      standortSetzen({ lat: runden(pos.coords.latitude, 4), lon: runden(pos.coords.longitude, 4), text: 'Mein Standort (auf etwa 100 m)' });
+      // drei Nachkommastellen ≈ 100 m – so stimmt „auf etwa 100 m“ auch für das, was im Browser gespeichert wird
+      standortSetzen({ lat: runden(pos.coords.latitude, 3), lon: runden(pos.coords.longitude, 3), text: 'Mein Standort (auf etwa 100 m)' });
     }, (err) => {
       fertig();
       if (weg) return;
@@ -227,8 +238,8 @@ export async function zeigen(ort) {
     } catch (e) {
       if (weg) return;
       treffer = null; zeichneTreffer();
-      const f = FEHLER[fehlerArt(e)];
-      ortsfehler(f.titel.replace('Kartendienst', 'Ortssuche'), f.text.replace('Die kostenlose Overpass-API', 'Der Dienst').replace('Overpass bittet', 'Der Dienst bittet'));
+      const f = ORTSFEHLER[fehlerArt(e)];
+      ortsfehler(f.titel, f.text);
     }
   }
 
@@ -262,6 +273,8 @@ export async function zeigen(ort) {
         try {
           const antwort = await holen('karte', `https://overpass-api.de/api/interpreter?data=${encodeURIComponent(overpassAbfrage(standort, wahl.radius))}`, { zeit: 25000 });
           if (weg || nr !== lauf) return;
+          // Abbruch mit HTTP 200 („remark: runtime error …“) ist keine leere Gegend – nicht anzeigen, nicht merken
+          if (overpassFehler(antwort)) throw Object.assign(new Error('Overpass hat die Abfrage abgebrochen'), { abgebrochen: true });
           maerkte = maerkteAusOverpass(antwort, standort);
           zwischenspeicher.set(schluessel, { zeit: Date.now(), maerkte });
           status = 'fertig';
@@ -366,9 +379,14 @@ export async function zeigen(ort) {
       <button type="button" class="knopf knopf--klein" data-springen="${m.id}">${icon('runter')} Zum Eintrag</button>`;
   }
 
+  // Ist das der gewählte Markt? Über die OSM-Kennung (der Name trägt im Beispiel den Zusatz „(Beispiel)“), bei älteren Einträgen über Name und Lage.
+  const istMeiner = (laden, m) => !!laden && typeof laden === 'object' && (laden.id
+    ? laden.id === m.id && !!laden.beispiel === beispiel
+    : laden.name === m.name && Math.abs(laden.lat - m.lat) < 1e-4);
+
   function marktHtml(m, guenstig, meiner) {
     const s = summe(m);
-    const pressed = String(meiner && meiner.name === m.name && Math.abs(meiner.lat - m.lat) < 1e-4);
+    const pressed = String(istMeiner(meiner, m));
     const zeilen = m.oeffnung && m.status && m.status.sicher ? oeffnungDeutsch(m.oeffnung) : [];
     return html`<li class="mk-markt${m.id === auswahl ? ' mk-markt--gewaehlt' : ''}" id="mk-m-${m.id}" data-markt-karte="${m.id}">
       <article class="mk-markt-karte" aria-labelledby="mk-mt-${m.id}">
@@ -491,12 +509,12 @@ export async function zeigen(ort) {
     const m = maerkte.find((x) => x.id === id);
     if (!m) return;
     const alt = (lesen('liste') || {}).laden;
-    if (alt && alt.name === m.name && Math.abs(alt.lat - m.lat) < 1e-4) {
+    if (istMeiner(alt, m)) {
       setzen('liste.laden', null);
       melden(`${m.name} ist nicht mehr dein Markt.`);
       return;
     }
-    const laden = { name: m.name, kette: m.kette, adresse: m.adresse, lat: runden(m.lat, 5), lon: runden(m.lon, 5) };
+    const laden = { id: m.id, name: m.name, kette: m.kette, adresse: m.adresse, lat: runden(m.lat, 5), lon: runden(m.lon, 5) };
     if (beispiel) { laden.beispiel = true; laden.name = `${m.name} (Beispiel)`; }
     setzen('liste.laden', laden);
     if (m.kette) setzen('liste.markt', m.kette);

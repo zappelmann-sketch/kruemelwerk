@@ -8,8 +8,9 @@ import { PREISE, KETTEN } from '../daten/preise.js';
 import { ZUTATEN } from '../daten/zutaten.js';
 import { REZEPT } from '../daten/rezepte/index.js';
 import { posten, geld, zahl } from '../rechnen/mengen.js';
+import { zahlLesen } from '../rechnen/einkauf.js';     // „1,29“, „1.29“, „1.000“ (tausend), „1.000,50“ → Zahl; leer → NaN
 import {
-  lesen as bildLesen, muster, gueltig, normalisieren, nurZiffern, zutatZumCode, zutatVorschlaege,
+  lesen as bildLesen, muster, gueltig, normalisieren, nurZiffern, upcE, zutatZumCode, zutatVorschlaege,
   produktAuswerten, preiseAuswerten, grundpreis, ALLERGEN_KURZ,
 } from '../rechnen/strichcode.js';
 
@@ -48,20 +49,16 @@ const PROFILE_ERSATZ = {
 const OFF_URL = (code) => `https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=code,product_name,product_name_de,generic_name_de,brands,quantity,product_quantity,product_quantity_unit,categories_tags,allergens_tags,traces_tags,labels_tags,nutriscore_grade`;
 const PREISE_URL = (code) => `https://prices.openfoodfacts.org/api/v1/prices?product_code=${code}&order_by=-date&size=5`;
 
-// „1,29“, „1.29“, „1.000,50“ → Zahl; leer → NaN
-const zahlLesen = (t) => {
-  let s = String(t ?? '').replace(/\s|€|eur/gi, '');
-  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
-  return s === '' ? NaN : Number(s);
-};
 const komma = (n, stellen = 2) => zahl(n, stellen);
 const eingabe = (n, stellen) => (stellen ? n.toFixed(stellen) : String(Math.round(n * 1000) / 1000)).replace('.', ',');
 const EINHEIT_LANG = { g: 'g', ml: 'ml', stk: 'Stück' };
 function packung(menge, e) {
   if (e === 'stk') return `${zahl(menge)} Stück`;
-  if (menge >= 1000) return `${komma(menge / 1000, menge % 1000 ? 1 : 0)} ${e === 'g' ? 'kg' : 'l'}`;
+  if (menge >= 1000) return `${komma(menge / 1000, 3)} ${e === 'g' ? 'kg' : 'l'}`;
   return `${zahl(menge)} ${e}`;
 }
+// Fund des BarcodeDetectors → Code der App. UPC-E wird ausgeschrieben (seine Prüfziffer gilt für die lange Form).
+const codeAusFund = (x) => (x && x.format === 'upc_e' ? upcE(x.rawValue) : normalisieren(x && x.rawValue));
 const jeEinheit = (e) => (e === 'stk' ? 'Stück' : e === 'ml' ? 'l' : 'kg');
 const datumText = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? `${Number(m[3])}.${Number(m[2])}.${m[1]}` : ''; };
 const liste = (ids) => { const n = ids.map((a) => ALLERGEN_KURZ[a] || a); return n.length > 1 ? `${n.slice(0, -1).join(', ')} und ${n[n.length - 1]}` : n[0]; };
@@ -92,7 +89,7 @@ export async function zeigen(ort_) {
   const $o = (sel) => $(sel, ortEl);
   let ergebnis = null;       // { code, quelle, zutat, produkt, preise, laedt, fehler, unbekannt, fragen, beispiel, gespeichert, vorschlaege }
   let weg = false, profile = null, aufListe = new Set();
-  const kamera = { strom: null, spur: null, geraete: [], laeuft: false, timer: 0, lampe: false, lampeGeht: false, detektor: undefined, leinwand: null };
+  const kamera = { nr: 0, strom: null, spur: null, geraete: [], laeuft: false, timer: 0, lampe: false, lampeGeht: false, detektor: undefined, leinwand: null };
   const kameraGeht = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext;
 
   ortEl.innerHTML = html`<div class="huelle abschnitt mk">
@@ -267,7 +264,7 @@ export async function zeigen(ort_) {
     const eigen = z ? (lesen('preise') || {})[z] : null;
     const zeilen = [];
     if (r) zeilen.push(html`<li><span class="mk-preis-art">Richtpreis</span><span><b>${geld(r.preis)}</b> je ${packung(r.menge, ein)} <span class="leise">(${geld(grundpreis(r.preis, r.menge, ein))} je ${jeEinheit(ein)}, Stand Dezember 2026)</span></span></li>`);
-    if (eigen && eigen.preis) zeilen.push(html`<li><span class="mk-preis-art">Dein Preis</span><span><b>${geld(eigen.preis)}</b> je ${packung(eigen.menge, ein)} <span class="leise">(gespeichert ${datumText(eigen.datum)}${eigen.markt && KETTEN[eigen.markt] ? `, ${KETTEN[eigen.markt].name}` : ''})</span></span></li>`);
+    if (eigen && Number(eigen.preis) > 0 && Number(eigen.menge) > 0) zeilen.push(html`<li><span class="mk-preis-art">Dein Preis</span><span><b>${geld(Number(eigen.preis))}</b> je ${packung(Number(eigen.menge), ein)} <span class="leise">(gespeichert ${datumText(typeof eigen.datum === 'string' ? eigen.datum : '')}${eigen.markt && KETTEN[eigen.markt] ? `, ${KETTEN[eigen.markt].name}` : ''})</span></span></li>`);
     const gemeldet = (e.preise || []).slice(0, 3);
     if (!zeilen.length && !gemeldet.length) return '';
     return html`<div class="mk-block">
@@ -400,8 +397,9 @@ export async function zeigen(ort_) {
     const e = ergebnis;
     if (!e) return;
     if (e.beispiel || beispiel) return;
-    if (!(await einwilligen('produkte'))) { e.fragen = true; zeichneErgebnis(); return; }
+    const ja = await einwilligen('produkte');
     if (ergebnis !== e || weg) return;
+    if (!ja) { e.fragen = true; zeichneErgebnis(); return; }
     Object.assign(e, { laedt: true, fragen: false, fehler: null });
     zeichneErgebnis();
     ansagen('Produktdaten werden abgerufen.');
@@ -410,6 +408,7 @@ export async function zeigen(ort_) {
     e.laedt = false;
     if (prod.status === 'fulfilled') { e.produkt = produktAuswerten(prod.value); e.unbekannt = !e.produkt; }
     else if (prod.reason && prod.reason.status === 404) e.unbekannt = true;
+    else if (prod.reason && prod.reason.ohneZustimmung) e.fragen = true;   // Zustimmung inzwischen zurückgenommen (etwa in einem zweiten Fenster)
     else e.fehler = fehlerText(prod.reason);
     if (pr.status === 'fulfilled') e.preise = preiseAuswerten(pr.value);
     vorschlagSetzen();
@@ -456,6 +455,7 @@ export async function zeigen(ort_) {
   }
 
   function kameraStoppen() {
+    kamera.nr++;               // ein noch laufender Start (Rechte-Abfrage) weiß so, dass er nicht mehr gewollt ist
     kamera.laeuft = false;
     clearTimeout(kamera.timer);
     if (kamera.strom) for (const t of kamera.strom.getTracks()) t.stop();
@@ -477,29 +477,35 @@ export async function zeigen(ort_) {
   async function kameraStarten(geraetId) {
     if (!kameraGeht) return;
     kameraStoppen();
+    const nr = kamera.nr;
+    // Gilt dieser Start noch? Nicht, wenn inzwischen gestoppt, neu gestartet (Doppeltipp, Kamera wechseln), ins Beispiel
+    // gewechselt, die Ansicht verlassen oder der Tab in den Hintergrund gelegt wurde.
+    const veraltet = () => weg || nr !== kamera.nr || beispiel || document.visibilityState === 'hidden';
     scanStatus('Kamera wird gestartet …');
     try {
       const video = { ...(geraetId ? { deviceId: { exact: geraetId } } : { facingMode: { ideal: 'environment' } }), width: { ideal: 1280 }, height: { ideal: 720 } };
       let strom;
       try { strom = await navigator.mediaDevices.getUserMedia({ video, audio: false }); } catch (err) {
-        if (err && err.name === 'OverconstrainedError') strom = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); else throw err;
+        if (err && err.name === 'OverconstrainedError' && !veraltet()) strom = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); else throw err;
       }
-      if (weg) { for (const t of strom.getTracks()) t.stop(); return; }
+      if (veraltet()) { for (const t of strom.getTracks()) t.stop(); if (nr === kamera.nr && !weg) scanStatus(''); return; }
       kamera.strom = strom; kamera.spur = strom.getVideoTracks()[0];
       zeichneSucher();
+      zeichneKameraTun();        // „Kamera aus“ sofort anbieten, nicht erst nach der Geräteliste
       const v = $o('#mk-video');
       v.srcObject = strom;
       await v.play().catch(() => {});
       try { kamera.geraete = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput'); } catch { kamera.geraete = []; }
+      if (veraltet()) return;
       const faehig = kamera.spur && kamera.spur.getCapabilities ? kamera.spur.getCapabilities() : {};
       kamera.lampeGeht = !!faehig.torch;
       zeichneKameraTun();
       await detektorHolen();
-      if (weg || !kamera.strom) return;
+      if (veraltet() || !kamera.strom) return;
       scanStatus(kamera.detektor ? 'Halte den Strichcode in den Rahmen.' : 'Halte den Strichcode gerade in den Rahmen, so groß, dass er ihn fast füllt.');
       kamera.laeuft = true;
       schleife();
-    } catch (err) { kameraStoppen(); kameraFehler(err); }
+    } catch (err) { if (nr !== kamera.nr || weg) return; kameraStoppen(); kameraFehler(err); }
   }
 
   function bildAusVideo(v) {
@@ -521,7 +527,7 @@ export async function zeigen(ort_) {
         try {
           if (kamera.detektor) {
             const r = await kamera.detektor.detect(v);
-            code = r.map((x) => normalisieren(x.rawValue)).find((c) => c && gueltig(c)) || null;
+            code = r.map(codeAusFund).find((c) => c && gueltig(c)) || null;
           } else {
             const b = bildAusVideo(v);
             const r = bildLesen(b.data, b.width, b.height, { linien: 10 });
@@ -560,7 +566,7 @@ export async function zeigen(ort_) {
       const det = await detektorHolen();
       if (det) {
         const r = await det.detect(bild).catch(() => []);
-        code = r.map((x) => normalisieren(x.rawValue)).find((c) => c && gueltig(c)) || null;
+        code = r.map(codeAusFund).find((c) => c && gueltig(c)) || null;
       }
       for (const max of [1400, 900, 560]) {
         if (code) break;
@@ -587,7 +593,10 @@ export async function zeigen(ort_) {
     if (!z) return { fehler: 'Bitte gib die Ziffern unter dem Strichcode ein.' };
     if (/[^\d\s-]/.test(t)) return { fehler: 'Bitte nur Ziffern eingeben – Leerzeichen sind erlaubt.' };
     if (![8, 12, 13].includes(z.length)) return { fehler: `Das sind ${z.length} Ziffern. Ein Strichcode hat 8 oder 13 Ziffern (aus den USA auch 12).` };
-    if (!gueltig(z)) return { fehler: 'Die letzte Ziffer (Prüfziffer) passt nicht zu den anderen – vermutlich ein Tippfehler. Vergleich die Nummer noch einmal mit der Packung.' };
+    if (!gueltig(z)) {
+      if (z.length === 8 && upcE(z)) return { code: upcE(z) };      // kurzer amerikanischer Code (UPC-E)
+      return { fehler: 'Die letzte Ziffer (Prüfziffer) passt nicht zu den anderen – vermutlich ein Tippfehler. Vergleich die Nummer noch einmal mit der Packung.' };
+    }
     return { code: normalisieren(z) };
   }
 

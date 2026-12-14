@@ -473,6 +473,46 @@ export function planErgaenzen(plan, b, optionen) {
 /** Backplan ohne die Einträge einer Bestellung. */
 export const ausPlan = (plan, bestellId) => (Array.isArray(plan) ? plan.filter((p) => !p || p.bestellung !== bestellId) : []);
 
+/**
+ * Backplan an eine geänderte Bestellung anpassen: Mengen und Termin der vorhandenen Einträge ändern, nicht mehr Bestelltes
+ * herausnehmen, Neues anhängen. Die Kennungen bleiben – und damit auch Tage, die von Hand gelegt wurden.
+ */
+export function planAnpassen(plan, b, optionen) {
+  const alt = Array.isArray(plan) ? plan : [];
+  if (!b || !imPlan(alt, b.id)) return alt;
+  const rest = inPlan(b, optionen);
+  const aus = [];
+  for (const p of alt) {
+    if (!p || p.bestellung !== b.id) { aus.push(p); continue; }
+    const i = rest.findIndex((x) => x.rezept === p.rezept);
+    if (i < 0) continue;
+    const [x] = rest.splice(i, 1);
+    const e = { ...p, stueck: x.stueck, fuer: x.fuer };
+    if (x.bis) e.bis = x.bis; else delete e.bis;
+    aus.push(e);
+  }
+  return [...aus, ...rest];
+}
+
+/**
+ * Bestellung aus einem Link in den Eingang übernehmen. Gleiche Kennung heißt: dieselbe Bestellung. Ist sie später erstellt,
+ * hat die Person sie geändert – dann ersetzt sie die alte Fassung und ist wieder „neu“ (eine frühere Antwort bleibt sichtbar).
+ * → { liste, art: 'neu' | 'geaendert' | 'gleich' | 'aelter', eintrag }
+ */
+export function eingangUebernehmen(eingang, b, jetzt = new Date().toISOString()) {
+  const liste = Array.isArray(eingang) ? eingang : [];
+  const beispiel = b.theke === 'beispiel' ? { beispiel: true } : {};
+  const alt = liste.find((x) => x && x.id === b.id);
+  if (!alt) {
+    const eintrag = { ...b, status: 'neu', empfangen: jetzt, ...beispiel };
+    return { liste: [eintrag, ...liste], art: 'neu', eintrag };
+  }
+  const neu = String(b.erstellt || ''), vorher = String(alt.erstellt || '');
+  if (neu <= vorher) return { liste, art: neu === vorher ? 'gleich' : 'aelter', eintrag: alt };
+  const eintrag = { ...b, status: 'neu', empfangen: jetzt, ...(alt.antwort ? { antwort: alt.antwort } : {}), ...beispiel };
+  return { liste: liste.map((x) => (x === alt ? eintrag : x)), art: 'geaendert', eintrag };
+}
+
 /** Nächster Status auf dem üblichen Weg oder null. */
 export function naechsterStatus(s) {
   const i = STATUS_FOLGE.indexOf(s);

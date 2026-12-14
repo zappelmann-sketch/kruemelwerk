@@ -134,7 +134,7 @@ export async function zeigen(ort, { teile, frage }) {   // ort = <main>, teile =
 | `icon(name, klasse?)` | `<svg class="icon">` aus dem Symbol-Satz; Namen stehen in `kern/icons.js` (`ICON_NAMEN`) |
 | `an(wurzel, typ, selektor, fn)` | Ereignis-Delegation, `fn(ereignis, treffer)`; gibt Abmelde-Funktion zurück |
 | `$(sel, wurzel?)`, `$$(sel, wurzel?)` | `querySelector` / `querySelectorAll` als Liste |
-| `melden(text, { aktion: { text, fn }, dauer })` | Kurzmeldung unten im Bild (wird vorgelesen) |
+| `melden(text, { aktion: { text, fn }, dauer })` | Kurzmeldung unten im Bild (wird vorgelesen). Mit `aktion` bleibt sie mindestens 10 s stehen, wartet bei Zeiger oder Fokus, und die nächste Tab-Taste springt auf ihren Knopf (Tab oder Esc führen zurück) |
 | `ansagen(text, dringend?)` | nur für Screenreader, ohne sichtbare Meldung |
 | `dialog({ titel, inhalt, fuss, breit, beiSchliessen })` | modales Fenster (natives `<dialog>`); Knöpfe mit `data-schliessen="wert"` schließen; gibt `{ el, inhalt, schliessen }` zurück |
 | `fragen({ titel, text, ja, nein, gefahr })` | Rückfrage, löst mit `true/false` auf – vor jedem Löschen benutzen |
@@ -149,15 +149,22 @@ Alles liegt in einem Baum in `localStorage['kruemelwerk.v1']`. Zugriff **nur** �
 
 - `einstellungen` – `thema`, `schrift`, `schriftgroesse`, `grosseKnoepfe`, `bewegung`, `ton`, `lautstaerke`, `weckton`, `ticken`, `haptik`,
   `vorlesen { auto, stimme, tempo, hoehe }`, `sprachbefehle`, `wachhalten`, `ofen` (`ober|umluft|gas`), `grad`, `blecheGleichzeitig`,
-  `knetMenge`, `strompreis`, `loeffel`, `kruemel`, `tipps`, `vorspann`, `extern { karte, produkte, sprache }`
+  `knetMenge`, `strompreis`, `loeffel`, `kruemel`, `tipps`, `vorspann`, `kuerzel` (Tastenkürzel aus einzelnen Zeichen, abschaltbar nach WCAG 2.1.4),
+  `extern { karte, produkte, sprache, stimme }`
 - `profil { aktiv: ['glutenfrei', …], nurPassende, anpassen }` · `favoriten: ['<rezept>']` · `mengen: { '<rezept>': stueck }`
 - `plan: [{ id, rezept, stueck }]` – der Backplan. **Die Einkaufsliste wird aus dem Backplan berechnet**, dazu kommen
-  `liste { eigene: [{ id, text, menge }], abgehakt: { '<zutat>': true }, vorrat: { '<zutat>': mengeInGrundeinheit }, markt, preisquelle }`
+  `liste { eigene: [{ id, text, menge }], abgehakt: { '<zutat>': true }, vorrat: { '<zutat>': mengeInGrundeinheit }, markt, laden: { id, name, kette, adresse, lat, lon } }`
 - `preise: { '<zutat>': { preis, menge, markt, datum, ean, name } }` – eigene oder gescannte Preise
 - `ort: { lat, lon, text }` · `wecker: [...]` (nur über `teile/wecker.js` ändern) · `tagebuch: [...]` · `orden: { '<id>': datum }` · `gesehen: { '<schluessel>': true }`
 - `familie { name, theke, eingang: [...], ausgang: [...] }`
 
 Neue Felder kommen mit Standardwert in `STANDARD` (sonst fehlen sie bei Leuten, die die App schon benutzt haben).
+
+Beim Laden und beim Einspielen einer Sicherung wird der Baum **typstreng gemischt und bereinigt** (`mischen`, `bereinigen`): falsche Typen fallen auf
+den Standard zurück, Listen behalten nur Einträge mit der richtigen Form, `__proto__` und Verwandte werden nie übernommen. Trotzdem gilt in jeder
+Ansicht: Kennungen aus dem Zustand erst prüfen (`REZEPT[id]` ist ohne geerbte Namen, also bei Unbekanntem `undefined`), Zahlen mit
+`Number.isFinite` absichern. `exportieren()` lässt laufende Wecker weg; `importieren(text)` wirft bei unpassenden Dateien einen Fehler mit
+verständlichem `message`, der so angezeigt werden kann.
 
 ### 4.4 Rechnen (`docs/js/rechnen/`, ohne DOM)
 
@@ -171,6 +178,10 @@ Neue Felder kommen mit Standardwert in `STANDARD` (sonst fehlen sie bei Leuten, 
 - `eignung.js`: `bewerten(rezept, profil)` → `{ stufe: 'ok'|'tausch'|'achtung'|'nein', tausch: { '<zutat>': { zu, faktor, grund } }, hinweise: [{ profil, stufe, titel, text }] }`
 - `ansichten/rezept.js` exportiert `rechnen(rezept, stueck)` (alles für eine Stückzahl inklusive Profil-Tausch), `schrittHtml(text, rezept, kontext)`, `gewaehlteMenge(rezept)`
 - Rezepte: `import { REZEPTE, REZEPT } from '../daten/rezepte/index.js'` (Liste und Nachschlagen per Kennung)
+- Weitere Module mit Tests: `einkauf.js` (Liste, `zahlLesen`, `ladenText`, `qrText`), `kosten.js`, `geo.js` (Photon/Overpass auswerten, `overpassFehler`),
+  `strichcode.js` (EAN/UPC inklusive `upcE`, Produktdaten auswerten), `backplan.js` (Backtage, Tagesablauf, Ofenreihenfolge), `familie.js`
+  (Bestell-Links, `eingangUebernehmen`, `planAnpassen`), `orden.js` (`rezeptVon`, `ordenStand`), `braeunung.js` (Bräunungswächter), `stimme.js`
+  (`istOnline`, `stimmeWaehlen`). Antworten fremder Dienste gelten als unzuverlässig: Typen prüfen, Texte kürzen, nie ungeprüft anzeigen.
 
 ### 4.5 Bausteine mit festem Vertrag
 
@@ -178,11 +189,18 @@ Neue Felder kommen mit Standardwert in `STANDARD` (sonst fehlen sie bei Leuten, 
   `pausieren(id)`, `fortsetzen(id)`, `verlaengern(id, minuten)`, `loeschen(id)`, `beiAenderung(fn)` → Abmelde-Funktion. Die Wecker laufen über alle Ansichten
   weiter, überleben das Neuladen und klingeln mit Ton, Vibration und Mitteilung.
 - **Vorlesen** (`teile/vorlesen.js`): `sprechen(text | [texte], { sprache, beiEnde })`, `stopp()`, `spricht()`, `umschalten(texte, { knopf })` (Knopf bekommt `aria-pressed`),
-  `verfuegbar()`. Stimme, Tempo und Tonhöhe kommen aus den Einstellungen.
+  `verfuegbar()`. Stimme, Tempo und Tonhöhe kommen aus den Einstellungen. Von sich aus liest immer eine Stimme des Geräts; eine Online-Stimme
+  (der Browser schickt den Text an seinen Hersteller) nur nach `einwilligen('stimme')`.
 - **Dienste außerhalb** (`kern/extern.js`): vor jeder Anfrage `if (!(await einwilligen('karte'))) return;` und Daten nur über `holen('karte', url, { zeit })`.
-  Gruppen: `karte` (Photon, Overpass), `produkte` (Open Food Facts, Open Prices), `sprache` (Spracherkennung). Kein anderes `fetch` zu fremden Servern,
+  Gruppen: `karte` (Photon, Overpass), `produkte` (Open Food Facts, Open Prices), `sprache` (Spracherkennung), `stimme` (Online-Stimmen beim Vorlesen).
+  Die erlaubten Hosts stehen zusätzlich in der Content-Security-Policy in `index.html` (`connect-src`) – ein neuer Dienst braucht beides. Kein anderes `fetch` zu fremden Servern,
   keine fremden Skripte, Schriften, Bilder oder Kartenkacheln ohne Zustimmung.
 - **Krümel** (`teile/kruemel.js`): `sagen(text, { stimmung: 'ruhig'|'jubelt'|'alarm'|'schlaeft', aktion: { text, fn } })` – das Maskottchen meldet sich mit einer Sprechblase.
+  Im Backmodus ist Krümel ausgeblendet; dort gehören Hinweise in die Ansicht selbst.
+- **Tastenkürzel** (`teile/tasten.js`): `ZIELE` (Buchstabe nach „g“ → Seite; die Hilfe zeigt genau diese Liste), `kuerzelAn()`, `tipptText(ziel)`.
+  Jedes weitere Kürzel aus einzelnen Zeichen (auch in Ansichten und Ostereiern) prüft vorher `kuerzelAn()` und `tipptText(e.target)`.
+- **App-Angaben** (`daten/app.js`): `APP` (Name, Version, Stand), `BETREIBER`, `ANBIETER`, `PRUEFUNG` – Textseiten, Fußzeile und Einstellungen
+  lesen von dort, damit nirgends ein zweites Datum steht.
 
 ### 4.6 Gestaltung
 
@@ -207,11 +225,14 @@ Neue Felder kommen mit Standardwert in `STANDARD` (sonst fehlen sie bei Leuten, 
 2. Echte Elemente: `<button type="button">` für Aktionen, `<a href>` für Wege, `<label>` für jedes Feld, `<fieldset><legend>` für Gruppen.
 3. Symbol-Knöpfe haben `aria-label`; Zustände über `aria-pressed`, `aria-expanded`, `aria-current`, `aria-invalid` + Fehlermeldung als Text.
 4. Änderungen ohne Seitenwechsel werden angesagt (`ansagen()` oder `role="status"`), dringende wie ein klingelnder Wecker mit `ansagen(text, true)`.
-5. Antippbare Flächen mindestens 44 × 44 px (`min-height: var(--ziel)`), Abstand dazwischen.
+5. Antippbare Flächen mindestens 44 × 44 px (`min-height: var(--ziel)`), Abstand dazwischen. `.knopf--klein` sieht kleiner aus, hat aber über ein
+   Pseudo-Element dieselbe Trefferfläche; Links, die allein in einer Zeile stehen, brauchen die Höhe selbst (nur Links mitten im Satz sind ausgenommen).
 6. Nichts nur über Farbe: immer zusätzlich Text oder Symbol. Kontrast Text ≥ 4,5 : 1, Bedienelemente ≥ 3 : 1 – in allen drei Themen.
 7. Bilder: `alt` beschreibt, was zu sehen ist; rein schmückende bekommen `alt=""`. Keine Texte in Bildern.
 8. Zeitbegrenzungen vermeiden; Kamera, Mikrofon und Standort erst nach einem Klick anfragen und erklären, wozu.
-9. Funktioniert bei 200 % Zoom und mit der Einstellung „Große Schrift“ (`--skala` bis 1.4) ohne abgeschnittene Texte.
+9. Funktioniert bei 200 % Zoom und mit großer Schrift (`--skala` bis 1.6, also 160 %) ohne abgeschnittene Texte und ohne waagerechtes Scrollen.
+   Weil `rem` der eingestellten Schriftgröße folgt, eignen sich Container-Abfragen in `rem` (`@container (max-width: 20rem)`) für „zu eng für nebeneinander“.
+10. Nichts sperren, was den Fokus trägt: statt `disabled` lieber `aria-disabled="true"` und den Klick abfangen, nach dem Neuzeichnen den Fokus wieder setzen.
 
 ### 4.8 Prüfen
 
@@ -219,6 +240,15 @@ Neue Felder kommen mit Standardwert in `STANDARD` (sonst fehlen sie bei Leuten, 
 node tools/cdp.mjs --name <deinname> --port <eigener Port 9340–9399> --size 1280x900 --url "index.html#/einkauf" --do sleep=800 --do shot=<scratchpad>/einkauf.png
 node tools/cdp.mjs --name <deinname> --port <port> --size 390x844 --mobile --url "index.html#/einkauf" --do "eval=document.querySelector('[data-tun=neu]').click()" --do sleep=300 --do shot=<datei>
 ```
+
+```
+node tools/rundgang.mjs --route plan,einkauf --variante desktop,handy,dunkel,kontrast,gross,schmal --ziel 44 --name <deinname> --port <port>
+node tools/tastatur.mjs
+```
+
+`rundgang.mjs` ruft jede Ansicht als Einstiegsseite auf und prüft Konsole, fehlende Dateien, genau eine `h1`, waagerechtes Scrollen, axe-core
+(WCAG 2.2 AA; liegt lokal in `tools/vendor/axe.min.js`) und mit `--ziel 44` die Trefferflächen. Routen **ohne** „#/“ angeben – Git Bash macht aus
+„#/plan“ sonst einen Dateipfad. `tastatur.mjs` prüft Sprunglink, Tastenkürzel, Tab zur Meldung und Dialoge.
 
 `cdp.mjs` liefert `docs/` selbst aus, startet Edge kopflos mit eigenem Profil, meldet Konsolenfehler und fehlende Dateien und zählt am Ende die
 Edge-Prozesse nach. Nur Microsoft Edge verwenden – **kein Firefox**, keinen anderen Browser. Bildschirmfotos und Hilfsdateien gehören in den Scratchpad,

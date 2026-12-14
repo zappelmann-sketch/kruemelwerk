@@ -772,13 +772,26 @@ function eingangSeite(ort, frage, ab) {
     else {
       const b = erg.bestellung;
       const fehlen = erg.entfallen ? ` ${erg.entfallen === 1 ? 'Eine Sorte' : `${erg.entfallen} Sorten`} kennt diese Version von Krümelwerk nicht – sie fehlen.` : '';
-      if (fam().eingang.some((x) => x.id === b.id)) {
+      const n = b.posten.reduce((a, p) => a + p.stueck, 0);
+      const t = fam().theke;
+      // Wer den Link antippt, landet oft in einem anderen Browser (etwa dem eingebauten des Messengers) – dort fehlt die Theke.
+      const woanders = b.theke === 'beispiel' || (t && t.id === b.theke) ? ''
+        : t ? ' Sie ging an eine andere Theke als die, die in diesem Browser offen ist.'
+          : ' In diesem Browser ist keine Theke eingerichtet. Hast du deine Theke in einem anderen Browser oder auf einem anderen Gerät geöffnet? Dann kopiere den Link aus der Nachricht und füge ihn dort unter „Bestell-Link einfügen“ ein.';
+      const x = F.eingangUebernehmen(fam().eingang, b);
+      if (x.art === 'gleich') {
         meldung = { art: 'info', titel: `Die Bestellung von ${b.von} ist schon da`, text: 'Sie war bereits in deinem Eingang und wurde nicht noch einmal angelegt.', id: b.id };
+      } else if (x.art === 'aelter') {
+        meldung = { art: 'info', titel: `Das ist ein älterer Stand der Bestellung von ${b.von}`, text: 'In deinem Eingang steht schon eine neuere Fassung. Sie bleibt, wie sie ist.', id: b.id };
+      } else if (x.art === 'geaendert') {
+        schreiben('familie.eingang', x.liste);
+        let plan = '';
+        if (F.imPlan(lesen('plan'), b.id)) { schreiben('plan', F.planAnpassen(lesen('plan'), x.eintrag, { id: neueId })); plan = ' Die Einträge im Backplan sind angepasst.'; }
+        meldung = { art: 'ok', titel: `${b.von} hat die Bestellung geändert`, text: `Jetzt ${stueckText(n)} in ${sortenText(b.posten.length)}. Der neue Stand ersetzt den alten und ist wieder „Neu“ – schick ${b.von} am besten eine neue Antwort.${plan}${fehlen}${woanders}`, id: b.id };
+        kruemelSagen(`${b.von} hat die Bestellung geändert.`, { stimmung: 'ruhig' });
       } else {
-        const n = b.posten.reduce((a, p) => a + p.stueck, 0);
-        const neu = { ...b, status: 'neu', empfangen: new Date().toISOString(), ...(b.theke === 'beispiel' ? { beispiel: true } : {}) };
-        schreiben('familie.eingang', [neu, ...fam().eingang]);
-        meldung = { art: 'ok', titel: `Neue Bestellung von ${b.von}`, text: `${stueckText(n)} in ${sortenText(b.posten.length)} – sie steht jetzt unten in deinem Eingang.${fehlen}`, id: b.id };
+        schreiben('familie.eingang', x.liste);
+        meldung = { art: 'ok', titel: `Neue Bestellung von ${b.von}`, text: `${stueckText(n)} in ${sortenText(b.posten.length)} – sie steht jetzt unten in deinem Eingang.${fehlen}${woanders}`, id: b.id };
         kruemelSagen(`Neue Bestellung von ${b.von}!`, { stimmung: 'jubelt' });
       }
       history.replaceState(null, '', '#/familie/eingang');

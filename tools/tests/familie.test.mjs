@@ -492,6 +492,52 @@ describe('Summe und Backplan', () => {
     assert.deepEqual(F.ausPlan(null, 'b1'), []);
   });
 
+  test('eingangUebernehmen: neu, schon da, älterer Link und geänderte Bestellung', () => {
+    const jetzt = '2026-12-15T08:00:00.000Z';
+    const erst = { ...b1, status: undefined, erstellt: '2026-12-14T09:30:00.000Z' };
+    delete erst.status;
+    const a = F.eingangUebernehmen([b2], erst, jetzt);
+    assert.equal(a.art, 'neu');
+    assert.deepEqual(a.liste.map((x) => x.id), ['b1', 'b2']);
+    assert.equal(a.eintrag.status, 'neu');
+    assert.equal(a.eintrag.empfangen, jetzt);
+    // Die Bäckerin hat angenommen und geantwortet …
+    const angenommen = a.liste.map((x) => (x.id === 'b1' ? { ...x, status: 'angenommen', antwort: { zeit: '2026-12-14T10:00:00.000Z', text: 'Gern' } } : x));
+    // … derselbe Link noch einmal: nichts ändert sich
+    const gleich = F.eingangUebernehmen(angenommen, erst, jetzt);
+    assert.equal(gleich.art, 'gleich');
+    assert.equal(gleich.liste, angenommen);
+    // Jonas ändert seine Bestellung (gleiche Kennung, später erstellt): der neue Stand ersetzt den alten und ist wieder „neu“
+    const geaendert = { ...erst, erstellt: '2026-12-14T11:00:00.000Z', posten: [{ rezept: 'zimtsterne', stueck: 80 }] };
+    const g = F.eingangUebernehmen(angenommen, geaendert, jetzt);
+    assert.equal(g.art, 'geaendert');
+    assert.equal(g.liste.length, 2);
+    assert.deepEqual(g.liste[0].posten, [{ rezept: 'zimtsterne', stueck: 80 }]);
+    assert.equal(g.liste[0].status, 'neu');
+    assert.deepEqual(g.liste[0].antwort, { zeit: '2026-12-14T10:00:00.000Z', text: 'Gern' }, 'die frühere Antwort bleibt sichtbar');
+    // Danach noch einmal der alte Link: er überschreibt die neuere Fassung nicht
+    const aelter = F.eingangUebernehmen(g.liste, erst, jetzt);
+    assert.equal(aelter.art, 'aelter');
+    assert.equal(aelter.liste, g.liste);
+    assert.equal(F.eingangUebernehmen(null, { ...b2, theke: 'beispiel' }, jetzt).eintrag.beispiel, true);
+  });
+
+  test('planAnpassen: geänderte Mengen und Sorten, Kennungen und andere Einträge bleiben', () => {
+    let n = 0;
+    const id = (vor) => `${vor}x${++n}`;
+    const plan = [{ id: 'p0', rezept: 'vanillekipferl', stueck: 60 }, ...F.inPlan(b1, { id })];
+    assert.deepEqual(plan.map((p) => p.id), ['p0', 'px1', 'px2']);
+    const neu = { ...b1, termin: undefined, posten: [{ rezept: 'zimtsterne', stueck: 90 }, { rezept: 'elisenlebkuchen', stueck: 12 }] };
+    const p = F.planAnpassen(plan, neu, { id });
+    assert.deepEqual(p, [
+      { id: 'p0', rezept: 'vanillekipferl', stueck: 60 },
+      { id: 'px1', rezept: 'zimtsterne', stueck: 90, fuer: 'Jonas', bestellung: 'b1' },
+      { id: 'px4', rezept: 'elisenlebkuchen', stueck: 12, fuer: 'Jonas', bestellung: 'b1' },
+    ]);
+    assert.equal(F.planAnpassen(plan, b2), plan, 'nicht im Plan: nichts ändern');
+    assert.deepEqual(F.planAnpassen(plan, { ...b1, status: 'abgelehnt' }).map((x) => x.id), ['p0']);
+  });
+
   test('naechsterStatus folgt dem üblichen Weg', () => {
     assert.equal(F.naechsterStatus('neu'), 'angenommen');
     assert.equal(F.naechsterStatus('fertig'), 'uebergeben');

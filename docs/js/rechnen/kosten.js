@@ -1,7 +1,7 @@
 // Was kostet ein Rezept? Zutaten anteilig (was wirklich im Teig landet), an der Kasse (wenn man alles neu kaufen muss)
 // und Strom für den Backofen als ehrliche Schätzung. Ohne DOM – läuft im Browser und in Node (Tests).
 import { bleche } from './mengen.js';
-import { einkaufsliste } from './einkauf.js';
+import { einkaufsliste, MAX_STUECK } from './einkauf.js';
 
 // Faustwerte für einen Haushaltsbackofen (Energielabel-Messungen liegen je Gerät bei etwa 0,7–1,1 kWh je Stunde Betrieb).
 export const STROM = { vorheizen: 0.3, ober: 0.9, umluft: 0.75 };
@@ -28,7 +28,8 @@ export function stromSchaetzen(rezept, stueck, { ofen = 'ober', gleichzeitig = 2
  *     gesamt (zutaten + strom), jeStueck (gesamt / stueck), unsicher (true, wenn viele Preise geschätzt sind), anteilGeschaetzt (0–1), markt }
  */
 export function kosten(rezept, stueck, { profil = null, markt = 'aldi', eigenePreise = {}, strompreis = 0.36, ofen = 'ober', gleichzeitig = 2 } = {}) {
-  const n = Math.max(1, Number(stueck) || rezept.ergibt.stueck);
+  // Dieselbe Obergrenze wie die Einkaufsliste – sonst stammen Zutaten und Strom/Preis je Stück aus verschiedenen Mengen.
+  const n = Math.min(MAX_STUECK, Math.max(1, Number(stueck) || rezept.ergibt.stueck));
   const liste = einkaufsliste([{ rezept, stueck: n }], { profil, markt, eigenePreise });
   const strom = stromSchaetzen(rezept, n, { ofen, gleichzeitig, strompreis });
   const zutaten = liste.summen.verbacken;

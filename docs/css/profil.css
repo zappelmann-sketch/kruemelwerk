@@ -99,6 +99,8 @@
 .pf-tabelle caption { caption-side: top; padding: .6rem .8rem; text-align: left; font-size: .86rem; color: var(--tinte-2); background: var(--flaeche-2); border-bottom: 1px solid var(--linie); }
 .pf-tabelle th, .pf-tabelle td { padding: .5rem .7rem; }
 .pf-tabelle thead .r { white-space: normal; }
+.pf-tabelle tbody th { padding-block: 0; }
+.pf-tabelle tbody th a { display: inline-flex; align-items: center; min-height: var(--ziel); }
 .pf-hilfe .tabelle th[scope="row"] { font-weight: 600; hyphens: auto; overflow-wrap: anywhere; }
 @media (max-width: 30rem) {
   .pf-tabelle { font-size: .88rem; }

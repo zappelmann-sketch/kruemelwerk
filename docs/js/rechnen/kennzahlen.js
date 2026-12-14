@@ -28,3 +28,13 @@ export function kennzahlen(rezept) {
 
 /** Für die Suche: Umlaute und Akzente angleichen („kipferl“ findet „Kipferl“, „creme“ findet „Crème“). */
 export const glaetten = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss');
+/** Umlaute umschreiben, wie man sie ohne deutsche Tastatur tippt: „Pfeffernüsse“ → „pfeffernuesse“. */
+export const umschreiben = (s) => glaetten(String(s).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue'));
+/**
+ * Passt ein Text zu allen Suchwörtern? Jedes Wort darf mit oder ohne Umlaut-Umschreibung vorkommen:
+ * „pfeffernüsse“, „pfeffernusse“ und „pfeffernuesse“ finden alle „Pfeffernüsse“.
+ */
+export function passtZuSuche(text, worte) {
+  const a = glaetten(text), b = umschreiben(text);
+  return worte.every((w) => a.includes(w) || b.includes(w));
+}

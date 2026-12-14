@@ -8,22 +8,27 @@ export const DIENSTE = {
     name: 'Märkte in der Nähe',
     wozu: 'Um Supermärkte in deiner Umgebung zu finden, schickt die App deinen Standort oder die eingegebene Adresse an Kartendienste.',
     anbieter: [
-      { name: 'Photon (komoot GmbH, Deutschland)', zweck: 'wandelt eine Adresse in Koordinaten um', ort: 'photon.komoot.io' },
-      { name: 'Overpass-API (FOSSGIS e. V. und weitere Betreiber)', zweck: 'sucht Geschäfte aus OpenStreetMap im Umkreis', ort: 'overpass-api.de' },
+      { name: 'Photon (komoot GmbH, Deutschland)', zweck: 'wandelt eine Adresse in Koordinaten um', ort: 'photon.komoot.io', datenschutz: 'https://www.komoot.com/privacy' },
+      { name: 'Overpass-API (FOSSGIS e. V., Deutschland)', zweck: 'sucht Geschäfte aus OpenStreetMap im Umkreis', ort: 'overpass-api.de', datenschutz: 'https://www.fossgis.de/datenschutzerklärung/' },
     ],
   },
   produkte: {
     name: 'Produkte & Preise per Barcode',
     wozu: 'Um zu einem gescannten Strichcode Name, Packungsgröße und gemeldete Ladenpreise zu zeigen, fragt die App die Datenbanken von Open Food Facts ab. Übertragen wird nur die Strichcode-Nummer.',
     anbieter: [
-      { name: 'Open Food Facts (Frankreich)', zweck: 'Produktdaten zum Strichcode', ort: 'world.openfoodfacts.org' },
-      { name: 'Open Prices (Open Food Facts)', zweck: 'von Freiwilligen gemeldete Ladenpreise', ort: 'prices.openfoodfacts.org' },
+      { name: 'Open Food Facts (Frankreich)', zweck: 'Produktdaten zum Strichcode', ort: 'world.openfoodfacts.org', datenschutz: 'https://world.openfoodfacts.org/privacy' },
+      { name: 'Open Prices (Open Food Facts)', zweck: 'von Freiwilligen gemeldete Ladenpreise', ort: 'prices.openfoodfacts.org', datenschutz: 'https://world.openfoodfacts.org/privacy' },
     ],
   },
   sprache: {
     name: 'Sprachbefehle',
     wozu: 'Für „Weiter“, „Zurück“ oder „Wecker stellen“ per Stimme nutzt die App die Spracherkennung deines Browsers. Je nach Browser wird die Aufnahme dafür an dessen Hersteller übertragen (bei Edge an Microsoft, bei Chrome an Google, bei Safari an Apple).',
     anbieter: [{ name: 'Spracherkennung des Browsers', zweck: 'wandelt gesprochene Befehle in Text um', ort: 'Hersteller deines Browsers' }],
+  },
+  stimme: {
+    name: 'Online-Stimme beim Vorlesen',
+    wozu: 'Manche Stimmen entstehen nicht auf deinem Gerät, sondern auf Servern des Browser-Herstellers. Dafür schickt dein Browser den Text, den er vorlesen soll, dorthin – Rezepte und Schritte, keine persönlichen Angaben. Stimmen deines Geräts brauchen das nicht.',
+    anbieter: [{ name: 'Sprachausgabe des Browsers', zweck: 'erzeugt die Stimme aus dem vorzulesenden Text', ort: 'Hersteller deines Browsers, zum Beispiel Microsoft oder Google' }],
   },
 };
 

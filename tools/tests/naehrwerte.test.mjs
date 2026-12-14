@@ -3,7 +3,8 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { posten } from '../../docs/js/rechnen/mengen.js';
 import { naehrwerte, allergene, merkmale, BACKVERLUST } from '../../docs/js/rechnen/naehrwerte.js';
-import { kennzahlen, glaetten } from '../../docs/js/rechnen/kennzahlen.js';
+import { kennzahlen, glaetten, umschreiben, passtZuSuche } from '../../docs/js/rechnen/kennzahlen.js';
+import { REZEPTE } from '../../docs/js/daten/rezepte/index.js';
 import vanillekipferl from '../../docs/js/daten/rezepte/vanillekipferl.js';
 
 const nahe = (ist, soll, eps = 1e-9) => assert.ok(Math.abs(ist - soll) < eps, `${ist} ≠ ${soll}`);
@@ -163,5 +164,24 @@ describe('glaetten', () => {
   });
   test('Nicht-Text wird als Text behandelt', () => {
     assert.equal(glaetten(42), '42');
+  });
+});
+
+describe('umschreiben und passtZuSuche', () => {
+  test('Umlaute werden zu ae/oe/ue, Akzente und ß wie beim Glätten', () => {
+    assert.equal(umschreiben('Pfeffernüsse'), 'pfeffernuesse');
+    assert.equal(umschreiben('Bethmännchen'), 'bethmaennchen');
+    assert.equal(umschreiben('Mandelhörnchen'), 'mandelhoernchen');
+    assert.equal(umschreiben('Crème'), 'creme');
+  });
+  test('Suche findet mit Umlaut, ohne Umlaut und mit ae/oe/ue', () => {
+    const text = 'Pfeffernüsse aus Bethmännchen-Land';
+    for (const q of ['pfeffernüsse', 'pfeffernusse', 'pfeffernuesse', 'bethmaennchen', 'bethmannchen']) assert.ok(passtZuSuche(text, [glaetten(q)]), q);
+    assert.ok(passtZuSuche(text, ['pfeffernuesse', 'bethmannchen']));
+    assert.ok(!passtZuSuche(text, ['zimtsterne']));
+    assert.ok(!passtZuSuche(text, ['pfeffernuesse', 'zimt']));
+  });
+  test('alle Rezepte lassen sich mit umschriebenem Namen finden', () => {
+    for (const r of REZEPTE) assert.ok(passtZuSuche(kennzahlen(r).suchtext, umschreiben(r.name).split(/\s+/)), r.name);
   });
 });

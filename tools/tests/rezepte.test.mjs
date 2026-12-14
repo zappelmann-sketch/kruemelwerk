@@ -3,6 +3,8 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { posten, bleche, textFuellen, mengeTeile } from '../../docs/js/rechnen/mengen.js';
 import { naehrwerte } from '../../docs/js/rechnen/naehrwerte.js';
+import { bewerten } from '../../docs/js/rechnen/eignung.js';
+import { ZUTATEN } from '../../docs/js/daten/zutaten.js';
 import { REZEPTE } from '../../docs/js/daten/rezepte/index.js';
 
 const STUECKE = (r) => [1, 7, 20, r.ergibt.stueck, 250, 5000];
@@ -12,6 +14,7 @@ const EINSTELLUNGEN = [
   { ofen: 'gas', grad: 'F', loeffel: false },
 ];
 const SCHLECHT = /[{}]|undefined|NaN|null|Infinity/;
+const TAUSCH_PROFILE = [['ei'], ['laktose'], ['glutenfrei'], ['vegan'], ['nuss'], ['milcheiweiss'], ['diabetes'], ['alkoholfrei'], ['glutenfrei', 'laktose'], ['vegan', 'glutenfrei'], ['ei', 'milcheiweiss', 'glutenfrei']];
 
 test('es gibt Rezepte, jedes mit eindeutiger Kennung', () => {
   assert.ok(REZEPTE.length >= 30);
@@ -100,6 +103,31 @@ for (const r of REZEPTE) {
     test('nimm verweist auf vorhandene Zeilenschlüssel', () => {
       const k = new Set(posten(r).map((p) => p.k));
       for (const sch of r.schritte) for (const n of sch.nimm || []) assert.ok(k.has(n), `${sch.titel}: nimm „${n}“ fehlt`);
+    });
+
+    // Mit Profil-Tausch bleibt jeder Satz wörtlich wie im Rezept; der Tausch steht als Zusatz dahinter und nennt jeden Ersatz.
+    test('Tausch im Schritt-Text: Originalsatz plus „Getauscht: Statt … nimmst du …“', () => {
+      for (const aktiv of TAUSCH_PROFILE) for (const s of [7, r.ergibt.stueck, 250]) {
+        const u = bewerten(r, { aktiv, anpassen: true });
+        if (!Object.keys(u.tausch).length) continue;
+        const ohne = { zeilen: posten(r, { stueck: s }), stueck: s, einstellungen: {} };
+        const mit = { zeilen: posten(r, { stueck: s, tausch: u.tausch }), stueck: s, einstellungen: {} };
+        for (const sch of r.schritte) {
+          const a = textFuellen(sch.text, r, ohne), b = textFuellen(sch.text, r, mit);
+          const wo = `${aktiv.join('+')} · ${s} Stück · ${sch.titel}`;
+          assert.ok(b.startsWith(a), `${wo}: Satz verändert\n${a}\n${b}`);
+          const keys = [...sch.text.matchAll(/\{([a-z0-9-]+)/g)].map((x) => x[1]);
+          const getauscht = mit.zeilen.filter((z) => z.getauscht && keys.includes(z.k));
+          if (!getauscht.length) { assert.equal(b, a, wo); continue; }
+          const zusatz = b.slice(a.length);
+          assert.match(zusatz, /^ Getauscht: Statt .+ nimmst du .+\.$/, wo);
+          assert.doesNotMatch(zusatz, SCHLECHT, wo);
+          for (const z of getauscht) {
+            const name = ZUTATEN[z.z].kurz || (ZUTATEN[z.z].einheit === 'stk' ? ZUTATEN[z.z].stueck : ZUTATEN[z.z].name);
+            assert.ok(zusatz.includes(name), `${wo}: Ersatz „${name}“ fehlt in „${zusatz}“`);
+          }
+        }
+      }
     });
   });
 }

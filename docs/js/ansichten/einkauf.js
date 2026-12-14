@@ -5,7 +5,7 @@ import { lesen, setzen, aendern, abonnieren, neueId } from '../kern/speicher.js'
 import { REZEPT } from '../daten/rezepte/index.js';
 import { ZUTATEN } from '../daten/zutaten.js';
 import { KETTEN } from '../daten/preise.js';
-import { einkaufsliste, vergleich, alsText, planZuText, planAusText, standText, mengeLesbar, packungText, GUETE, EINHEIT, MAX_STUECK } from '../rechnen/einkauf.js';
+import { einkaufsliste, vergleich, alsText, qrText, ladenText, zahlLesen, planZuText, planAusText, standText, packungText, GUETE, EINHEIT, MAX_STUECK } from '../rechnen/einkauf.js';
 import { geld, zahl } from '../rechnen/mengen.js';
 
 const offen = new Set();          // aufgeklappte Artikel (bleibt, solange die App offen ist)
@@ -29,9 +29,10 @@ const zustand = () => {
 };
 const berechnen = (z) => einkaufsliste(z.plan, { profil: z.profil, vorrat: z.vorrat, eigenePreise: z.preise, markt: z.markt, abgehakt: z.abgehakt, eigene: z.eigene });
 const handyLink = (plan) => `${location.origin}${location.pathname}#/einkauf?plan=${planZuText(plan)}`;
-const zahlLesen = (wert) => { const s = String(wert ?? '').trim().replace(/\s/g, '').replace(',', '.'); return s === '' ? NaN : Number(s); };
+const liste_ = (x) => (Array.isArray(x) ? x : []);          // alte oder von Hand geänderte Sicherung: Liste erwartet, etwas anderes gefunden
+const positiv = (x) => { const n = Number(x); return Number.isFinite(n) && n > 0 ? n : null; };
 const domId = (id) => id.replace(/[^a-z0-9-]/gi, '_');
-const fuerText = (fuer) => fuer.map((f) => `${zahl(f.stueck)} ${f.name}`).join(', ');
+const teilenGeht = () => typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
 function gueteMarke(a) {
   if (a.guete == null) return html`<span class="marke ek-guete">${icon('frage')} ohne Preis</span>`;
@@ -44,15 +45,20 @@ function gueteMarke(a) {
 function artikelHtml(a, kette) {
   const d = domId(a.id);
   const auf = offen.has(a.id);
-  const eigen = lesen('preise')?.[a.id];
+  const eintrag = lesen('preise')?.[a.id];
+  const eigen = eintrag && typeof eintrag === 'object' ? eintrag : null;      // auch kaputte Einträge, damit man sie löschen kann
+  const eigenPreis = eigen && positiv(eigen.preis), eigenMenge = eigen && positiv(eigen.menge);
   const einheit = EINHEIT[a.einheit];
-  const preisWo = a.guete === 'eigen' ? 'dein Preis' : `Richtpreis ${KETTEN[a.preisMarkt]?.name || kette.name}, ${GUETE[a.guete] || 'ohne Preis'}`;
+  const preisWo = a.guete === 'eigen'
+    ? `dein Preis${a.produkt ? `: ${a.produkt}` : ''}${a.ean ? `, Strichcode ${a.ean}` : ''}`
+    : `Richtpreis ${KETTEN[a.preisMarkt]?.name || kette.name}, ${GUETE[a.guete] || 'ohne Preis'}`;
   return html`<li class="ek-artikel${a.abgehakt ? ' ist-im-wagen' : ''}">
     <label class="ek-zeile">
       <input type="checkbox" class="ek-haken" data-haken="${a.id}" data-fokus="h-${a.id}"${a.abgehakt ? CHECKED : ''}>
       <span class="ek-name">
         <span class="ek-titel">${a.name}${a.optional ? html` <span class="marke">nach Wunsch</span>` : ''}</span>
         <span class="ek-bedarf"><b>${a.bedarfText}</b>${a.vorrat ? html` <span class="leise">(${a.vorratText} hast du schon)</span>` : ''} ${gueteMarke(a)}</span>
+        ${a.produkt ? html`<span class="ek-produkt">${icon('barcode')}<span><span class="nur-vorlesen">Gescanntes Produkt: </span>${a.produkt}</span></span>` : ''}
       </span>
       <span class="ek-preis">
         <b class="ek-summe-artikel">${a.summe != null ? geld(a.summe) : '–'}</b>
@@ -83,8 +89,8 @@ function artikelHtml(a, kette) {
           <fieldset>
             <legend class="feld-name">Eigener Preis</legend>
             <div class="ek-eingabe-reihe">
-              <span class="feld"><label class="klein" for="ek-p-${d}">Preis</label><span class="ek-mit-einheit"><input class="eingabe" id="ek-p-${d}" name="preis" data-fokus="p-${a.id}" inputmode="decimal" autocomplete="off" value="${eigen ? zahl(eigen.preis, 2) : ''}" placeholder="${a.packPreis != null ? zahl(a.packPreis, 2) : ''}" aria-describedby="ek-p-${d}-f"><span aria-hidden="true">€</span></span></span>
-              <span class="feld"><label class="klein" for="ek-pm-${d}">für eine Packung mit</label><span class="ek-mit-einheit"><input class="eingabe" id="ek-pm-${d}" name="menge" data-fokus="pm-${a.id}" inputmode="decimal" autocomplete="off" value="${eigen ? zahl(eigen.menge, 1) : a.packMenge || ''}" aria-describedby="ek-p-${d}-f"><span aria-hidden="true">${einheit}</span></span></span>
+              <span class="feld"><label class="klein" for="ek-p-${d}">Preis</label><span class="ek-mit-einheit"><input class="eingabe" id="ek-p-${d}" name="preis" data-fokus="p-${a.id}" inputmode="decimal" autocomplete="off" value="${eigenPreis ? zahl(eigenPreis, 2) : ''}" placeholder="${a.packPreis != null ? zahl(a.packPreis, 2) : ''}" aria-describedby="ek-p-${d}-f"><span aria-hidden="true">€</span></span></span>
+              <span class="feld"><label class="klein" for="ek-pm-${d}">für eine Packung mit</label><span class="ek-mit-einheit"><input class="eingabe" id="ek-pm-${d}" name="menge" data-fokus="pm-${a.id}" inputmode="decimal" autocomplete="off" value="${eigenMenge ? zahl(eigenMenge, 1) : a.packMenge || ''}" aria-describedby="ek-p-${d}-f"><span aria-hidden="true">${einheit}</span></span></span>
             </div>
             <p class="feld-fehler" id="ek-p-${d}-f" hidden></p>
             <div class="reihe reihe--eng">
@@ -139,12 +145,35 @@ function listeHtml(liste) {
   </section>`)}`;
 }
 
+/** Ketten mit genau derselben Summe: [['Lidl', 'Norma', 'Penny'], …] – nur Gruppen ab zwei. */
+function gleichstaende(vgl) {
+  const nachSumme = new Map();
+  for (const v of vgl) { const k = Math.round(v.summe * 100); nachSumme.set(k, [...(nachSumme.get(k) || []), v.name]); }
+  return [...nachSumme.values()].filter((g) => g.length > 1);
+}
+const aufzaehlen = (n) => (n.length > 1 ? `${n.slice(0, -1).join(', ')} und ${n[n.length - 1]}` : n[0] || '');
+
+function ladenHtml(liste) {
+  const laden = lesen('liste.laden');
+  const text = ladenText(laden);
+  if (!text) return '';
+  const andereKette = laden.kette && KETTEN[laden.kette] && laden.kette !== liste.markt;
+  return html`<div class="ek-laden">${icon('ort')}<div>
+      <p class="ek-laden-titel">Dein Markt</p>
+      <p class="ek-laden-name">${text}</p>
+      ${andereKette ? html`<p class="klein leise">Die Preise unten rechnen gerade mit ${liste.kette.name}, nicht mit ${KETTEN[laden.kette].name}.</p>` : ''}
+      <a class="klein" href="#/einkauf/maerkte">Anderen Markt suchen</a>
+    </div></div>`;
+}
+
 function marktHtml(liste, z) {
   const vgl = vergleich(z.plan, { profil: z.profil, vorrat: z.vorrat, eigenePreise: z.preise });
   const min = vgl[0].summe;
   const spanne = Math.max(0, ...vgl.map((v) => v.summe - min));
+  const gleich = gleichstaende(vgl);
   return html`<section class="karte karte--polster ek-markt" id="ek-markt" aria-labelledby="ek-markt-t">
     <h2 id="ek-markt-t" class="ek-seite-titel">${icon('markt')} Wo kaufst du ein?</h2>
+    ${ladenHtml(liste)}
     <p class="ek-stand"><span class="marke marke--gold">${icon('info')} Richtpreise · Stand ${standText(liste.stand)}</span></p>
     <p class="klein leise ek-ketten-hilfe" id="ek-ketten-hilfe">Summe dieser Liste je Kette. Der Balken zeigt den Aufpreis gegenüber der günstigsten.</p>
     <fieldset class="ek-ketten" aria-describedby="ek-ketten-hilfe">
@@ -156,6 +185,7 @@ function marktHtml(liste, z) {
         <span class="ek-kette-betrag"><b>${geld(v.summe)}</b><small>${mehr < 0.005 ? 'am günstigsten' : `${geld(mehr)} mehr`}</small></span>
       </label>`; })}
     </fieldset>
+    ${gleich.length ? html`<p class="klein ek-gleich">${icon('info')}<span>Gleicher Betrag bei ${gleich.map(aufzaehlen).join(' sowie bei ')}. Kein Rechenfehler: Wo eine Kette für eine Zutat keinen eigenen Preisbeleg hat, rechnet Krümelwerk mit demselben Richtpreis für Eigenmarken, und deine eigenen Preise gelten für jede Kette. Für diese Liste unterscheiden sich die Ketten deshalb nicht.</span></p>` : ''}
     <details class="klappe ek-klappe" data-klappe-richtpreis${richtpreisOffen ? roh(' open') : ''}><summary><span>Was heißt „Richtpreis“?</span></summary><div class="klappe-inhalt">
       <p>Richtpreise sind Orientierungswerte für die günstigste Eigenmarke, gesammelt im ${standText(liste.stand)} aus Mitteilungen der Händler, Presseberichten und der offenen Preisdatenbank Open Prices. Es sind keine Tagespreise: Angebote, Region und Marke können den Betrag deutlich verändern.</p>
       <p>Wo für eine Kette kein eigener Beleg vorliegt, rechnet Krümelwerk mit ihrem üblichen Preisniveau. Jeder Artikel zeigt, wie sicher sein Preis ist: <b>belegt</b>, <b>plausibel</b> oder <b>geschätzt</b>. Was du selbst einträgst oder scannst, steht als <b>dein Preis</b> da und gilt für jede Kette.</p>
@@ -204,11 +234,11 @@ export async function zeigen(ort, { frage = {} }) {
       <div class="ek-werkzeug nicht-drucken" id="ek-werkzeug">
         <button type="button" class="knopf knopf--haupt" data-tun="modus" aria-pressed="${modus}">${icon('korb')} <span class="ek-modus-text">${modus ? 'Einkaufsmodus beenden' : 'Einkaufsmodus'}</span></button>
         <div class="ek-weitergeben" role="group" aria-label="Liste weitergeben">
-          <button type="button" class="knopf knopf--klein" data-tun="handy">${icon('qr')} Aufs Handy</button>
-          <button type="button" class="knopf knopf--klein" data-tun="teilen">${icon('teilen')} Teilen</button>
-          <button type="button" class="knopf knopf--klein" data-tun="kopieren">${icon('kopieren')} Kopieren</button>
-          <button type="button" class="knopf knopf--klein" data-tun="drucken">${icon('drucken')} Drucken</button>
+          <button type="button" class="knopf knopf--klein" data-tun="handy">${icon('qr')} QR-Code fürs Handy</button>
+          ${teilenGeht() ? html`<button type="button" class="knopf knopf--klein" data-tun="teilen">${icon('teilen')} Teilen</button>` : ''}
+          <button type="button" class="knopf knopf--klein" data-tun="kopieren">${icon('kopieren')} Als Text kopieren</button>
           <button type="button" class="knopf knopf--klein" data-tun="datei">${icon('herunter')} Als Textdatei</button>
+          <button type="button" class="knopf knopf--klein" data-tun="drucken">${icon('drucken')} Drucken</button>
         </div>
       </div>
     </header>
@@ -224,11 +254,17 @@ export async function zeigen(ort, { frage = {} }) {
 
   const wurzel = $('#ek', ort);
   let liste = null;
-  let sperre = null;
+  let sperre = null, weg = false;
 
   async function wachHalten(an_) {
-    if (an_ && modus && lesen('einstellungen.wachhalten') !== false && 'wakeLock' in navigator && document.visibilityState === 'visible') {
-      try { sperre = await navigator.wakeLock.request('screen'); sperre.addEventListener?.('release', () => { sperre = null; }); } catch { sperre = null; }
+    if (an_ && modus && !sperre && lesen('einstellungen.wachhalten') !== false && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+      try {
+        const s = await navigator.wakeLock.request('screen');
+        // Inzwischen Ansicht verlassen oder Einkaufsmodus beendet? Dann die eben erhaltene Sperre gleich wieder freigeben.
+        if (weg || !modus || sperre) { s.release().catch(() => {}); return; }
+        sperre = s;
+        s.addEventListener?.('release', () => { if (sperre === s) sperre = null; });
+      } catch { /* Gerät oder Browser verweigert – dann eben ohne */ }
     } else if (!an_ && sperre) { sperre.release().catch(() => {}); sperre = null; }
   }
 
@@ -237,7 +273,7 @@ export async function zeigen(ort, { frage = {} }) {
     const z = zustand();
     liste = berechnen(z);
     const leer = !liste.fuer.length;
-    $('#ek-fuer', ort).innerHTML = leer ? html`Noch steht kein Rezept im <a href="#/plan">Backplan</a>.` : html`Für: ${liste.fuer.map((f, i) => html`${i ? ', ' : ''}<a href="#/rezept/${f.id}">${zahl(f.stueck)} ${f.name}</a>`)} <a class="ek-plan-link nicht-drucken" href="#/plan">${icon('stift')} Backplan ändern</a>`;
+    $('#ek-fuer', ort).innerHTML = leer ? html`Noch steht kein Rezept im <a href="#/plan">Backplan</a>.` : html`Für: ${liste.fuer.map((f, i) => html`${i ? ', ' : ''}<a href="#/rezept/${f.id}">${zahl(f.stueck)} ${f.name}</a>`)} <a class="ek-plan-link tippbar nicht-drucken" href="#/plan">${icon('stift')} Backplan ändern</a>`;
     const s = liste.summen;
     const pct = s.anzahl ? Math.round((s.abgehakt / s.anzahl) * 100) : 0;
     $('#ek-fortschritt', ort).innerHTML = s.anzahl ? html`<div class="fortschritt ek-balken-gross" role="progressbar" aria-label="Einkauf" aria-valuemin="0" aria-valuemax="${s.anzahl}" aria-valuenow="${s.abgehakt}" aria-valuetext="${s.abgehakt} von ${s.anzahl} im Wagen"><i style="--wert:${pct}%"></i></div>
@@ -259,7 +295,7 @@ export async function zeigen(ort, { frage = {} }) {
   // ── Plan aus einem Link übernehmen (QR-Code vom Rechner aufs Handy) ──
   function angebotZeigen(neu) {
     const ziel = $('#ek-angebot', ort);
-    const eigen = lesen('plan') || [];
+    const eigen = liste_(lesen('plan')).filter((p) => p && typeof p === 'object');
     const gleich = planZuText(eigen) === planZuText(neu.map((e) => ({ rezept: e.rezept, stueck: e.stueck })));
     const linkWeg = () => { if (/[?&]plan=/.test(location.hash)) history.replaceState(null, '', '#/einkauf'); };
     if (gleich) { linkWeg(); melden('Dieser Backplan ist schon deiner.'); return; }
@@ -283,8 +319,8 @@ export async function zeigen(ort, { frage = {} }) {
       weg();
       if (art === 'ersetzen') setzen('plan', neu.map((e) => ({ id: neueId('p'), rezept: e.rezept, stueck: e.stueck })));
       else aendern('plan', (plan) => {
-        const aus = [...plan];
-        for (const e of neu) { const da = aus.find((p) => p.rezept === e.rezept); if (da) da.stueck = Math.min(MAX_STUECK, da.stueck + e.stueck); else aus.push({ id: neueId('p'), rezept: e.rezept, stueck: e.stueck }); }
+        const aus = liste_(plan).filter((p) => p && typeof p === 'object');
+        for (const e of neu) { const da = aus.find((p) => p.rezept === e.rezept); if (da) da.stueck = Math.min(MAX_STUECK, (Number(da.stueck) || 0) + e.stueck); else aus.push({ id: neueId('p'), rezept: e.rezept, stueck: e.stueck }); }
         return aus;
       });
       fertig(art === 'ersetzen' ? 'Backplan übernommen – die Liste ist neu berechnet.' : 'Rezepte dazugelegt – die Liste ist neu berechnet.');
@@ -293,7 +329,7 @@ export async function zeigen(ort, { frage = {} }) {
   }
 
   // ── Weitergeben ──
-  const text = () => alsText(liste);
+  const text = () => alsText(liste, { laden: lesen('liste.laden') });
   async function kopieren(inhalt, gemeldet = 'Einkaufsliste kopiert.') {
     try { await navigator.clipboard.writeText(inhalt); melden(gemeldet); }
     catch {
@@ -316,28 +352,65 @@ export async function zeigen(ort, { frage = {} }) {
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     melden('Die Liste ist als Textdatei gespeichert.');
   }
+  // QR-Code fürs Handy: wahlweise die Liste als reiner Text (geht ohne Internet und ohne App) oder ein Link, der den
+  // Backplan mitbringt (dann rechnet die App auf dem Handy die Liste selbst, mit Haken und Preisen).
   async function aufsHandy() {
-    const plan = lesen('plan') || [];
-    if (!plan.length) { melden('Im Backplan steht noch nichts – es gibt nichts mitzunehmen.'); return; }
-    const url = handyLink(plan);
-    let qr = null;
-    try {
-      const m = await import('../teile/qr.js');
-      const svg = m.qrSvg(url, { klasse: 'ek-qr-bild', titel: 'QR-Code mit dem Link zu deiner Einkaufsliste' });
-      qr = String(svg || '') ? roh(String(svg)) : null;
-    } catch { qr = null; }
-    const d = dialog({
-      titel: 'Liste aufs Handy holen',
-      inhalt: html`${qr ? html`<div class="ek-qr">${qr}</div>
+    const plan = liste_(lesen('plan'));
+    if (!liste.artikel.length && !liste.eigene.length) { melden('Auf der Liste steht noch nichts – es gibt nichts mitzunehmen.'); return; }
+    let qrSvg = null;
+    try { ({ qrSvg } = await import('../teile/qr.js')); } catch { qrSvg = null; }
+    const bild = (inhalt, titel) => { try { const s = qrSvg ? String(qrSvg(inhalt, { klasse: 'ek-qr-bild', titel }) || '') : ''; return s ? roh(s) : null; } catch { return null; } };
+    const q = qrText(liste, { laden: lesen('liste.laden') });
+    const url = plan.length ? handyLink(plan) : '';
+    let art = 'text';
+    const knoepfe = html`<div class="reihe reihe--eng ek-qr-tun">
+        <button type="button" class="knopf knopf--klein" data-dlg="kopieren">${icon('kopieren')} Als Text kopieren</button>
+        ${teilenGeht() ? html`<button type="button" class="knopf knopf--klein" data-dlg="teilen">${icon('teilen')} Teilen</button>` : ''}
+        <button type="button" class="knopf knopf--klein" data-dlg="datei">${icon('herunter')} Als Textdatei</button></div>`;
+    const inhaltText = () => {
+      const qr = q.passt ? bild(q.text, 'QR-Code mit deiner Einkaufsliste als Text') : null;
+      if (!qr) {
+        return html`<div class="hinweis hinweis--achtung">${icon('info')}<p><strong>Für einen QR-Code ist die Liste zu lang.</strong> Eine Handykamera liest so viel Text vom Bildschirm nicht sicher. Schick sie dir stattdessen – als Text oder als Datei.${url ? ' Oder nimm den Link: Der ist kurz und bringt den Backplan mit.' : ''}</p></div>${knoepfe}`;
+      }
+      return html`<div class="ek-qr">${qr}</div>
+        <p>Richte die Kamera deines Handys auf den Code: Es zeigt die Liste als Text – ganz ohne Internet und ohne App. Von dort kannst du sie in deine Notizen übernehmen.</p>
+        ${q.knapp ? html`<p class="klein leise">Die Liste ist lang, deshalb stehen im Code nur die offenen Posten, ohne Packungen und Preise. Die ganze Liste bekommst du als Text oder Datei.</p>` : html`<p class="klein leise">Ohne Preise, damit der Code klein bleibt. Die ganze Liste mit Preisen bekommst du als Text oder Datei.</p>`}
+        ${knoepfe}`;
+    };
+    const inhaltLink = () => {
+      if (!url) return html`<p>Im Backplan steht noch kein Rezept – ein Link hätte nichts mitzunehmen. Nimm die Liste als Text.</p>`;
+      const qr = bild(url, 'QR-Code mit dem Link zu deiner Einkaufsliste');
+      return html`${qr ? html`<div class="ek-qr">${qr}</div>
         <p>Richte die Kamera deines Handys auf den Code und öffne den Link. Krümelwerk fragt dort, ob es den Backplan übernehmen soll – die Einkaufsliste rechnet sich auf dem Handy dann von selbst.</p>`
         : html`<p>Öffne diesen Link auf deinem Handy – zum Beispiel, indem du ihn dir selbst schickst. Krümelwerk fragt dort, ob es den Backplan übernehmen soll.</p>`}
         <div class="feld"><label for="ek-link">Link zur Liste</label><input class="eingabe" id="ek-link" readonly value="${url}"></div>
-        <p class="klein leise" style="margin-top:var(--s3)">Im Link steht nur, welche Rezepte du in welcher Menge backst – nichts Persönliches, keine Preise, kein Konto, und er läuft über keinen Server. Haken, Vorrat und eigene Preise bleiben auf diesem Gerät.</p>`,
-      fuss: html`<button type="button" class="knopf" data-schliessen="">Schließen</button><button type="button" class="knopf knopf--haupt" data-link-kopieren>${icon('kopieren')} Link kopieren</button>`,
+        <div class="reihe reihe--eng ek-qr-tun"><button type="button" class="knopf knopf--klein" data-dlg="link">${icon('kopieren')} Link kopieren</button></div>
+        <p class="klein leise">Im Link steht nur, welche Rezepte du in welcher Menge backst – nichts Persönliches, keine Preise, kein Konto, und er läuft über keinen Server. Haken, Vorrat und eigene Preise bleiben auf diesem Gerät.</p>`;
+    };
+    const d = dialog({
+      titel: 'Liste aufs Handy',
+      inhalt: html`<div class="chips ek-qr-wahl" role="group" aria-label="Was soll der QR-Code enthalten?">
+          <button type="button" class="chip" data-qr-art="text" aria-pressed="true">${icon('liste')} Liste als Text</button>
+          <button type="button" class="chip" data-qr-art="link" aria-pressed="false">${icon('handy')} Link zur App</button></div>
+        <div class="ek-qr-inhalt" id="ek-qr-inhalt">${inhaltText()}</div>`,
+      fuss: html`<button type="button" class="knopf knopf--haupt" data-schliessen="">Fertig</button>`,
     });
     $('h2', d.el).focus();
-    d.el.addEventListener('click', (e) => { if (e.target instanceof Element && e.target.closest('[data-link-kopieren]')) kopieren(url, 'Link kopiert.'); });
-    $('#ek-link', d.el).addEventListener('focus', (e) => e.target.select());
+    d.el.addEventListener('click', (e) => {
+      const b = e.target instanceof Element ? e.target.closest('[data-qr-art], [data-dlg]') : null;
+      if (!b) return;
+      if (b.dataset.qrArt && b.dataset.qrArt !== art) {
+        art = b.dataset.qrArt;
+        for (const c of d.el.querySelectorAll('[data-qr-art]')) c.setAttribute('aria-pressed', String(c.dataset.qrArt === art));
+        $('#ek-qr-inhalt', d.el).innerHTML = art === 'text' ? inhaltText() : inhaltLink();
+        const feld = $('#ek-link', d.el);
+        if (feld) feld.addEventListener('focus', () => feld.select());
+        ansagen(art === 'text' ? 'QR-Code mit der Liste als Text.' : 'QR-Code mit dem Link zur App.');
+      } else if (b.dataset.dlg === 'kopieren') kopieren(text());
+      else if (b.dataset.dlg === 'teilen') teilen();
+      else if (b.dataset.dlg === 'datei') datei();
+      else if (b.dataset.dlg === 'link') kopieren(url, 'Link kopiert.');
+    });
   }
 
   // ── Formulare ──
@@ -378,7 +451,7 @@ export async function zeigen(ort, { frage = {} }) {
       const ft = form.elements.text, text_ = ft.value.trim(), menge = form.elements.menge.value.trim();
       if (!text_) return fehler(form, ft, 'Bitte schreib auf, was noch fehlt.');
       fehler(form, null, '');
-      aendern('liste.eigene', (l) => [...(l || []), { id: neueId('e'), text: text_.slice(0, 80), menge: menge.slice(0, 30) }]);
+      aendern('liste.eigene', (l) => [...liste_(l), { id: neueId('e'), text: text_.slice(0, 80), menge: menge.slice(0, 30) }]);
       ansagen(`${text_} steht auf der Liste.`);
       requestAnimationFrame(() => $('#ek-neu-text', ort)?.focus());
     }
@@ -442,18 +515,18 @@ export async function zeigen(ort, { frage = {} }) {
       ansagen('Eigener Preis gelöscht, der Richtpreis gilt wieder.');
     }),
     an(ort, 'click', '[data-eigen-weg]', async (e, b) => {
-      const id = b.dataset.eigenWeg, eintrag = (lesen('liste.eigene') || []).find((x) => x.id === id);
+      const id = b.dataset.eigenWeg, eintrag = liste_(lesen('liste.eigene')).find((x) => x && x.id === id);
       if (!eintrag) return;
       const ok = await fragen({ titel: 'Posten löschen?', text: `„${eintrag.text}“ verschwindet von der Liste.`, ja: 'Löschen', gefahr: true });
       if (!ok) return;
-      aendern('liste.eigene', (l) => (l || []).filter((x) => x.id !== id));
+      aendern('liste.eigene', (l) => liste_(l).filter((x) => x && x.id !== id));
       aendern('liste.abgehakt', (h) => { const x = { ...(h || {}) }; delete x['eigen:' + id]; return x; });
       ansagen(`${eintrag.text} gelöscht.`);
       $('#ek-neu-text', ort)?.focus();
     }),
     an(ort, 'click', '[data-vorschlag]', (e, b) => {
       const t = b.dataset.vorschlag;
-      aendern('liste.eigene', (l) => [...(l || []), { id: neueId('e'), text: t, menge: '' }]);
+      aendern('liste.eigene', (l) => [...liste_(l), { id: neueId('e'), text: t, menge: '' }]);
       ansagen(`${t} steht auf der Liste.`);
       requestAnimationFrame(() => $('#ek-neu-text', ort)?.focus());
     }),
@@ -476,6 +549,6 @@ export async function zeigen(ort, { frage = {} }) {
 
   return {
     titel: 'Einkaufsliste',
-    aufraeumen: () => { ab.forEach((f) => f()); document.removeEventListener('visibilitychange', sichtbar); wachHalten(false); },
+    aufraeumen: () => { weg = true; ab.forEach((f) => f()); document.removeEventListener('visibilitychange', sichtbar); wachHalten(false); },
   };
 }

@@ -208,6 +208,14 @@ describe('Kaputter Zustand', () => {
     assert.doesNotThrow(() => ordenStand({}, { heute: 'kein Datum', rezepte: null }));
     assert.doesNotThrow(() => ordenStand());
   });
+  test('Kennungen wie „constructor“ oder „toString“ sind kein Rezept', () => {
+    const z = { tagebuch: [e('constructor', 0), e('toString', 5), e('__proto__', 5)], favoriten: ['constructor', 'toString', 'valueOf'], plan: [{ id: 'p', rezept: 'hasOwnProperty', stueck: 10 }] };
+    const b = bilanz(tagebuchLesen(z));
+    assert.equal(b.sorten, 0);
+    assert.deepEqual(b.jeSorte, []);
+    assert.equal(b.stueck, 10);
+    for (const id of ['tellerbunt', 'herzenssache', 'gut-geplant', 'weltreise']) assert.equal(orden(z, id).fortschritt.ist, 0, id);
+  });
   test('tagebuchLesen vereinheitlicht und wirft kaputte Einträge heraus', () => {
     const l = tagebuchLesen(kaputt[7]);
     assert.equal(l.length, 1);

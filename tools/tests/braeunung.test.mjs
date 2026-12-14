@@ -219,6 +219,26 @@ describe('Wächter', () => {
     assert.ok(r.hinweise.includes('ueberbelichtet'));
   });
 
+  test('Start auf einem unbrauchbaren Bild (Licht aus, überbelichtet): kein Abgleich darauf, kein Fehlalarm', () => {
+    const bild = (farbe) => mittelwert(Uint8ClampedArray.from(Array(100).fill(farbe).flatMap((c) => [...c, 255])));
+    for (const start of [bild([3, 3, 3]), bild([255, 255, 255])]) {
+      const w = new Waechter({ ziel: 3 });
+      const s = w.start(0, start);
+      assert.equal(s.geeignet, false);
+      assert.ok(!s.hinweise.includes('dunkler-teig'), 'ein schwarzes Bild ist kein dunkler Teig');
+      // Erst nach 2 Sekunden geht das Licht an – roher Teig, danach gleichmäßige Bräunung
+      const aus = [];
+      for (let t = 250; t <= 9 * 60000; t += 250) aus.push({ t, ...w.schritt(t, t < 2000 ? start : bei(gleichmaessig(0.25)(t - 2000))) });
+      assert.ok(aus.filter((x) => x.t < 2000).every((x) => x.zustand === 'stoerung'));
+      const nachLicht = aus.find((x) => x.t === 2250);
+      nahe(nachLicht.stufe, 1, 0.05, 'Abgleich auf den rohen Teig, sobald das Bild taugt');
+      const alarme = aus.filter((x) => x.neuErreicht);
+      assert.equal(alarme.length, 1);
+      assert.ok(alarme[0].t > 6 * 60000, `Alarm erst bei Stufe ~3, nicht bei ${alarme[0].t} ms`);
+      assert.ok(aus.every((x) => Number.isFinite(x.stufe)));
+    }
+  });
+
   test('der Verlauf sammelt höchstens einen Punkt je Sekunde', () => {
     const w = new Waechter({ ziel: 3 });
     lauf(w, { minuten: 2, stufe: gleichmaessig(0.25) });

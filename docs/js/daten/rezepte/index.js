@@ -38,5 +38,5 @@ import schokoCrinkles from './schoko-crinkles.js';
 
 /** Alle Rezepte in der Reihenfolge der Übersicht. */
 export const REZEPTE = [vanillekipferl, zimtsterne, butterplaetzchen, elisenlebkuchen, spritzgebaeck, kokosmakronen, spitzbuben, nussecken, aachenerPrinten, engelsaugen, spekulatius, bethmaennchen, schwarzWeissGebaeck, heidesand, haselnussmakronen, honiglebkuchen, pfeffernuesse, dominosteine, mandelhoernchen, florentiner, springerle, stollenkonfekt, haferflockenplaetzchen, baslerBrunsli, cantuccini, amaretti, kourabiedes, melomakarona, baklava, maamoul, pepparkakor, joulutorttu, kruidnoten, shortbread, alfajores, schokoCrinkles];
-/** Rezept zu einer Kennung. */
-export const REZEPT = Object.fromEntries(REZEPTE.map((r) => [r.id, r]));
+/** Rezept zu einer Kennung. Ohne geerbte Namen: REZEPT['constructor'] ist undefined, auch wenn eine Sicherung so etwas enthält. */
+export const REZEPT = Object.assign(Object.create(null), Object.fromEntries(REZEPTE.map((r) => [r.id, r])));

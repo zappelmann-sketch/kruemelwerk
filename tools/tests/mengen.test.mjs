@@ -132,6 +132,13 @@ describe('mengeTeile / mengeText', () => {
     assert.equal(mengeTeile('zitrone', 1.5).zusatz, '≈ 75 g');
     assert.equal(mengeTeile('ei', 2).zusatz, '');
   });
+  test('Stück-Zutat: das Gewicht beim Abwiegen ist die wirklich gebrauchte Menge, nicht die gerundete Anzeige', () => {
+    // 20 Butterplätzchen brauchen 0,2 Eier: „½ Ei“ ist die Anzeige, abgewogen werden 10 g – nicht die 25 g eines halben Eis
+    assert.deepEqual(mengeTeile('ei', 0.2), { zahl: '½', name: 'Ei (Größe M)', zusatz: '≈ 10 g – verquirlen und abwiegen', halb: '≈ 10 g' });
+    assert.equal(mengeTeile('eigelb', 0.73).zusatz, '≈ 14 g – verquirlen und abwiegen');
+    assert.equal(mengeTeile('eiweiss', 1.33).zusatz, '≈ 41 g – verquirlen und abwiegen');
+    assert.equal(mengeTeile('ei', 0.01).halb, '≈ 0,5 g');
+  });
   test('Stück-Zutat: ab 3½ gibt es keine halben Stücke mehr', () => {
     assert.equal(mengeTeile('ei', 2.5).zahl, '2½');
     assert.equal(mengeTeile('ei', 3.4).zahl, '3');
@@ -210,6 +217,20 @@ describe('posten', () => {
   test('Tausch ohne Faktor behält die Menge', () => {
     const z = posten(K, { tausch: { butter: { zu: 'margarine' } } }).find((x) => x.k === 'butter');
     assert.equal(z.menge, 210);
+  });
+  test('Tausch merkt sich die Original-Zutat (vorher), ungetauschte Zeilen nicht', () => {
+    const z = posten(K, { stueck: 120, tausch: { butter: { zu: 'margarine', faktor: 0.8 } } });
+    assert.deepEqual(z.find((x) => x.k === 'butter').vorher, { z: 'butter', menge: 420, mass: null });
+    assert.equal(z.find((x) => x.k === 'weizenmehl-405').vorher, null);
+  });
+  test('Tausch behält das Küchenmaß, wenn der Ersatz es kennt – sonst Gramm/Milliliter', () => {
+    const r = { id: 't', ergibt: { stueck: 10 }, zutaten: [{ gruppe: '', posten: [{ z: 'milch', m: 1.5, e: 'el' }, { z: 'vanillezucker', m: 1, e: 'pck' }] }] };
+    const z = posten(r, { tausch: { milch: { zu: 'wasser', faktor: 1 }, vanillezucker: { zu: 'erythrit', faktor: 1 } } });
+    const milch = z.find((x) => x.k === 'milch');
+    assert.equal(milch.mass, 'el');
+    assert.equal(mengeTeile(milch.z, milch.menge, { mass: milch.mass }).zahl, '1½ EL');      // vorher „25 ml“ (22,5 ml gerundet)
+    assert.deepEqual(milch.vorher, { z: 'milch', menge: 22.5, mass: 'el' });
+    assert.equal(z.find((x) => x.k === 'vanillezucker').mass, null);                          // Erythrit kennt kein Päckchen
   });
   test('Tausch gegen unbekannte Zutat wirft', () => {
     assert.throws(() => posten(K, { tausch: { butter: { zu: 'nichts' } } }), /unbekannte Zutat/);
@@ -388,5 +409,42 @@ describe('Beugung im Fließtext', () => {
   });
   test('halbe Eier nennen im Text das Gewicht', () => {
     assert.equal(fuelle('Gib {ei} dazu.', 5), 'Gib ½ Ei (≈ 25 g) dazu.');
+    assert.equal(fuelle('Gib {ei} dazu.', 2), 'Gib ½ Ei (≈ 10 g) dazu.');
+  });
+});
+
+describe('Getauschte Zutaten im Fließtext', () => {
+  const rezept = { id: 'probe', ergibt: { stueck: 10, gewicht: 10 }, zutaten: [{ gruppe: '', posten: [
+    { z: 'ei', m: 1 }, { z: 'eigelb', m: 1 }, { z: 'milch', m: 1, e: 'el' }, { z: 'butter', m: 100 }, { z: 'brauner-zucker', m: 80 }, { z: 'zimt', m: 1, e: 'tl' },
+  ] }] };
+  const TAUSCH = { ei: { zu: 'milch', faktor: 45 }, eigelb: { zu: 'milch', faktor: 15 }, milch: { zu: 'wasser', faktor: 1 }, butter: { zu: 'margarine', faktor: 1 }, 'brauner-zucker': { zu: 'erythrit', faktor: 1 } };
+  const fuelle = (text, { stueck = 10, markiere } = {}) => textFuellen(text, rezept, { zeilen: posten(rezept, { stueck, tausch: TAUSCH }), stueck }, markiere);
+  test('der Satz bleibt beim Original, der Tausch steht als Zusatz dahinter', () => {
+    // vorher: „Nimm 45 ml Milch schon jetzt aus dem Kühlschrank: Eiskalt verbindet sich Ei schlechter mit dem Teig.“
+    assert.equal(fuelle('Nimm {ei} schon jetzt aus dem Kühlschrank: Eiskalt verbindet sich Ei schlechter mit dem Teig.'),
+      'Nimm 1 Ei schon jetzt aus dem Kühlschrank: Eiskalt verbindet sich Ei schlechter mit dem Teig. Getauscht: Statt 1 Ei nimmst du 45 ml Milch.');
+  });
+  test('zwei Tausche in einem Satz – kein „Verquirle 15 ml Milch mit 1 Esslöffel Milch“', () => {
+    assert.equal(fuelle('Verquirle {eigelb} mit {milch:d}.'),
+      'Verquirle 1 Eigelb mit 1 Esslöffel Milch. Getauscht: Statt 1 Eigelb nimmst du 15 ml Milch, statt 1 Esslöffel Milch 1 Esslöffel Wasser.');
+  });
+  test('Beugung im Satz bleibt richtig, der Zusatz steht im Akkusativ', () => {
+    assert.equal(fuelle('Bestreue sie mit {brauner-zucker:d}.'), 'Bestreue sie mit 80 g braunem Zucker. Getauscht: Statt 80 g braunen Zucker nimmst du 80 g Erythrit.');
+    assert.equal(fuelle('{brauner-zucker:n} schmilzt.'), '80 g brauner Zucker schmilzt. Getauscht: Statt 80 g braunen Zucker nimmst du 80 g Erythrit.');
+  });
+  test('Teilmengen und :m rechnen den Zusatz mit derselben Teilmenge', () => {
+    assert.equal(fuelle('Schmilz {butter*0.5:m} Butter.', { stueck: 20 }), 'Schmilz 100 g Butter. Getauscht: Statt 100 g Butter nimmst du 100 g Margarine.');
+  });
+  test('derselbe Tausch zweimal im Satz wird nur einmal genannt', () => {
+    assert.equal(fuelle('Erst {butter*0.5}, dann {butter*0.5}.'), 'Erst 50 g Butter, dann 50 g Butter. Getauscht: Statt 50 g Butter nimmst du 50 g Margarine.');
+  });
+  test('ungetauschte Platzhalter und Texte ohne Tausch bleiben, wie sie sind', () => {
+    assert.equal(fuelle('Gib {zimt} dazu.'), 'Gib 1 Teelöffel Zimt dazu.');
+  });
+  test('markiere umschließt auch die Mengen im Zusatz', () => {
+    assert.equal(fuelle('Gib {ei} dazu.', { markiere: (s) => `<b>${s}</b>` }), 'Gib <b>1 Ei</b> dazu. Getauscht: Statt <b>1 Ei</b> nimmst du <b>45 ml Milch</b>.');
+  });
+  test('halbe Eier: im Satz mit Gewicht, im Zusatz knapp', () => {
+    assert.equal(fuelle('Gib {ei} dazu.', { stueck: 5 }), 'Gib ½ Ei (≈ 25 g) dazu. Getauscht: Statt ½ Ei nimmst du 25 ml Milch.');
   });
 });

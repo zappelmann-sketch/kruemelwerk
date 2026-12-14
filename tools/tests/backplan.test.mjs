@@ -327,6 +327,39 @@ describe('tagesablauf', () => {
     assert.equal(ohneRuhe.temperaturen[0], 160);
   });
 
+  test('lieber die kühlere Sorte zuerst, als den Ofen herunterzuregeln – wenn es den Tag kaum verlängert', () => {
+    // Ohne Vorausschau: Cantuccini (175 °C) sofort, dann herunter auf 150 °C für Zimtsterne, wieder hoch für Vanillekipferl (fertig 12:10).
+    const a = tagesablauf([{ rezept: 'cantuccini' }, { rezept: 'zimtsterne' }, { rezept: 'vanillekipferl' }], { start: '09:00' });
+    assert.deepEqual(a.temperaturen, [150, 175, 175]);
+    assert.equal(a.steigend, true);
+    assert.equal(a.bloecke.some((b) => b.wie === 'runter'), false);
+    assert.equal(a.vorheizen, 1);
+    assert.ok(a.ende <= minutenAus('12:25'), uhrzeit(a.ende));           // höchstens 15 Minuten später
+    assert.ok(a.ofenzeit <= 160, String(a.ofenzeit));                    // und der Ofen läuft nicht länger
+    // Die Reihenfolge je Sorte bleibt: Cantuccini erst backen, dann schneiden, dann zum zweiten Mal backen.
+    const c = a.bloecke.filter((b) => b.rezept === 'cantuccini' && b.art !== 'ruhe' && b.art !== 'vorheizen').map((b) => b.art);
+    assert.deepEqual(c, ['arbeit', 'ofen', 'arbeit', 'ofen']);
+  });
+
+  test('Umstellen verliert nichts: jeder Schritt jeder Sorte genau einmal, keine Überschneidung', () => {
+    const ids = REZEPTE.slice(0, 14).map((r) => r.id);
+    let mitRunter = 0;
+    for (let i = 0; i < ids.length; i++) {
+      for (let j = i + 1; j < ids.length; j++) {
+        for (let k = j + 1; k < ids.length; k += 3) {
+          const liste = [ids[i], ids[j], ids[k]].map((rezept) => ({ rezept, teil: 'ganz' }));
+          const a = tagesablauf(liste);
+          const soll = liste.reduce((s, e) => s + abschnitte(REZEPT[e.rezept], REZEPT[e.rezept].ergibt.stueck).filter((x) => x.art !== 'ruhe').length, 0);
+          assert.equal(a.bloecke.filter((b) => b.art === 'arbeit' || b.art === 'ofen').length, soll, ids.join());
+          assert.equal(ueberlappt(a.bloecke.filter((b) => b.art === 'ofen' || b.art === 'vorheizen')), false);
+          assert.equal(ueberlappt(a.bloecke.filter((b) => b.art === 'arbeit')), false);
+          if (a.bloecke.some((b) => b.wie === 'runter')) mitRunter++;
+        }
+      }
+    }
+    assert.ok(mitRunter > 0, 'es bleiben Tage, an denen Herunterregeln die bessere Wahl ist');
+  });
+
   test('Ende ist plausibel', () => {
     for (const liste of [vier, [{ rezept: 'dominosteine', stueck: 96 }], REZEPTE.slice(10, 20).map((r) => ({ rezept: r.id, stueck: r.ergibt.stueck, teil: 'ganz' }))]) {
       const a = tagesablauf(liste, { start: '08:30' });

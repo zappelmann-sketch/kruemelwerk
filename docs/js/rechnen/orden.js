@@ -7,6 +7,8 @@ import { ORDEN } from '../daten/orden.js';
 const istObjekt = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 const liste = (x) => (Array.isArray(x) ? x : []);
 const zwei = (n) => String(n).padStart(2, '0');
+/** Rezept zu einer Kennung – nur eigene Einträge, damit „constructor“ oder „toString“ aus einer Sicherung kein Rezept sind. */
+export const rezeptVon = (id, rezepte = REZEPT) => (typeof id === 'string' && istObjekt(rezepte) && Object.hasOwn(rezepte, id) ? rezepte[id] : null);
 
 /** Datum aus Date, ISO-Text, „JJJJ-MM-TT“ (als Ortszeit, mittags) oder Millisekunden; unbrauchbar → null. */
 export function datumLesen(wert) {
@@ -80,13 +82,13 @@ export function bilanz(eintraege, rezepte = REZEPT) {
   for (const e of liste(eintraege)) {
     stueck += e.stueck || 0;
     if (e.tag) tage.add(e.tag);
-    if (!rezepte[e.rezept]) continue;
+    if (!rezeptVon(e.rezept, rezepte)) continue;
     const s = je.get(e.rezept) || { rezept: e.rezept, stueck: 0, mal: 0, sterne: 0, bewertet: 0 };
     s.stueck += e.stueck || 0; s.mal += 1;
     if (e.sterne > 0) { s.sterne += e.sterne; s.bewertet += 1; }
     je.set(e.rezept, s);
   }
-  const name = (id) => String((rezepte[id] && rezepte[id].name) || id);
+  const name = (id) => String((rezeptVon(id, rezepte) || {}).name || id);
   const jeSorte = [...je.values()].map((s) => ({ rezept: s.rezept, stueck: s.stueck, mal: s.mal, schnitt: s.bewertet ? s.sterne / s.bewertet : 0 }))
     .sort((a, b) => b.stueck - a.stueck || b.mal - a.mal || name(a.rezept).localeCompare(name(b.rezept), 'de'));
   const bewertete = jeSorte.filter((s) => s.schnitt > 0);
@@ -108,7 +110,7 @@ function fakten(z, heute, rezepte) {
   const eintraege = tagebuchLesen(z);
   const ende = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + 1);   // Einträge aus der Zukunft zählen für Datumsorden nicht
   const datiert = eintraege.filter((e) => e.datum && e.datum < ende);
-  const bekannt = eintraege.filter((e) => rezepte[e.rezept]);
+  const bekannt = eintraege.filter((e) => rezeptVon(e.rezept, rezepte));
   const jeTag = new Map();
   for (const e of datiert) jeTag.set(e.tag, (jeTag.get(e.tag) || 0) + e.stueck);
   const familie = istObjekt(z.familie) ? z.familie : {};
@@ -127,8 +129,8 @@ function fakten(z, heute, rezepte) {
     frueh: datiert.some((e) => vorDemAdvent(e.datum)),
     bewertet: eintraege.filter((e) => e.sterne > 0).length,
     notizen: eintraege.filter((e) => e.notiz.trim()).length,
-    favoriten: new Set(liste(z.favoriten).filter((id) => typeof id === 'string' && rezepte[id])).size,
-    planSorten: new Set(plan.map((p) => p.rezept).filter((id) => typeof id === 'string' && rezepte[id])).size,
+    favoriten: new Set(liste(z.favoriten).filter((id) => rezeptVon(id, rezepte))).size,
+    planSorten: new Set(plan.map((p) => p.rezept).filter((id) => rezeptVon(id, rezepte))).size,
     profile: istObjekt(z.profil) ? new Set(liste(z.profil.aktiv).filter((p) => typeof p === 'string' && p)).size : 0,
     bestellung: eingang.some((b) => !b.beispiel && typeof b.status === 'string' && !ANGENOMMEN_NICHT.has(b.status))
       || plan.some((p) => p.bestellung && !beispiele.has(p.bestellung)),

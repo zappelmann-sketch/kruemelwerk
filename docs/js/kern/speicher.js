@@ -25,7 +25,8 @@ export const STANDARD = {
     kruemel: true,            // Maskottchen zeigen
     tipps: true,
     vorspann: true,
-    extern: { karte: false, produkte: false, sprache: false },   // Einwilligungen für Dienste außerhalb der App
+    kuerzel: true,            // Tastenkürzel aus einzelnen Buchstaben (?, /, g r …) – abschaltbar, weil sie Sprachsteuerungen stören können
+    extern: { karte: false, produkte: false, sprache: false, stimme: false },   // Einwilligungen für Dienste außerhalb der App
   },
   profil: { aktiv: [], nurPassende: false, anpassen: true },
   favoriten: [],
@@ -34,7 +35,7 @@ export const STANDARD = {
   lieferdemo: null,           // nur auf Wunsch gemerkte Adresse der Liefer-Demo: { adresse }
   mengen: {},                 // zuletzt gewählte Stückzahl je Rezept
   backen: {},                 // Stand im Backmodus je Rezept: { schritt, stueck, zeit }
-  liste: { eigene: [], abgehakt: {}, vorrat: {}, markt: 'aldi', laden: null },   // laden: gewählter Markt { name, kette, adresse, lat, lon }
+  liste: { eigene: [], abgehakt: {}, vorrat: {}, markt: 'aldi', laden: null },   // laden: gewählter Markt { id, name, kette, adresse, lat, lon }
   preise: {},                 // eigene Preise je Zutat: { preis, menge, markt, datum, ean, name }
   ort: null,                  // { lat, lon, text }
   wecker: [],
@@ -46,20 +47,46 @@ export const STANDARD = {
 
 const kopie = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
 
-/** Legt gespeicherte Werte über die Standardwerte, damit neue Felder nach einem Update vorhanden sind. */
+const VERBOTEN = new Set(['__proto__', 'constructor', 'prototype']);
+const istObjekt = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+
+/**
+ * Legt gespeicherte Werte über die Standardwerte, damit neue Felder nach einem Update vorhanden sind.
+ * Was den falschen Typ hat (von Hand veränderte oder beschädigte Sicherung), wird durch den Standardwert ersetzt.
+ */
 function mischen(basis, neu) {
-  if (Array.isArray(basis) || basis === null || typeof basis !== 'object') return neu === undefined ? kopie(basis) : neu;
+  if (Array.isArray(basis)) return Array.isArray(neu) ? neu : kopie(basis);
+  if (basis === null) return istObjekt(neu) ? neu : null;                      // null heißt „noch nichts gewählt“ – erlaubt sind null oder ein Objekt
+  if (typeof basis !== 'object') return typeof neu === typeof basis && (typeof neu !== 'number' || Number.isFinite(neu)) ? neu : basis;
+  const quelle = istObjekt(neu) ? neu : {};
   const aus = {};
-  for (const k of Object.keys(basis)) aus[k] = neu && typeof neu === 'object' && k in neu ? mischen(basis[k], neu[k]) : kopie(basis[k]);
-  if (neu && typeof neu === 'object') for (const k of Object.keys(neu)) if (!(k in aus)) aus[k] = neu[k];
+  for (const k of Object.keys(basis)) aus[k] = Object.hasOwn(quelle, k) ? mischen(basis[k], quelle[k]) : kopie(basis[k]);
+  for (const k of Object.keys(quelle)) if (!Object.hasOwn(aus, k) && !VERBOTEN.has(k)) aus[k] = quelle[k];
   return aus;
+}
+
+// Listen, auf die sich die Ansichten verlassen: Einträge mit falscher Form fliegen heraus, bevor sie etwas zum Absturz bringen.
+const OBJEKT_LISTEN = ['plan', 'wecker', 'tagebuch', 'familie.eingang', 'familie.ausgang', 'liste.eigene'];
+const TEXT_LISTEN = ['favoriten', 'profil.aktiv'];
+function bereinigen(z) {
+  const eltern = (pfad) => { const t = pfad.split('.'); const letzter = t.pop(); return [t.reduce((o, k) => o[k], z), letzter]; };
+  for (const pfad of OBJEKT_LISTEN) { const [o, k] = eltern(pfad); o[k] = o[k].filter(istObjekt).slice(0, 5000); }
+  for (const pfad of TEXT_LISTEN) { const [o, k] = eltern(pfad); o[k] = [...new Set(o[k].filter((x) => typeof x === 'string' && x.length > 0 && x.length <= 80))].slice(0, 500); }
+  z.plan = z.plan.filter((p) => typeof p.id === 'string' && typeof p.rezept === 'string' && Number.isFinite(p.stueck) && p.stueck > 0);
+  z.tagebuch = z.tagebuch.filter((t) => typeof t.rezept === 'string');
+  z.wecker = z.wecker.filter((w) => typeof w.id === 'string' && ['laeuft', 'pause', 'klingelt'].includes(w.status)
+    && Number.isFinite(w.dauer) && w.dauer > 0 && Number.isFinite(w.ende) && Number.isFinite(w.rest));
+  z.planung.tage = z.planung.tage.filter((t) => Number.isInteger(t) && t >= 0 && t <= 6);
+  if (!istObjekt(z.planung.termine)) z.planung.termine = {};
+  z.v = STANDARD.v;
+  return z;
 }
 
 let speicherGeht = true;
 function laden() {
   try {
     const roh = localStorage.getItem(SCHLUESSEL);
-    return mischen(STANDARD, roh ? JSON.parse(roh) : {});
+    return bereinigen(mischen(STANDARD, roh ? JSON.parse(roh) : {}));
   } catch { speicherGeht = false; return kopie(STANDARD); }
 }
 
@@ -110,11 +137,20 @@ export const speicherVerfuegbar = () => speicherGeht;
 export const sichern = () => { if (warten) { clearTimeout(warten); schreiben(); } };
 
 /** Alles als Datei-Inhalt (Sicherung) bzw. aus einer Sicherung zurückholen. */
-export function exportieren() { return JSON.stringify({ app: 'kruemelwerk', exportiert: new Date().toISOString(), daten: zustand }, null, 1); }
+/** Sicherung als Text. Laufende Wecker gehören nicht hinein: Sie wären beim Einspielen längst abgelaufen. */
+export function exportieren() { return JSON.stringify({ app: 'kruemelwerk', exportiert: new Date().toISOString(), daten: { ...zustand, wecker: [] } }, null, 1); }
+
+/**
+ * Spielt eine Sicherung ein. Wirft einen Fehler mit verständlichem Text (fehler.message), wenn die Datei nicht passt –
+ * der bisherige Stand bleibt dann unverändert.
+ */
 export function importieren(text) {
-  const o = JSON.parse(text);
-  if (!o || o.app !== 'kruemelwerk' || typeof o.daten !== 'object') throw new Error('Das ist keine Krümelwerk-Sicherung.');
-  zustand = mischen(STANDARD, o.daten);
+  if (typeof text !== 'string' || text.length > 4000000) throw new Error('Die Datei ist zu groß für eine Krümelwerk-Sicherung.');
+  let o = null;
+  try { o = JSON.parse(text); } catch { throw new Error('Die Datei lässt sich nicht lesen – sie ist beschädigt oder keine Krümelwerk-Sicherung.'); }
+  if (!istObjekt(o) || o.app !== 'kruemelwerk' || !istObjekt(o.daten)) throw new Error('Das ist keine Krümelwerk-Sicherung.');
+  if (Number(o.daten.v) > STANDARD.v) throw new Error('Diese Sicherung stammt aus einer neueren Version von Krümelwerk und lässt sich hier nicht einspielen.');
+  zustand = bereinigen(mischen(STANDARD, o.daten));
   schreiben();
   melden('');
 }

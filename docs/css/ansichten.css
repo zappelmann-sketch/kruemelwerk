@@ -61,6 +61,9 @@ main { flex: 1; min-width: 0; }
 .fuss-links { display: flex; flex-wrap: wrap; gap: .25rem 1.4rem; margin: 0; padding: 0; }
 .fuss-links a { display: inline-flex; align-items: center; min-height: var(--ziel); color: var(--tinte); }
 @media (min-width: 62rem) { .fuss-innen { grid-template-columns: 1fr auto; align-items: center; } }
+/* Unten rechts steht Krümel – die Links im Fuß halten Abstand, damit er keinen verdeckt */
+@media (min-width: 62rem) and (max-width: 92rem) { .fuss-innen { padding-right: 5.25rem; } }
+.fuss-marke .klein { display: inline-block; margin-top: .15rem; }
 
 .start-warten { display: grid; place-items: center; min-height: 50vh; }
 .warte-stern { width: 3rem; height: 3rem; border-radius: 50%; border: 3px solid var(--linie); border-top-color: var(--tanne); animation: drehen 1s linear infinite; }
@@ -126,26 +129,37 @@ main { flex: 1; min-width: 0; }
 .rz-tun { display: flex; flex-wrap: wrap; gap: var(--s2); }
 @media (min-width: 56rem) { .rz-kopf { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--s7); } .rz-kopf .rz-bild { order: 2; } }
 
-.rz-zeiten { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.2rem, 1fr)); gap: var(--s3); margin-block: var(--s5); }
+.rz-zeiten { container: rzz / inline-size; display: grid; grid-template-columns: repeat(auto-fit, minmax(8.2rem, 1fr)); gap: var(--s3); margin-block: var(--s5); }
 .rz-zeit { display: flex; gap: var(--s3); align-items: center; padding: var(--s3) var(--s4); border-radius: var(--r-m); background: var(--flaeche); border: 1px solid var(--linie); }
 .rz-zeit .icon { color: var(--gold-tief); width: 1.6rem; height: 1.6rem; flex: none; }
-.rz-zeit b { display: block; font-size: 1.05rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.rz-zeit > div { min-width: 0; }
+.rz-zeit b { display: block; font-size: 1.05rem; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
 .rz-zeit span { display: block; font-size: .8rem; color: var(--tinte-2); line-height: 1.3; }
+/* Zwei schmale Spalten (kleine Handys): das Symbol rückt über den Text, damit kein Wort mitten durchbricht.
+   Die Grenzen stehen in rem und folgen so der eingestellten Schriftgröße. */
+@container rzz (min-width: 17.1rem) and (max-width: 22rem) {
+  .rz-zeit { flex-direction: column; align-items: flex-start; gap: var(--s2); padding: var(--s3); }
+}
 
 .rechner { position: sticky; top: calc(var(--kopf-h) + .5rem); z-index: 20; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); align-items: center; padding: var(--s3) var(--s4); border-radius: var(--r-l); background: color-mix(in srgb, var(--flaeche) 92%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--linie-stark); box-shadow: var(--schatten-2); margin-bottom: var(--s5); }
 .rechner-wort { font-weight: 700; }
 .rechner-schnell { display: flex; gap: var(--s1); flex-wrap: wrap; }
-.rechner-schnell .chip { min-height: 2.25rem; padding-inline: .8em; font-variant-numeric: tabular-nums; }
+.rechner-schnell .chip { position: relative; min-height: 2.25rem; padding-inline: .8em; font-variant-numeric: tabular-nums; }
+/* klein im Bild, aber mit der Trefferfläche eines Knopfes */
+.rechner-schnell .chip::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--ziel); transform: translateY(-50%); }
 .rechner-info { flex: 1 1 14rem; margin: 0; font-size: .9rem; color: var(--tinte-2); }
 .rechner-info b { color: var(--tinte); }
-@media (max-width: 40rem) { .rechner { top: calc(var(--kopf-h) + .25rem); padding: var(--s2) var(--s3); } .rechner-schnell { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding: 3px; margin: -3px; scrollbar-width: none; } .rechner-schnell > * { flex: none; } }
+.rechner-info--unten { display: none; }
+/* Sehr schmal (oder große Schrift): Das Wort „Ich backe“ bleibt für Screenreader, im Bild reicht „250 Stück“ – so bleibt die Leiste einzeilig. */
+@media (max-width: 22rem) { .rechner > label.rechner-wort { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@media (max-width: 40rem) { .rechner { top: calc(var(--kopf-h) + .25rem); padding: var(--s2) var(--s3); } .rechner-info--innen { display: none; } .rechner-info--unten { display: block; margin: var(--s2) var(--s1) 0; } .rechner-schnell { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding: 5px 3px; margin: -5px -3px; scrollbar-width: none; } .rechner-schnell > * { flex: none; } }
 
 .rz-spalten { display: grid; gap: var(--s6); align-items: start; }
 @media (min-width: 62rem) { .rz-spalten { grid-template-columns: minmax(19rem, 25rem) minmax(0, 1fr); gap: var(--s7); } .rz-links { position: sticky; top: calc(var(--kopf-h) + 6.2rem); max-height: calc(100dvh - var(--kopf-h) - 7rem); overflow-y: auto; padding: 4px; margin: -4px; scrollbar-width: thin; } }
 
 .zutaten-gruppe { margin: var(--s4) 0 var(--s1); font-family: var(--schrift); font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-tief); }
 .zutaten { margin: 0; padding: 0; list-style: none; }
-.zutat { display: grid; grid-template-columns: auto minmax(4.6rem, auto) 1fr; gap: 0 var(--s3); align-items: baseline; padding: .5rem 0; border-bottom: 1px dashed var(--linie-stark); cursor: pointer; }
+.zutat { display: grid; grid-template-columns: auto minmax(4.6rem, auto) 1fr; gap: 0 var(--s3); align-items: baseline; align-content: center; min-height: var(--ziel); padding: .5rem 0; border-bottom: 1px dashed var(--linie-stark); cursor: pointer; }
 .zutaten li:last-child .zutat { border-bottom: 0; }
 .zutat .kasten { min-height: 0; padding: 0; align-self: center; }
 .zutat .kasten input { margin: 0; }
@@ -184,8 +198,9 @@ main { flex: 1; min-width: 0; }
 .zettel-liste { margin: 0; padding-left: 1.2rem; }
 .zettel-liste li + li { margin-top: .5rem; }
 .naehr-wahl { display: inline-flex; padding: 3px; border-radius: var(--r-voll); background: var(--flaeche-2); border: 1px solid var(--linie); margin-bottom: var(--s3); }
-.naehr-wahl button { min-height: 2.25rem; padding: 0 1rem; border: 0; border-radius: var(--r-voll); background: none; font-weight: 650; color: var(--tinte-2); }
+.naehr-wahl button { position: relative; min-height: 2.25rem; padding: 0 1rem; border: 0; border-radius: var(--r-voll); background: none; font-weight: 650; color: var(--tinte-2); }
 .naehr-wahl button[aria-pressed="true"] { background: var(--tanne); color: var(--auf-tanne); }
+.naehr-wahl button::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--ziel); transform: translateY(-50%); }
 .allergen-liste { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
 .rz-block { margin-top: var(--s6); }
 .rz-block > h2 { display: flex; align-items: center; gap: .6rem; }
@@ -208,7 +223,8 @@ main { flex: 1; min-width: 0; }
 
 /* Bildnachweis am Rezeptfoto */
 .rz-bild { position: relative; }
-.rz-quelle { position: absolute; right: .6rem; bottom: .6rem; display: block; max-width: calc(100% - 1.2rem); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 500; font-size: .75rem; text-decoration: none; }
+/* Der durchsichtige Rand vergrößert nur die Trefferfläche: Das Schild bleibt klein, lässt sich aber wie ein Knopf treffen. */
+.rz-quelle { position: absolute; right: 0; bottom: 0; display: block; max-width: 100%; border: .72rem solid transparent; background-clip: padding-box; box-shadow: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 500; font-size: .75rem; text-decoration: none; }
 .rz-quelle:hover { text-decoration: underline; }
 
 /* Kosten auf der Rezeptseite */

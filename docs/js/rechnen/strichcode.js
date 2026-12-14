@@ -34,6 +34,20 @@ export function normalisieren(text) {
   return z.length === 8 || z.length === 13 ? z : null;
 }
 
+/**
+ * UPC-E (8 Ziffern, kurze Form amerikanischer Codes) → EAN-13 der ausgeschriebenen UPC-A-Form, sonst null.
+ * Die Prüfziffer eines UPC-E gehört zur langen Form – als EAN-8 geprüft fiele sie fast immer durch.
+ * 0 425261 4 → UPC-A 0 42100 00526 4 → EAN-13 0042100005264
+ */
+export function upcE(code) {
+  const z = nurZiffern(code);
+  if (z.length !== 8 || (z[0] !== '0' && z[0] !== '1')) return null;
+  const [ns, a, b, c, d, e, f, pz] = z;
+  const mitte = f <= '2' ? `${a}${b}${f}0000${c}${d}${e}` : f === '3' ? `${a}${b}${c}00000${d}${e}` : f === '4' ? `${a}${b}${c}${d}00000${e}` : `${a}${b}${c}${d}${e}0000${f}`;
+  const lang = `0${ns}${mitte}${pz}`;
+  return gueltig(lang) ? lang : null;
+}
+
 // ───────── Erzeuger ─────────
 
 // Breiten der vier Elemente einer Ziffer in Modulen. L und R haben dieselben Breiten (R beginnt mit einem Strich),
@@ -307,7 +321,9 @@ export function allergeneAusTags(tags) {
  */
 export function mengeLesen(text) {
   if (text == null) return null;
-  const t = String(text).toLowerCase().replace(/,/g, '.').replace(/\s+/g, ' ').trim();
+  const t = String(text).slice(0, 80).toLowerCase().replace(/\s+/g, ' ').trim()
+    .replace(/\b([1-9]\d{0,2})[.,](\d{3})(?=\s*(?:g|gr|ml)\b)/g, '$1$2')   // „1.000 g“ ist ein Kilo (Tausenderpunkt), kein Gramm
+    .replace(/,/g, '.');
   const m = /(?:(\d+(?:\.\d+)?)\s*[x×*]\s*)?(\d+(?:\.\d+)?)\s*(kg|g|gr|mg|l|ltr|liter|ml|cl|dl|stück|stk|st|eier|er)\b/.exec(t);
   if (!m) { const nur = /^(\d+)$/.exec(t); return nur ? { wert: Number(nur[1]), einheit: 'stk' } : null; }
   const anzahl = m[1] ? Number(m[1]) : 1, n = Number(m[2]);
@@ -316,30 +332,37 @@ export function mengeLesen(text) {
   return wert > 0 ? { wert, einheit: faktor[1] } : null;
 }
 
+// Fremde Antworten sind nicht vertrauenswürdig: nur Text annehmen (Zahlen werden Text), Länge begrenzen.
+const text = (v, max = 120) => (typeof v === 'string' || typeof v === 'number' ? String(v).replace(/\s+/g, ' ').trim().slice(0, max) : '');
+const textListe = (v, max = 60) => (Array.isArray(v) ? v.filter((t) => typeof t === 'string' && t.length <= 200).slice(0, max) : []);
+
 /** Wertet eine Antwort von /api/v2/product/<ean> aus. null, wenn das Produkt unbekannt ist. */
 export function produktAuswerten(antwort) {
-  const p = antwort && antwort.product;
-  if (!p || antwort.status === 0) return null;
-  const name = (p.product_name_de || p.product_name || p.generic_name_de || '').trim();
-  const al = allergeneAusTags(p.allergens_tags), sp = allergeneAusTags(p.traces_tags);
+  const p = antwort && typeof antwort === 'object' ? antwort.product : null;
+  if (!p || typeof p !== 'object' || antwort.status === 0) return null;
+  const name = text(p.product_name_de) || text(p.product_name) || text(p.generic_name_de);
+  const al = allergeneAusTags(textListe(p.allergens_tags)), sp = allergeneAusTags(textListe(p.traces_tags));
   let menge = null;
-  if (typeof p.product_quantity === 'number' || /^\d/.test(String(p.product_quantity || ''))) {
-    const einheit = String(p.product_quantity_unit || '').toLowerCase();
-    if (einheit === 'g' || einheit === 'ml') menge = { wert: Number(p.product_quantity), einheit };
+  const pq = typeof p.product_quantity === 'number' ? p.product_quantity : /^\d+(\.\d+)?$/.test(text(p.product_quantity)) ? Number(text(p.product_quantity)) : NaN;
+  if (Number.isFinite(pq) && pq > 0 && pq < 1e6) {
+    const einheit = text(p.product_quantity_unit, 5).toLowerCase();
+    if (einheit === 'g' || einheit === 'ml') menge = { wert: pq, einheit };
   }
-  if (!menge) menge = mengeLesen(p.quantity);
-  const labels = Array.isArray(p.labels_tags) ? p.labels_tags : [];
+  if (!menge) menge = mengeLesen(text(p.quantity, 80) || null);
+  const labels = textListe(p.labels_tags);
+  const nutri = text(p.nutriscore_grade, 2);
+  const code = nurZiffern(text(antwort.code, 20) || text(p.code, 20));
   return {
-    code: antwort.code || p.code || '',
+    code,
     name: name || null,
-    marke: String(p.brands || '').split(',')[0].trim() || null,
-    mengeText: (p.quantity || '').trim() || null,
+    marke: text(p.brands, 200).split(',')[0].trim().slice(0, 60) || null,
+    mengeText: text(p.quantity, 40) || null,
     menge,
-    kategorien: Array.isArray(p.categories_tags) ? p.categories_tags : [],
+    kategorien: textListe(p.categories_tags, 100),
     allergene: al.ids,
-    allergeneFremd: al.fremd,
+    allergeneFremd: al.fremd.slice(0, 10).map((a) => a.slice(0, 40)),
     spuren: sp.ids.filter((id) => !al.ids.includes(id)),
-    nutriscore: /^[a-e]$/i.test(p.nutriscore_grade || '') ? p.nutriscore_grade.toUpperCase() : null,
+    nutriscore: /^[a-e]$/i.test(nutri) ? nutri.toUpperCase() : null,
     laktosefrei: labels.some((l) => /lactose-free|no-lactose|laktosefrei/.test(l)),
     vegan: labels.includes('en:vegan'),
   };
@@ -381,12 +404,14 @@ export function zutatVorschlaege(produkt, { preise = PREISE, zutaten = ZUTATEN, 
 
 /** Jüngste gemeldete Preise aus /api/v1/prices: [{ preis, waehrung, datum, ort, je }] neueste zuerst. */
 export function preiseAuswerten(antwort) {
-  const items = antwort && Array.isArray(antwort.items) ? antwort.items : [];
-  return items.filter((x) => typeof x.price === 'number' && x.price > 0).map((x) => {
-    const l = x.location || {};
-    const ort = [l.osm_name, l.osm_address_city].filter(Boolean).join(', ') || null;
-    return { preis: x.price, waehrung: x.currency || 'EUR', datum: x.date || null, ort, je: x.price_per === 'KILOGRAM' ? 'kg' : x.price_per === 'UNIT' ? 'Stück' : null };
-  }).sort((a, b) => String(b.datum).localeCompare(String(a.datum)));
+  const items = antwort && Array.isArray(antwort.items) ? antwort.items.slice(0, 50) : [];
+  return items.filter((x) => x && typeof x === 'object' && typeof x.price === 'number' && Number.isFinite(x.price) && x.price > 0 && x.price < 10000).map((x) => {
+    const l = x.location && typeof x.location === 'object' ? x.location : {};
+    const ort = [text(l.osm_name, 60), text(l.osm_address_city, 40)].filter(Boolean).join(', ') || null;
+    const waehrung = x.currency == null ? 'EUR' : /^[A-Z]{3}$/.test(text(x.currency, 4)) ? text(x.currency, 4) : null;   // unklare Währung: weglassen
+    const datum = /^\d{4}-\d{2}-\d{2}/.test(text(x.date, 30)) ? text(x.date, 10) : null;
+    return waehrung && { preis: x.price, waehrung, datum, ort, je: x.price_per === 'KILOGRAM' ? 'kg' : x.price_per === 'UNIT' ? 'Stück' : null };
+  }).filter(Boolean).sort((a, b) => String(b.datum).localeCompare(String(a.datum)));
 }
 
 /** Grundpreis: Euro je 1000 Grundeinheiten (kg bzw. l) oder je Stück. */

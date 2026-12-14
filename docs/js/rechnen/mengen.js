@@ -2,7 +2,8 @@
 // Läuft im Browser und in Node (Datenprüfung, Tests).
 import { ZUTATEN, MASSE, BEUGUNG, inGrundeinheit } from '../daten/zutaten.js';
 
-const de = (n, stellen = 0) => n.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: stellen });
+// Ein fehlender oder kaputter Wert (etwa aus einer von Hand geänderten Sicherung) wird zum Strich, statt die Ansicht abstürzen zu lassen.
+const de = (n, stellen = 0) => (typeof n === 'number' && Number.isFinite(n) ? n.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: stellen }) : '–');
 
 /** 2.5 → „2½“, 0.25 → „¼“ (auf Viertel gerundet, mindestens ¼). */
 export function bruch(n, schritt = 0.25) {
@@ -71,7 +72,9 @@ export function mengeTeile(id, menge, { mass = null, loeffel = true, lang = fals
     if (n % 1 !== 0 && n > 3) n = Math.round(menge);
     const einzahl = n <= 1;
     name = kurz ? (einzahl ? zt.stueck : zt.stuecke) : (einzahl ? zt.name : zt.mehr);
-    const halb = n % 1 !== 0 && zt.gJe > 5 ? `≈ ${gewicht(n * zt.gJe)}` : '';
+    // Angebrochenes Stück: Das Gewicht nennt, was wirklich gebraucht wird – „½ Ei“ ist nur die gerundete Anzeige.
+    // Wer für 20 Stück 0,2 Eier braucht, soll 10 g abwiegen, nicht die 25 g eines halben Eis.
+    const halb = n % 1 !== 0 && zt.gJe > 5 ? `≈ ${gewicht(menge * zt.gJe)}` : '';
     return { zahl: bruch(n, 0.5), name, zusatz: halb && zt.halb ? `${halb} – ${zt.halb}` : halb, halb };
   }
   const einheit = zt.einheit === 'ml' ? volumen : gewicht;
@@ -88,7 +91,8 @@ export function mengeText(id, menge, o) { const t = mengeTeile(id, menge, o); re
 /**
  * Alle Zutatenzeilen eines Rezepts für eine Stückzahl, mit angewandten Tauschen.
  * tausch: { '<zutat>': { zu: '<zutat>', faktor: 1 } }
- * Jede Zeile: { k, z, original, gruppe, menge (Grundeinheit), gramm, mass, hinweis, haftet, optional, getauscht }
+ * Jede Zeile: { k, z, original, gruppe, menge (Grundeinheit), gramm, mass, hinweis, haftet, optional, getauscht, vorher }
+ * vorher: nur bei getauschten Zeilen – die Zutat, wie das Rezept sie nennt: { z, menge (Grundeinheit), mass }
  */
 export function posten(rezept, { stueck = rezept.ergibt.stueck, tausch = null } = {}) {
   const f = stueck / rezept.ergibt.stueck;
@@ -97,12 +101,16 @@ export function posten(rezept, { stueck = rezept.ergibt.stueck, tausch = null } 
     for (const p of g.posten) {
       const t = tausch && tausch[p.z];
       const z = t ? t.zu : p.z;
-      const grund = inGrundeinheit(p.z, p.m, p.e) * f * (t ? t.faktor ?? 1 : 1);
+      const roh = inGrundeinheit(p.z, p.m, p.e) * f;
+      const grund = roh * (t ? t.faktor ?? 1 : 1);
       const zt = ZUTATEN[z];
       if (!zt) throw new Error(`Rezept ${rezept.id}: unbekannte Zutat ${z}`);
+      // Das Küchenmaß bleibt beim Tausch, wenn der Ersatz es auch kennt („1½ EL Milch“ → „1½ EL Wasser“, nicht „25 ml“).
+      const mass = p.e && (!t || (zt.mass && zt.mass[p.e])) ? p.e : null;
       aus.push({
         k: p.k || p.z, z, original: p.z, gruppe: g.gruppe, menge: grund, gramm: grund * (zt.gJe ?? 1),
-        mass: t ? null : p.e || null, hinweis: p.hinweis || '', haftet: p.haftet ?? 1, optional: !!p.optional, getauscht: !!t,
+        mass, hinweis: p.hinweis || '', haftet: p.haftet ?? 1, optional: !!p.optional, getauscht: !!t,
+        vorher: t ? { z: p.z, menge: roh, mass: p.e || null } : null,
       });
     }
   }
@@ -147,12 +155,29 @@ export function backzeitText(rezept) {
  *   {temp}              Backtemperatur            {temp:160}       andere Temperatur (Ober-/Unterhitze) umgerechnet
  *   {backzeit}          „10 bis 12 Minuten“
  * kontext: { zeilen (von posten()), stueck, einstellungen }; markiere(text) umschließt eingesetzte Mengen (z. B. mit <b>).
+ *
+ * Getauschte Zutaten (Gesundheitsprofil): Der Satz bleibt so, wie das Rezept ihn schreibt – mit der Original-Zutat und
+ * ihrer Menge –, und am Ende steht „Getauscht: Statt 1 Ei nimmst du 45 ml Milch.“ Den Ersatz in den Satz zu setzen,
+ * ergäbe Unsinn wie „Verquirle 15 ml Milch mit 1 Esslöffel Milch“ oder „Nimm 45 ml Milch aus dem Kühlschrank: Eiskalt
+ * verbindet sich Ei schlechter“ – der Satz spricht ja über die Eigenschaften der Original-Zutat.
  */
+function mengeImText(z, menge, mass, fall, loeffel, mitHalb = true) {
+  const t = mengeTeile(z, menge, { mass, loeffel, lang: true, kurz: true });
+  const dativ = fall === 'd';
+  const zahl = dativ && t.n > 1 ? t.zahl.replace(/löffel$/, 'löffeln') : t.zahl;
+  if (fall === 'm') return zahl;
+  const form = fall === 'n' ? null : BEUGUNG[t.name];
+  const name = (form && form[dativ ? 1 : 0]) || t.name;
+  return `${zahl} ${name}${mitHalb && t.halb ? ` (${t.halb})` : ''}`;
+}
+
 export function textFuellen(text, rezept, kontext, markiere = (s) => s) {
   const { zeilen, stueck } = kontext;
   const e = kontext.einstellungen || {};
   const f = stueck / rezept.ergibt.stueck;
-  return text.replace(/\{([^}]+)\}/g, (_, inhalt) => {
+  const loeffel = e.loeffel !== false;
+  const tausche = [];                     // [{ von, zu }] in der Reihenfolge des Textes, ohne Doppelte
+  const aus = text.replace(/\{([^}]+)\}/g, (_, inhalt) => {
     if (inhalt === 'stueck') return markiere(de(stueck));
     if (inhalt === 'backzeit') return markiere(backzeitText(rezept));
     if (inhalt === 'temp') return markiere(temperatur(rezept, e));
@@ -168,14 +193,18 @@ export function textFuellen(text, rezept, kontext, markiere = (s) => s) {
     const zeile = zeilen.find((x) => x.k === m[1]);
     if (!zeile) throw new Error(`Rezept ${rezept.id}: Platzhalter {${inhalt}} – keine Zutatenzeile „${m[1]}“`);
     const teil = m[2] ? Number(m[2]) : 1;
-    const t = mengeTeile(zeile.z, zeile.menge * teil, { mass: zeile.mass, loeffel: e.loeffel !== false, lang: true, kurz: true });
-    const dativ = m[3] === 'd';
-    const menge = dativ && t.n > 1 ? t.zahl.replace(/löffel$/, 'löffeln') : t.zahl;
-    if (m[3] === 'm') return markiere(menge);
-    const form = m[3] === 'n' ? null : BEUGUNG[t.name];
-    const name = (form && form[dativ ? 1 : 0]) || t.name;
-    return markiere(`${menge} ${name}${t.halb ? ` (${t.halb})` : ''}`);
+    const v = zeile.getauscht && zeile.vorher;
+    if (v) {
+      const von = markiere(mengeImText(v.z, v.menge * teil, v.mass, 'a', loeffel, false));
+      const zu = markiere(mengeImText(zeile.z, zeile.menge * teil, zeile.mass, 'a', loeffel, false));
+      if (!tausche.some((x) => x.von === von && x.zu === zu)) tausche.push({ von, zu });
+      return markiere(mengeImText(v.z, v.menge * teil, v.mass, m[3], loeffel));
+    }
+    return markiere(mengeImText(zeile.z, zeile.menge * teil, zeile.mass, m[3], loeffel));
   });
+  if (!tausche.length) return aus;
+  const [erst, ...rest] = tausche;
+  return `${aus} Getauscht: Statt ${erst.von} nimmst du ${erst.zu}${rest.map((x) => `, statt ${x.von} ${x.zu}`).join('')}.`;
 }
 
 /** Dauer lesbar: 45 Min. · 1 Std. 20 Min. · 2 Tage */

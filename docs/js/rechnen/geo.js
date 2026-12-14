@@ -53,7 +53,8 @@ export const runden = (wert, stellen = 3) => Math.round(wert * 10 ** stellen) / 
  * `radius` Meter entsprechen `groesse` Zeichen-Einheiten. Punkte außerhalb landen am Rand (aussen: true).
  */
 export function projizieren(mitte, punkt, radius, groesse = 100) {
-  const ost = (punkt.lon - mitte.lon) * RAD * ERDRADIUS * Math.cos(mitte.lat * RAD);
+  const dLon = ((((punkt.lon - mitte.lon) % 360) + 540) % 360) - 180;   // kürzester Weg, auch über die Datumsgrenze (179° → −179° sind 2°, nicht 358°)
+  const ost = dLon * RAD * ERDRADIUS * Math.cos(mitte.lat * RAD);
   const nord = (punkt.lat - mitte.lat) * RAD * ERDRADIUS;
   let x = (ost / radius) * groesse, y = (-nord / radius) * groesse;
   const r = Math.hypot(x, y);
@@ -327,23 +328,48 @@ export function overpassAbfrage(ort, radius, grenze = 120) {
   return `[out:json][timeout:20];nwr["shop"="supermarket"](around:${Math.round(radius)},${runden(ort.lat)},${runden(ort.lon)});out tags center ${grenze};`;
 }
 
+// Fremde Antworten sind nicht vertrauenswürdig: nur Text annehmen, Länge begrenzen, Koordinaten prüfen.
+const kurz = (v, max) => (typeof v === 'string' || typeof v === 'number' ? String(v).replace(/\s+/g, ' ').trim().slice(0, max) : '');
+const istBreite = (v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= 90;
+const istLaenge = (v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= 180;
+const OSM_TYPEN = ['node', 'way', 'relation'];
+
+/**
+ * Hat Overpass die Abfrage abgebrochen? Bei Zeitüberschreitung oder Speichermangel antwortet der Dienst trotzdem mit
+ * HTTP 200 – mit leerer oder unvollständiger Liste und einem Vermerk („remark: runtime error …“). Ohne diese Prüfung
+ * stünde da „Kein Supermarkt im Umkreis“. Auch eine Antwort ohne Liste gilt als Fehler.
+ */
+export function overpassFehler(antwort) {
+  if (!antwort || typeof antwort !== 'object' || !Array.isArray(antwort.elements)) return true;
+  return typeof antwort.remark === 'string' && /runtime error|timed out|out of memory|rate_limited/i.test(antwort.remark);
+}
+
 /**
  * Macht aus einer Overpass-Antwort eine Marktliste, nach Entfernung sortiert:
  * [{ id, osm: { typ, id }, name, kette, art, lat, lon, adresse, entfernung, peilung, richtung, oeffnung, rollstuhl, bio }]
- * Doppelt erfasste Märkte (Punkt und Gebäude) werden zusammengefasst.
+ * Doppelt erfasste Märkte (Punkt und Gebäude) werden zusammengefasst. Kaputte Einträge fallen weg.
  */
 export function maerkteAusOverpass(antwort, ort, { ketten = KETTEN, hoechstens = 40 } = {}) {
   const roh = (antwort && Array.isArray(antwort.elements) ? antwort.elements : []).map((e) => {
+    if (!e || typeof e !== 'object') return null;
     const lat = e.lat ?? (e.center && e.center.lat), lon = e.lon ?? (e.center && e.center.lon);
-    if (typeof lat !== 'number' || typeof lon !== 'number') return null;
-    const tags = e.tags || {};
+    if (!istBreite(lat) || !istLaenge(lon)) return null;
+    const osmId = typeof e.id === 'number' || typeof e.id === 'string' ? String(e.id) : '';
+    if (!/^\d{1,20}$/.test(osmId)) return null;
+    const typ = OSM_TYPEN.includes(e.type) ? e.type : 'node';
+    const quelle = e.tags && typeof e.tags === 'object' ? e.tags : {};
+    const tags = {};
+    for (const k of ['name', 'brand', 'operator', 'addr:street', 'addr:place', 'addr:housenumber', 'addr:postcode', 'addr:city', 'addr:suburb', 'opening_hours', 'wheelchair', 'organic']) {
+      const t = kurz(quelle[k], k === 'opening_hours' ? 255 : 80);
+      if (t) tags[k] = t;
+    }
     const kette = ketteZuordnen(tags, ketten);
     const name = tags.name || tags.brand || (kette ? ketten[kette].name : 'Supermarkt');
     const p = { lat, lon };
     const grad = peilung(ort, p);
     return {
-      id: `${e.type || 'node'}-${e.id}`,
-      osm: { typ: e.type || 'node', id: e.id },
+      id: `${typ}-${osmId}`,
+      osm: { typ, id: osmId },
       name, kette, art: kette ? ketten[kette].art : 'anderer Markt',
       lat, lon,
       adresse: anschrift(tags),
@@ -353,7 +379,7 @@ export function maerkteAusOverpass(antwort, ort, { ketten = KETTEN, hoechstens =
       oeffnung: tags.opening_hours || null,
       rollstuhl: ROLLSTUHL[tags.wheelchair] || null,
       bio: tags.organic === 'only',
-      gewicht: Object.keys(tags).length,
+      gewicht: Object.keys(quelle).length,
     };
   }).filter(Boolean);
   roh.sort((a, b) => a.entfernung - b.entfernung);
@@ -373,10 +399,13 @@ export function maerkteAusOverpass(antwort, ort, { ketten = KETTEN, hoechstens =
 /** Treffer der Photon-Ortssuche: [{ lat, lon, text, zusatz }] ohne Doppelungen. */
 export function photonAuswerten(antwort) {
   const aus = [];
-  for (const f of (antwort && antwort.features) || []) {
+  for (const f of antwort && Array.isArray(antwort.features) ? antwort.features : []) {
+    if (!f || typeof f !== 'object') continue;
     const c = f.geometry && f.geometry.coordinates;
-    if (!Array.isArray(c) || typeof c[0] !== 'number' || typeof c[1] !== 'number') continue;
-    const p = f.properties || {};
+    if (!Array.isArray(c) || !istLaenge(c[0]) || !istBreite(c[1])) continue;   // GeoJSON: [Länge, Breite]
+    const q = f.properties && typeof f.properties === 'object' ? f.properties : {};
+    const p = {};
+    for (const k of ['name', 'street', 'housenumber', 'postcode', 'city', 'district', 'state', 'country']) p[k] = kurz(q[k], 60);
     const strasse = [p.street, p.housenumber].filter(Boolean).join(' ');
     const ort = [p.postcode, p.city || (p.name !== p.district ? p.district : '') || ''].filter(Boolean).join(' ');
     const land = p.country && !/^(deutschland|germany)$/i.test(p.country) ? p.country : '';

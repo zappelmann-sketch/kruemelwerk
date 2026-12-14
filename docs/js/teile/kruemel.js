@@ -67,7 +67,7 @@ function zurSeite() {
   const r = REZEPT[rezeptId()];
   if (seite === 'rezept' && r) {
     return { text: `${r.name} – gute Wahl. Soll ich dich Schritt für Schritt hindurchführen? Ich sage dir, was du wann brauchst, und stelle die Wecker.`,
-      aktionen: [{ text: 'Jetzt backen', fn: () => gehe(`rezept/${r.id}/backen`) }, { text: 'Backtipp', fn: tipp }] };
+      aktionen: mitTipp([{ text: 'Jetzt backen', fn: () => gehe(`rezept/${r.id}/backen`) }]) };
   }
   const texte = {
     plan: 'Im Backplan siehst du, was du wann backst – am besten Lebkuchen zuerst, die brauchen Zeit in der Dose.',
@@ -76,12 +76,17 @@ function zurSeite() {
     familie: 'Hier kann die Familie Plätzchen bei dir bestellen. Schick ihnen einfach den Link zu deiner Theke.',
     profil: 'Stell hier ein, was du nicht verträgst. Ich prüfe dann jedes Rezept und schlage passende Zutaten vor.',
     einstellungen: 'Größere Schrift, dunkles Thema, andere Stimme? Hier richtest du dir die Werkstatt ein.',
+    tagebuch: 'Hier steht, was aus deinem Ofen kam. Schreib dir auf, was du nächstes Mal anders machst – das ist das halbe Geheimnis guter Plätzchen.',
+    hilfe: 'Hier findest du alles in Ruhe erklärt – auch die Tastenkürzel. Wenn etwas unklar bleibt: Tipp mich einfach auf der passenden Seite an.',
+    text: 'Das Kleingedruckte – ehrlich und ohne Haken. Kurz gesagt: Was du hier einträgst, bleibt in deinem Browser.',
   };
-  if (texte[seite]) return { text: texte[seite], aktionen: [{ text: 'Backtipp', fn: tipp }] };
+  if (texte[seite]) return { text: texte[seite], aktionen: mitTipp([]) };
   return { text: 'Worauf hast du Lust? Ich suche dir gern ein Rezept aus – oder verrate dir einen Kniff.',
-    aktionen: [{ text: 'Überrasch mich', fn: () => gehe(`rezept/${zufall(REZEPTE).id}`) }, { text: 'Backtipp', fn: tipp }] };
+    aktionen: mitTipp([{ text: 'Überrasch mich', fn: () => gehe(`rezept/${zufall(REZEPTE).id}`) }]) };
 }
 function tipp() { sagen(zufall(TIPPS), { aktionen: [{ text: 'Noch einer', fn: tipp }], dauer: 0 }); }
+// Backtipps lassen sich in den Einstellungen abschalten – dann bietet Krümel sie nicht mehr an.
+const mitTipp = (aktionen) => (lesen('einstellungen.tipps') === false ? aktionen : [...aktionen, { text: 'Backtipp', fn: tipp }]);
 
 /** Stimmung der Figur: ruhig | jubelt | alarm | schlaeft */
 export function stimmung(name = 'ruhig') {

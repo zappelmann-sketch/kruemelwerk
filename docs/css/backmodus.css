@@ -45,6 +45,7 @@ body.im-backmodus .fuss { display: none; }
 .bm-link { padding: 0; border: 0; background: none; color: var(--tanne); font-weight: 650; text-decoration: underline; text-underline-offset: .18em; min-height: 1.75rem; }
 .bm-fertigwenn { display: flex; gap: var(--s3); margin: var(--s4) 0 0; }
 .bm-fertigwenn .icon { flex: none; width: 1.35rem; height: 1.35rem; margin-top: .15rem; color: var(--gold-tief); }
+.bm-waechter { margin: var(--s3) 0 0; }
 
 .bm-wecker:empty { display: none; }
 .bm-wecker { margin-top: var(--s5); }
@@ -69,6 +70,10 @@ body.im-backmodus .fuss { display: none; }
 .bm-geschafft .bm-art { justify-content: center; }
 .bm-geschafft .bm-text { margin-inline: auto; }
 .bm-gross { width: 9rem; height: 9rem; margin: 0 auto var(--s4); }
+/* Neue Orden gleich nach dem Eintrag ins Backtagebuch */
+.bm-orden { max-width: 34rem; margin: 0 auto var(--s5); }
+.bm-orden .bm-blase { display: grid; justify-items: center; gap: var(--s3); margin: 0; border-radius: var(--r-l); animation: bm-auf .35s ease-out both; }
+.bm-orden .bm-blase > .icon { width: 2rem; height: 2rem; color: var(--gold-tief); }
 .bm-konfetti { position: absolute; inset: 0; pointer-events: none; }
 .bm-konfetti i { position: absolute; top: -1rem; left: calc(4% + var(--i) * 6.8%); width: .55rem; height: .9rem; border-radius: 2px; background: var(--gold); opacity: 0; animation: bm-konfetti 2.6s calc(var(--i) * .11s) ease-in 2 both; }
 .bm-konfetti i:nth-child(3n) { background: var(--preisel); width: .5rem; height: .5rem; border-radius: 50%; }

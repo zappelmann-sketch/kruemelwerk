@@ -1,6 +1,7 @@
 // Kleine Überraschungen, die niemandem im Weg stehen.
 import { bewegungErlaubt } from '../kern/dom.js';
 import { lesen, setzen } from '../kern/speicher.js';
+import { kuerzelAn, tipptText } from './tasten.js';
 
 const merken = (name) => setzen('gesehen', { ...lesen('gesehen'), [name]: true });
 
@@ -17,10 +18,12 @@ export function puderzucker() {
 }
 
 export function einrichten() {
-  // Wer „zimt“ tippt (außerhalb von Eingabefeldern), bekommt Puderzucker.
+  // Wer „zimt“ tippt (außerhalb von Eingabefeldern), bekommt Puderzucker – nur solange die Tastenkürzel eingeschaltet sind,
+  // denn auch das ist ein Kürzel aus einzelnen Zeichen (WCAG 2.1.4).
   let getippt = '';
   document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.altKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.key.length !== 1) return;
+    if (!kuerzelAn() || tipptText(e.target)) { getippt = ''; return; }
+    if (e.ctrlKey || e.altKey || e.metaKey || e.key.length !== 1) return;
     getippt = (getippt + e.key.toLowerCase()).slice(-4);
     if (getippt === 'zimt' && puderzucker()) merken('puderzucker');
   });

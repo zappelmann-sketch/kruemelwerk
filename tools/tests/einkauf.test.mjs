@@ -2,10 +2,10 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  einkaufsliste, vergleich, alsText, planZuText, planAusText, packungspreis, mengeLesbar, packungText, standText, kaufArtikel, GUETE,
+  einkaufsliste, vergleich, alsText, qrText, ladenText, zahlLesen, QR_GRENZE, planZuText, planAusText, packungspreis, mengeLesbar, packungText, standText, kaufArtikel, GUETE,
 } from '../../docs/js/rechnen/einkauf.js';
 import { kosten, stromSchaetzen, STROM } from '../../docs/js/rechnen/kosten.js';
-import { posten, bleche } from '../../docs/js/rechnen/mengen.js';
+import { posten, bleche, zahl } from '../../docs/js/rechnen/mengen.js';
 import { REGALE } from '../../docs/js/daten/zutaten.js';
 import { PREISE, KETTEN } from '../../docs/js/daten/preise.js';
 import { REZEPT } from '../../docs/js/daten/rezepte/index.js';
@@ -197,8 +197,89 @@ describe('Weitergabe', () => {
   });
 });
 
+describe('Eingaben und fremde Werte', () => {
+  test('zahlLesen: deutsch und englisch, Tausenderpunkt wie in den vorbelegten Feldern', () => {
+    assert.equal(zahlLesen('1,29'), 1.29);
+    assert.equal(zahlLesen('1.29'), 1.29);
+    assert.equal(zahlLesen('1.000'), 1000, 'zahl(1000) zeigt „1.000“ an – unverändert abgeschickt muss es 1000 bleiben');
+    assert.equal(zahlLesen(zahl(1000, 1)), 1000);
+    assert.equal(zahlLesen(zahl(1234.5, 1)), 1234.5);
+    assert.equal(zahlLesen('12.000,50'), 12000.5);
+    assert.equal(zahlLesen(' 250 '), 250);
+    assert.equal(zahlLesen('0,5'), 0.5);
+    assert.equal(zahlLesen('2,99 €'), 2.99);
+    assert.ok(Number.isNaN(zahlLesen('')));
+    assert.ok(Number.isNaN(zahlLesen('abc')));
+    assert.ok(Number.isNaN(zahlLesen('1,2,3')));
+  });
+  test('kaputte eigene Preise (alte oder von Hand geänderte Sicherung) werden übergangen', () => {
+    for (const kaputt of [5, 'x', null, { menge: 250 }, { preis: '1,5', menge: 250 }, { preis: 1, menge: Infinity }]) {
+      assert.notEqual(packungspreis('butter', 'aldi', { butter: kaputt }).guete, 'eigen', JSON.stringify(kaputt));
+    }
+    const l = einkaufsliste([{ rezept: 'vanillekipferl', stueck: 60 }], { eigenePreise: 'quatsch', vorrat: [], abgehakt: 'x', eigene: {} });
+    assert.ok(l.summen.kasse > 0);
+  });
+  test('gescannter Preis bringt Produktname und Strichcode mit (gekürzt, geprüft)', () => {
+    const p = packungspreis('butter', 'aldi', { butter: { preis: 1.49, menge: 250, markt: 'lidl', ean: '4061458229326', name: 'Deutsche Markenbutter '.repeat(10) } });
+    assert.equal(p.ean, '4061458229326');
+    assert.ok(p.name.length <= 80 && p.name.startsWith('Deutsche Markenbutter'));
+    assert.equal(packungspreis('butter', 'aldi', { butter: { preis: 1.49, menge: 250, ean: '<b>', name: { x: 1 } } }).ean, '');
+    const b = finde(einkaufsliste([{ rezept: probe([{ z: 'butter', m: 200 }]), stueck: 10 }], { eigenePreise: { butter: { preis: 1.49, menge: 250, ean: '4061458229326', name: 'Markenbutter' } } }), 'butter');
+    assert.equal(b.produkt, 'Markenbutter');
+    assert.equal(b.ean, '4061458229326');
+  });
+});
+
+describe('Liste mitnehmen: Markt und QR-Code', () => {
+  const plan = [{ rezept: 'zimtsterne', stueck: 100 }];
+  test('ladenText: gewählter Markt als eine Zeile, Unsinn ergibt nichts', () => {
+    assert.equal(ladenText({ name: 'Aldi Süd', kette: 'aldi', adresse: 'Zimtsternweg 4, 12345 Plätzchenhausen' }), 'Aldi Süd, Zimtsternweg 4, 12345 Plätzchenhausen');
+    assert.equal(ladenText({ name: 'Dorfladen' }), 'Dorfladen');
+    for (const x of [null, 'kaputt', 5, {}, { name: 7 }]) assert.equal(ladenText(x), '');
+  });
+  test('alsText nennt den gewählten Markt und gescannte Produkte', () => {
+    const l = einkaufsliste(plan, { eigenePreise: { 'mandeln-gemahlen': { preis: 1.99, menge: 200, ean: '4316268465748', name: 'Mandeln gemahlen, blanchiert' } } });
+    const t = alsText(l, { laden: { name: 'Aldi Süd', adresse: 'Zimtsternweg 4' } });
+    assert.match(t, /^Mein Markt: Aldi Süd, Zimtsternweg 4$/m);
+    assert.match(t, /^Preise: Aldi \(Richtpreise, Stand/m);
+    assert.match(t, /Mandeln, gemahlen: .* – Mandeln gemahlen, blanchiert$/m);
+    assert.doesNotMatch(alsText(l), /Mein Markt/);
+  });
+  test('qrText: kurze Liste vollständig ohne Preise', () => {
+    const q = qrText(einkaufsliste(plan, { eigene: [{ id: 'e1', text: 'Backpapier', menge: '1 Rolle' }] }), { laden: { name: 'Lidl' } });
+    assert.equal(q.passt, true);
+    assert.equal(q.knapp, false);
+    assert.ok(q.bytes <= QR_GRENZE);
+    assert.equal(q.bytes, new TextEncoder().encode(q.text).length);
+    assert.doesNotMatch(q.text, /€/);
+    assert.match(q.text, /Mein Markt: Lidl/);
+    assert.match(q.text, /Backpapier: 1 Rolle/);
+  });
+  test('qrText: lange Liste wird knapp, sonst ehrlich „passt nicht“', () => {
+    const viel = Object.keys(REZEPT).slice(0, 14).map((rezept) => ({ rezept, stueck: 50 }));
+    const l = einkaufsliste(viel);
+    const voll = new TextEncoder().encode(alsText(l, { mitPreisen: false })).length;
+    const q = qrText(l, { grenze: voll - 1 });
+    assert.equal(q.knapp, true);
+    assert.ok(q.bytes < voll);
+    assert.match(q.text, /^- /m);
+    const zuLang = qrText(l, { grenze: 50 });
+    assert.equal(zuLang.passt, false);
+    // Abgehaktes fehlt in der knappen Form
+    const erster = l.artikel[0].id;
+    const ohne = qrText(einkaufsliste(viel, { abgehakt: { [erster]: true } }), { grenze: voll - 1 });
+    assert.ok(!ohne.text.includes(`- ${l.artikel[0].name}:`));
+  });
+});
+
 describe('kosten', () => {
   const r = REZEPT.vanillekipferl;
+  test('mehr als die Höchstmenge: Zutaten, Strom und Preis je Stück passen zur selben Stückzahl', () => {
+    const a = kosten(r, 5000), b = kosten(r, 6000);
+    assert.equal(b.zutaten, a.zutaten);
+    assert.ok(Math.abs(b.jeStueck - a.jeStueck) < 1e-9, `${b.jeStueck} ≠ ${a.jeStueck}`);
+    assert.equal(b.strom.minuten, a.strom.minuten);
+  });
   test('Strom: Vorheizen plus Backzeit, Umluft sparsamer, Gas ohne Stromkosten', () => {
     const b = bleche(r, 60, { ofen: 'ober' });
     const ober = stromSchaetzen(r, 60, { ofen: 'ober', strompreis: 0.4 });

@@ -50,24 +50,63 @@ export function ansagen(text, dringend = false) {
   setTimeout(() => { el.textContent = text; }, 60);
 }
 
-/** Kurzmeldung unten im Bild. aktion: { text, fn } */
+// Die jüngste Meldung mit Knopf: Die nächste Tab-Taste führt dorthin (ein einziger Lauscher für alle Meldungen).
+let offeneAktion = null;   // { knopf, vorher }
+function tabZurMeldung(e) {
+  const m = offeneAktion;
+  if (!m || e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (!document.contains(m.knopf)) { offeneAktion = null; return; }
+  if (document.activeElement === m.knopf || document.querySelector('dialog[open]')) return;
+  e.preventDefault();
+  m.vorher = document.activeElement;
+  m.knopf.focus();
+}
+if (typeof document !== 'undefined') document.addEventListener('keydown', tabZurMeldung, true);
+
+/**
+ * Kurzmeldung unten im Bild. aktion: { text, fn }
+ * Eine Meldung mit Knopf bleibt länger stehen, wartet, solange Zeiger oder Fokus auf ihr ruhen, und ist mit der
+ * Tastatur sofort erreichbar: Die nächste Tab-Taste springt auf den Knopf, Tab oder Esc führen zurück an die alte Stelle.
+ */
 export function melden(text, { aktion = null, dauer = 4200 } = {}) {
   const ort = document.getElementById('meldungen');
   if (!ort) return;
   const el = document.createElement('div');
   el.className = 'meldung';
   el.innerHTML = `<span style="flex:1">${esc(text)}</span>`;
-  let weg = false;
-  const schliessen = () => { if (weg) return; weg = true; el.remove(); };
+  let weg = false, uhr = null, eintrag = null;
+  const zeit = aktion ? Math.max(dauer, 10000) : dauer;
+  const schliessen = () => {
+    if (weg) return;
+    weg = true; clearTimeout(uhr);
+    if (eintrag && offeneAktion === eintrag) offeneAktion = null;
+    el.remove();
+  };
+  const laufen = () => { clearTimeout(uhr); if (!weg) uhr = setTimeout(schliessen, zeit); };
   if (aktion) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'knopf knopf--klein'; b.textContent = aktion.text;
-    b.addEventListener('click', () => { schliessen(); aktion.fn(); });
-    el.append(b);
+    const hinweis = document.createElement('span');
+    hinweis.className = 'nur-vorlesen'; hinweis.textContent = ' Mit der Tab-Taste erreichst du den Knopf.';
+    el.append(hinweis, b);
+    eintrag = { knopf: b, vorher: null };
+    const zurueck = () => { const v = eintrag.vorher; if (v && document.contains(v) && typeof v.focus === 'function') v.focus(); else b.blur(); };
+    b.addEventListener('click', () => { const v = eintrag.vorher; schliessen(); aktion.fn(); if (v && document.contains(v) && document.activeElement === document.body) v.focus(); });
+    b.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab' && e.key !== 'Escape') return;
+      e.preventDefault(); e.stopPropagation();
+      zurueck();
+      if (e.key === 'Escape') schliessen(); else if (offeneAktion === eintrag) offeneAktion = null;   // Tab führt nur einmal hierher
+    });
+    el.addEventListener('pointerenter', () => clearTimeout(uhr));
+    el.addEventListener('pointerleave', laufen);
+    el.addEventListener('focusin', () => clearTimeout(uhr));
+    el.addEventListener('focusout', laufen);
+    offeneAktion = eintrag;
   }
   ort.append(el);
   while (ort.children.length > 3) ort.firstElementChild.remove();
-  setTimeout(schliessen, aktion ? Math.max(dauer, 7000) : dauer);
+  laufen();
 }
 
 /**
