@@ -4,7 +4,9 @@ Eine Web-App rund ums Plätzchenbacken an Weihnachten, gebaut für den Community
 
 **[Zur App](https://zappelmann-sketch.github.io/kruemelwerk/)** · [Projektseite mit allen Abgabe-Punkten](https://zappelmann-sketch.github.io/kruemelwerk/projekt.html) · [KI-Nachweis](https://zappelmann-sketch.github.io/kruemelwerk/nachweis/protokoll.html)
 
-![Krümelwerk – Die Plätzchen-Werkstatt](docs/bilder/vorschau.jpg)
+![Startseite von Krümelwerk mit Suchfeld, Adventszähler und Rezeptkarten](docs/bilder/projekt/start.webp)
+
+![Die App am Handy: Start, Rezept, Backmodus, Einkaufszettel und Wecker](abgabe/03-web-app/ergebnis/13-am-handy.jpg)
 
 ## Worum es geht
 
