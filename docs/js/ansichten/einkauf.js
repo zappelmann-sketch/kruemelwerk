@@ -10,6 +10,7 @@ import { geld, zahl } from '../rechnen/mengen.js';
 
 const offen = new Set();          // aufgeklappte Artikel (bleibt, solange die App offen ist)
 let modus = false;                // Einkaufsmodus
+let richtpreisOffen = false;      // Erklärung „Was heißt Richtpreis?“ aufgeklappt
 const VORSCHLAEGE = ['Backpapier', 'Frischhaltefolie', 'Geschenktüten', 'Gebäckdosen', 'Schleifenband'];
 const GUETE_ART = {
   3: { marke: 'ok', icon: 'haken', text: 'Richtpreis aus einer aktuellen Quelle' },
@@ -155,7 +156,7 @@ function marktHtml(liste, z) {
         <span class="ek-kette-betrag"><b>${geld(v.summe)}</b><small>${mehr < 0.005 ? 'am günstigsten' : `${geld(mehr)} mehr`}</small></span>
       </label>`; })}
     </fieldset>
-    <details class="klappe ek-klappe"><summary><span>Was heißt „Richtpreis“?</span></summary><div class="klappe-inhalt">
+    <details class="klappe ek-klappe" data-klappe-richtpreis${richtpreisOffen ? roh(' open') : ''}><summary><span>Was heißt „Richtpreis“?</span></summary><div class="klappe-inhalt">
       <p>Richtpreise sind Orientierungswerte für die günstigste Eigenmarke, gesammelt im ${standText(liste.stand)} aus Mitteilungen der Händler, Presseberichten und der offenen Preisdatenbank Open Prices. Es sind keine Tagespreise: Angebote, Region und Marke können den Betrag deutlich verändern.</p>
       <p>Wo für eine Kette kein eigener Beleg vorliegt, rechnet Krümelwerk mit ihrem üblichen Preisniveau. Jeder Artikel zeigt, wie sicher sein Preis ist: <b>belegt</b>, <b>plausibel</b> oder <b>geschätzt</b>. Was du selbst einträgst oder scannst, steht als <b>dein Preis</b> da und gilt für jede Kette.</p>
     </div></details>
@@ -246,6 +247,8 @@ export async function zeigen(ort, { frage = {} }) {
     const summe = $('#ek-summe', ort);
     summe.hidden = leer || !liste.artikel.length;
     summe.innerHTML = summe.hidden ? '' : summeHtml(liste);
+    const klappe = $('[data-klappe-richtpreis]', ort);
+    if (klappe) richtpreisOffen = klappe.open;   // Zustand übernehmen, auch wenn das toggle-Ereignis noch aussteht
     $('#ek-seite', ort).innerHTML = leer ? html`${wegeHtml()}` : html`${marktHtml(liste, z)}${wegeHtml()}`;
     $('#ek-werkzeug', ort).hidden = leer && !liste.eigene.length;
     if (fokus) { const el = [...ort.querySelectorAll('[data-fokus]')].find((x) => x.dataset.fokus === fokus); if (el) el.focus({ preventScroll: true }); }
@@ -321,7 +324,7 @@ export async function zeigen(ort, { frage = {} }) {
     try {
       const m = await import('../teile/qr.js');
       const svg = m.qrSvg(url, { klasse: 'ek-qr-bild', titel: 'QR-Code mit dem Link zu deiner Einkaufsliste' });
-      qr = typeof svg === 'string' ? roh(svg) : svg;
+      qr = String(svg || '') ? roh(String(svg)) : null;
     } catch { qr = null; }
     const d = dialog({
       titel: 'Liste aufs Handy holen',
@@ -329,7 +332,7 @@ export async function zeigen(ort, { frage = {} }) {
         <p>Richte die Kamera deines Handys auf den Code und öffne den Link. Krümelwerk fragt dort, ob es den Backplan übernehmen soll – die Einkaufsliste rechnet sich auf dem Handy dann von selbst.</p>`
         : html`<p>Öffne diesen Link auf deinem Handy – zum Beispiel, indem du ihn dir selbst schickst. Krümelwerk fragt dort, ob es den Backplan übernehmen soll.</p>`}
         <div class="feld"><label for="ek-link">Link zur Liste</label><input class="eingabe" id="ek-link" readonly value="${url}"></div>
-        <p class="klein leise" style="margin-top:var(--s3)">Im Link steht nur, welche Rezepte du in welcher Menge backst – keine Namen, keine Preise, kein Konto, und es läuft über keinen Server. Haken, Vorrat und eigene Preise bleiben auf diesem Gerät.</p>`,
+        <p class="klein leise" style="margin-top:var(--s3)">Im Link steht nur, welche Rezepte du in welcher Menge backst – nichts Persönliches, keine Preise, kein Konto, und er läuft über keinen Server. Haken, Vorrat und eigene Preise bleiben auf diesem Gerät.</p>`,
       fuss: html`<button type="button" class="knopf" data-schliessen="">Schließen</button><button type="button" class="knopf knopf--haupt" data-link-kopieren>${icon('kopieren')} Link kopieren</button>`,
     });
     $('h2', d.el).focus();
@@ -456,6 +459,7 @@ export async function zeigen(ort, { frage = {} }) {
     }),
     an(ort, 'click', '[data-zum-markt]', (e) => { e.preventDefault(); const k = $('#ek-markt', ort); if (!k) return; k.scrollIntoView({ block: 'start' }); $('input[name="ek-markt"]:checked', k)?.focus({ preventScroll: true }); }),
     an(ort, 'submit', 'form[data-form]', absenden),
+    an(ort, 'toggle', '[data-klappe-richtpreis]', (e, d) => { richtpreisOffen = d.open; }, true),
     an(ort, 'click', '[data-tun]', (e, b) => tun(b.dataset.tun, b)),
     abonnieren('plan', zeichnen), abonnieren('liste', zeichnen), abonnieren('preise', zeichnen), abonnieren('profil', zeichnen),
   ];

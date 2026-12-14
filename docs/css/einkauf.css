@@ -108,6 +108,7 @@
 .ek-vorschlaege { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
 .ek-vorschlaege .chip { min-height: var(--ziel); }
 
+.ek-leer .knopf .icon, .ek-lf .leer .knopf .icon { width: 1.35em; height: 1.35em; color: inherit; stroke-width: 1.7; }
 .ek-leer { padding-block: var(--s6); background: var(--flaeche); border: 1px dashed var(--linie-stark); border-radius: var(--r-l); margin-bottom: var(--s5); }
 
 /* ───────── Summenleiste ───────── */
@@ -148,6 +149,16 @@
 .ek-kette-betrag b { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ek-kette-betrag small { font-size: .72rem; color: var(--tinte-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ek-ketten-hilfe { margin: 0 0 var(--s2); }
+/* Schmal (Handy, große Schrift): Balken in eine zweite Zeile, damit nichts seitlich übersteht.
+   Container ist die Karte, nicht das fieldset (fieldsets taugen in Chromium nicht als Größen-Container). */
+.ek-markt { container-type: inline-size; }
+@container (max-width: 21rem) {
+  .ek-kette { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: .3rem; }
+  .ek-kette input { grid-column: 1; grid-row: 1; }
+  .ek-kette-name { grid-column: 2; grid-row: 1; }
+  .ek-kette-betrag { grid-column: 3; grid-row: 1; }
+  .ek-kette .ek-balken { grid-column: 2 / -1; grid-row: 2; }
+}
 .ek-klappe summary { font-size: .95rem; }
 .ek-klappe p { font-size: .92rem; }
 
@@ -161,7 +172,7 @@
 
 /* QR-Code: bewusst Schwarz auf Weiß in jedem Thema – nur so lesen Handykameras ihn zuverlässig. */
 .ek-qr { display: grid; place-items: center; margin-bottom: var(--s4); }
-.ek-qr svg, .ek-qr-bild { width: min(15rem, 70vw); height: auto; padding: .75rem; background: #fff; color: #000; border-radius: var(--r-m); border: 1px solid var(--linie); }
+.ek-qr svg, .ek-qr-bild { width: min(15rem, 70vw); height: auto; background: #fff; border-radius: var(--r-m); border: 1px solid var(--linie); }
 .ek-kopie { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .85rem; }
 
 /* ───────── Einkaufsmodus: große Schrift, nur die Liste ───────── */
@@ -191,7 +202,7 @@
 .ek-lf-schritte li.ist-fertig::before { content: "✓"; background: var(--ok-hauch); border-color: var(--ok); color: var(--ok); }
 .ek-lf-schritte li[aria-current="step"] { background: var(--tanne); border-color: var(--tanne); color: var(--auf-tanne); }
 .ek-lf-schritte li[aria-current="step"]::before { background: var(--auf-tanne); border-color: var(--auf-tanne); color: var(--tanne); }
-@media (max-width: 40rem) { .ek-lf-schritte li:not([aria-current="step"]) .ek-lf-schritt-name { display: none; } .ek-lf-schritte li { flex: none; } }
+@media (max-width: 40rem) { .ek-lf-schritte li:not([aria-current="step"]) .ek-lf-schritt-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .ek-lf-schritte li { flex: none; } }
 
 .ek-lf-spalten { display: grid; gap: var(--s6); align-items: start; }
 @media (min-width: 62rem) { .ek-lf-spalten { grid-template-columns: minmax(0, 1fr) 21rem; gap: var(--s7); } .ek-lf-korb-seite { position: sticky; top: calc(var(--kopf-h) + var(--s4)); } }
@@ -216,9 +227,11 @@
 .ek-lf-rechnung .ek-lf-gesamt { padding-top: var(--s2); border-top: 1px solid var(--linie); font-size: 1.15rem; }
 .ek-lf-rechnung .ek-lf-gesamt dt { color: var(--tinte); font-weight: 700; }
 .ek-lf-ziel { display: grid; gap: var(--s1); margin-top: var(--s3); font-size: .88rem; color: var(--tinte-2); }
+.ek-lf-ziel .icon { display: inline; width: 1.1em; height: 1.1em; vertical-align: -.2em; margin-right: .2em; color: var(--ok); }
+.ek-lf-ziel .fortschritt { margin-bottom: var(--s1); }
 
-.ek-lf-felder { display: grid; gap: var(--s4); }
-@media (min-width: 40rem) { .ek-lf-felder { grid-template-columns: 8rem minmax(0, 1fr); } .ek-lf-felder .ek-lf-breit { grid-column: 1 / -1; } }
+.ek-lf-felder { display: grid; gap: var(--s4); align-items: start; }
+@media (min-width: 40rem) { .ek-lf-felder { grid-template-columns: 10rem minmax(0, 1fr); } .ek-lf-felder .ek-lf-breit { grid-column: 1 / -1; } }
 .ek-lf-wahl { display: grid; gap: var(--s2); margin: 0; padding: 0; border: 0; min-width: 0; }
 .ek-lf-wahl legend { font-weight: 650; margin-bottom: var(--s2); padding: 0; }
 .ek-lf-wahl-liste { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }

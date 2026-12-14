@@ -46,6 +46,10 @@
 .knopf--block { display: flex; width: 100%; }
 .knopf--rund { width: var(--ziel); height: var(--ziel); min-height: 0; padding: 0; border-radius: 50%; }
 .knopf--rund.knopf--klein { width: 2.25rem; height: 2.25rem; }
+/* Kleine Knöpfe sehen zierlich aus, die tippbare Fläche reicht aber unsichtbar bis auf die volle Zielgröße (44 px) */
+.knopf--klein { position: relative; }
+.knopf--klein::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--ziel); transform: translateY(-50%); }
+.knopf--rund.knopf--klein::after { left: 50%; right: auto; width: var(--ziel); transform: translate(-50%, -50%); }
 .knopf[aria-pressed="true"] { --k-grund: var(--tanne); --k-tinte: var(--auf-tanne); --k-rand: var(--tanne); }
 
 /* ───────── Karten ───────── */
@@ -90,7 +94,7 @@
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .chips--rollen { flex-wrap: nowrap; overflow-x: auto; padding: 4px 4px 10px; margin: -4px; scrollbar-width: thin; scroll-snap-type: x proximity; }
 .chips--rollen > * { flex: none; scroll-snap-align: start; }
-.chip { display: inline-flex; align-items: center; gap: .45em; min-height: 2.5rem; padding: .35em .95em; border: 1.5px solid var(--linie-stark); border-radius: var(--r-voll); background: var(--flaeche); color: var(--tinte); font-size: .92rem; font-weight: 600; line-height: 1.2; transition: background-color var(--dauer), border-color var(--dauer), color var(--dauer); -webkit-tap-highlight-color: transparent; }
+.chip { display: inline-flex; align-items: center; gap: .45em; min-height: var(--ziel); padding: .35em .95em; border: 1.5px solid var(--linie-stark); border-radius: var(--r-voll); background: var(--flaeche); color: var(--tinte); font-size: .92rem; font-weight: 600; line-height: 1.2; transition: background-color var(--dauer), border-color var(--dauer), color var(--dauer); -webkit-tap-highlight-color: transparent; }
 .chip:hover { border-color: var(--tanne); }
 .chip[aria-pressed="true"], .chip[aria-checked="true"], .chip[aria-selected="true"] { background: var(--tanne); border-color: var(--tanne); color: var(--auf-tanne); }
 .chip[aria-pressed="true"]::before, .chip[aria-checked="true"]::before { content: ""; width: .8em; height: .45em; border: solid currentColor; border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg) translate(1px, -2px); }
@@ -191,6 +195,8 @@ details.klappe > summary::-webkit-details-marker { display: none; }
 details.klappe > summary::after { content: ""; flex: none; width: .6em; height: .6em; border: solid var(--tinte-2); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform var(--dauer) var(--kurve); }
 details.klappe[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
 details.klappe > .klappe-inhalt { padding: 0 var(--s4) var(--s4); }
+/* Symbol vor dem Text der Überschrift: bleibt in der Zeile (svg ist sonst ein Block) */
+details.klappe > summary > span > .icon { display: inline-block; vertical-align: -.28em; margin-right: .3em; }
 
 .fortschritt { height: .6rem; border-radius: var(--r-voll); background: var(--grund-2); overflow: hidden; border: 1px solid var(--linie); }
 .fortschritt > i { display: block; height: 100%; width: var(--wert, 0%); border-radius: inherit; background: linear-gradient(90deg, var(--tanne), var(--gold)); transition: width .5s var(--kurve); }
@@ -225,3 +231,8 @@ details.klappe > .klappe-inhalt { padding: 0 var(--s4) var(--s4); }
   .knopf, .chips, .herz { display: none !important; }
   .karte, .rezeptkarte { box-shadow: none; border-color: #999; break-inside: avoid; }
 }
+
+/* ── QR-Code (teile/qr.js): immer schwarz auf weiß, damit ihn jede Kamera liest – auch im dunklen Thema ── */
+.qr { display: block; width: min(100%, 15rem); height: auto; aspect-ratio: 1; margin-inline: auto; border-radius: var(--r-m); background: #fff; box-shadow: 0 0 0 1px var(--linie), var(--schatten-1); image-rendering: pixelated; }
+.qr--gross { width: min(100%, 22rem); }
+@media print { .qr { box-shadow: none; border: 1px solid #000; } }

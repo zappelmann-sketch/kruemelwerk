@@ -1,0 +1,252 @@
+/* Backplan (#/plan): Meine Sorten, Backkalender „Was backe ich wann?“ und Tagesablauf. Wird von ansichten/plan.js
+   über stil('plan') nachgeladen. Farben und Abstände nur über die Variablen aus basis.css; Vorsilbe .bp- */
+
+.bp { padding-block: var(--s5) var(--s8); }
+.bp-kopf h1 { margin-bottom: var(--s2); }
+.bp-unter { margin: 0 0 var(--s4); color: var(--tinte-2); }
+.bp-klein-titel { font-size: 1.15rem; margin: 0 0 var(--s3); }
+.bp-abschnitt-kopf { align-items: center; }
+.bp-abschnitt-kopf h2 { margin: 0; }
+
+/* ── Reiter: auf dem Handy drei gleich breite Felder ── */
+.bp-reiter { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: var(--s1); overflow: visible; }
+.bp-reiter button { display: inline-flex; align-items: center; justify-content: center; gap: .4em; padding: .5em .4em; font-size: .95rem; line-height: 1.2; white-space: normal; hyphens: auto; overflow-wrap: break-word; text-align: center; }
+.bp-reiter button[aria-selected="true"] { background: var(--tanne-hauch); }
+.bp-anzahl { display: inline-grid; place-items: center; min-width: 1.55em; height: 1.55em; padding: 0 .35em; border-radius: var(--r-voll); background: var(--tanne); color: var(--auf-tanne); font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bp-anzahl:empty { display: none; }
+@media (max-width: 30rem) { .bp-reiter .icon { display: none; } }
+.bp-panel { padding-top: var(--s5); border-radius: var(--r-s); }
+.bp-panel:focus-visible { outline-offset: 4px; }
+
+/* ── Teil 1: Meine Sorten ── */
+.bp-spalten { display: grid; gap: var(--s5); align-items: start; }
+@media (min-width: 62rem) {
+  .bp-spalten { grid-template-columns: minmax(0, 1fr) 21rem; }
+  .bp-summe { position: sticky; top: calc(var(--kopf-h) + var(--s4)); }
+}
+.bp-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); }
+.bp-sorte {
+  display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--s3) var(--s4);
+  grid-template-areas: "bild kopf" "menge menge" "fakten fakten" "fuss fuss";
+  padding: var(--s4); background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--r-l); box-shadow: var(--schatten-1);
+}
+@media (min-width: 40rem) {
+  .bp-sorte { grid-template-columns: 7rem minmax(0, 1fr); grid-template-areas: "bild kopf" "bild menge" "fakten fakten" "fuss fuss"; }
+}
+.bp-sorte-bild { grid-area: bild; aspect-ratio: 1; border-radius: var(--r-m); align-self: start; }
+.bp-sorte-kopf { grid-area: kopf; min-width: 0; }
+.bp-sorte-titel { font-size: 1.22rem; margin: 0 0 var(--s2); }
+.bp-sorte-titel a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+.bp-sorte-titel a:hover { color: var(--tanne); }
+.bp-marken { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); margin: 0; }
+.bp-marken .marke { white-space: normal; text-align: left; }
+.bp-menge { grid-area: menge; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.bp-menge-wort { color: var(--tinte-2); font-weight: 600; }
+.bp-menge .zaehler input { align-self: stretch; height: auto; min-height: var(--ziel); }
+.bp-schnell { display: inline-flex; flex-wrap: wrap; gap: var(--s1); }
+.bp-schnell .chip { padding-inline: .8em; font-variant-numeric: tabular-nums; }
+.bp-fakten { grid-area: fakten; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.3rem, 1fr)); gap: var(--s2); margin: 0; }
+.bp-fakten > div { padding: var(--s2); border-radius: var(--r-m); background: var(--flaeche-2); border: 1px solid var(--linie); }
+.bp-fakten dt { display: flex; align-items: center; gap: .35em; font-size: .8rem; font-weight: 650; color: var(--tinte-2); }
+.bp-fakten dt .icon { width: 1.1em; height: 1.1em; color: var(--tanne); }
+.bp-fakten dd { margin: .15rem 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bp-fakten small { display: block; font-size: .78rem; font-weight: 500; color: var(--tinte-2); }
+.bp-sorte-fuss { grid-area: fuss; display: flex; justify-content: flex-end; margin-top: calc(-1 * var(--s1)); }
+.bp-sorte-fuss .knopf { --k-rand: transparent; }
+.bp-sorte-fuss .knopf:hover { border-color: transparent; }
+.bp-fremd { margin-top: var(--s4); }
+
+.bp-summe-titel { font-size: 1.3rem; margin: 0 0 var(--s3); }
+.bp-summen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); margin: 0 0 var(--s3); }
+.bp-summen dt { font-size: .8rem; font-weight: 650; color: var(--tinte-2); }
+.bp-summen dd { margin: 0; font-family: var(--schrift-titel); font-size: 1.35rem; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums lining-nums; }
+.bp-summe-hilfe { margin: 0 0 var(--s4); }
+.bp-summe-knoepfe { display: grid; gap: var(--s2); }
+
+/* Leerer Plan mit Krümel und drei Vorschlägen */
+.bp-leer { max-width: 50rem; margin-inline: auto; text-align: center; padding: var(--s4) 0; }
+.bp-leer-figur { width: 7.5rem; height: 7.5rem; margin: 0 auto var(--s3); }
+.bp-leer-titel { margin-bottom: var(--s2); }
+.bp-leer > p { max-width: 36rem; margin-inline: auto; color: var(--tinte-2); }
+.bp-leer-frage { font-size: 1.1rem; margin: var(--s5) 0 var(--s3); }
+.bp-vorschlaege { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr)); gap: var(--s3); text-align: left; }
+.bp-vorschlag {
+  display: flex; align-items: flex-start; gap: var(--s3); width: 100%; height: 100%; min-height: var(--ziel); padding: var(--s4);
+  border: 1.5px solid var(--linie-stark); border-radius: var(--r-l); background: var(--flaeche); color: var(--tinte); text-align: left; box-shadow: var(--schatten-1);
+  transition: border-color var(--dauer), transform var(--dauer) var(--kurve);
+}
+.bp-vorschlag:hover { border-color: var(--tanne); transform: translateY(-2px); }
+.bp-vorschlag > .icon { width: 2rem; height: 2rem; color: var(--tanne); stroke-width: 1.5; }
+.bp-vorschlag b { display: block; font-family: var(--schrift-titel); font-size: 1.12rem; font-weight: 600; margin-bottom: .2rem; }
+.bp-vorschlag small { display: block; font-size: .86rem; color: var(--tinte-2); line-height: 1.45; }
+.bp-vorschlag .bp-vorschlag-namen { margin-top: .35rem; font-style: italic; }
+.bp-leer-knoepfe { justify-content: center; margin-top: var(--s5); }
+
+/* Hinweis statt Inhalt (Kalender/Ablauf ohne Sorten) */
+.bp-hinweis-leer { display: grid; grid-template-columns: auto 1fr; gap: var(--s4); align-items: start; padding: var(--s5); border: 1.5px dashed var(--linie-stark); border-radius: var(--r-l); background: var(--flaeche-2); }
+.bp-hinweis-leer > .icon { width: 2.4rem; height: 2.4rem; color: var(--tanne); stroke-width: 1.5; }
+.bp-hinweis-leer p { color: var(--tinte-2); }
+
+/* ── Teil 2: Backkalender ── */
+.bp-kal { display: grid; gap: var(--s5); align-items: start; }
+@media (min-width: 62rem) {
+  .bp-kal { grid-template-columns: 22.5rem minmax(0, 1fr); }
+  .bp-einstellen { position: sticky; top: calc(var(--kopf-h) + var(--s4)); }
+}
+.bp-einstellen { display: grid; gap: var(--s4); padding: var(--s4); container: bpform / inline-size; }
+@media (max-width: 30rem) { .bp-einstellen { padding-inline: var(--s3); } }
+.bp-zielwahl { margin-top: calc(-1 * var(--s2)); }
+.bp-zielwahl .chip .leise { font-weight: 500; }
+.bp-zielwahl .chip[aria-pressed="true"] .leise { color: inherit; }
+.bp-wochentage-feld { border: 0; margin: 0; padding: 0; min-width: 0; }
+.bp-wochentage-feld legend { padding: 0; margin-bottom: .35rem; font-weight: 650; font-size: .95rem; }
+/* sieben nebeneinander, wenn jedes Feld 44 px breit bleibt – sonst vier und drei */
+.bp-wochentage { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .1rem; }
+@container bpform (min-width: 20rem) { .bp-wochentage { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.bp-wt {
+  position: relative; display: grid; place-items: center; min-height: var(--ziel); padding-top: .2rem;
+  border: 1.5px solid var(--rand-eingabe); border-radius: var(--r-m); background: var(--flaeche); color: var(--tinte); font-weight: 650; cursor: pointer;
+}
+.bp-wt:hover { border-color: var(--tanne); }
+.bp-wt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.bp-wt:has(input:checked) { background: var(--tanne); border-color: var(--tanne); color: var(--auf-tanne); padding-top: 0; }
+/* Häkchen als Form, nicht nur als Farbe */
+.bp-wt:has(input:checked)::before { content: ""; width: .7em; height: .38em; margin-bottom: .1rem; border: solid currentColor; border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
+.bp-wt:has(input:focus-visible) { outline: 3px solid var(--fokus); outline-offset: 2px; box-shadow: 0 0 0 6px var(--fokus-hof); }
+.bp-zwei { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: var(--s3); }
+
+.bp-kal-aus { min-width: 0; }
+.bp-status { margin: 0 0 var(--s4); }
+.bp-status-voll { display: inline-flex; align-items: center; gap: .3em; color: var(--nein); font-weight: 650; }
+.bp-kal-aus > .hinweis { margin-bottom: var(--s4); }
+.bp-tage { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); }
+.bp-tag { padding: var(--s4); }
+.bp-tag--ansetzen { background: var(--flaeche-2); border-style: dashed; box-shadow: none; }
+.bp-tag-kopf { display: grid; gap: var(--s2); }
+.bp-tag-kopf h3 { margin: 0; }
+.bp-tag-noch { font-family: var(--schrift); font-size: .9rem; font-weight: 500; color: var(--tinte-2); letter-spacing: 0; }
+.bp-tag-art { display: flex; align-items: center; gap: .4em; margin: 0; color: var(--tinte-2); font-weight: 600; }
+.bp-last { display: grid; gap: var(--s1); }
+.bp-last-balken { height: .7rem; border-radius: var(--r-voll); background: var(--grund-2); border: 1px solid var(--linie); overflow: hidden; }
+.bp-last-balken i { display: block; height: 100%; width: var(--wert); border-radius: inherit; background: var(--tanne); }
+.bp-last-text { display: flex; align-items: center; gap: .4em; margin: 0; font-size: .9rem; color: var(--tinte-2); font-variant-numeric: tabular-nums; }
+.bp-last-text b { color: var(--tinte); }
+.bp-last-text .icon { width: 1.15em; height: 1.15em; }
+.bp-last.ist-voll .bp-last-balken i { background: repeating-linear-gradient(135deg, var(--nein) 0 6px, var(--nein-hauch) 6px 9px); }
+.bp-last.ist-voll .bp-last-text, .bp-last.ist-voll .bp-last-text b { color: var(--nein); font-weight: 650; }
+.bp-ansetzen { margin-top: var(--s3); }
+.bp-ansetzen p { margin: 0; }
+.bp-ansetzen-liste { margin: .2rem 0 0; padding-left: 1.1rem; }
+.bp-tag-sorten { list-style: none; margin: var(--s3) 0 0; padding: 0; }
+.bp-tag-sorte { display: grid; gap: var(--s2); padding-block: var(--s3); border-top: 1px solid var(--linie); }
+@media (min-width: 48rem) { .bp-tag-sorte { grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--s4); } }
+.bp-tag-sorte-name { margin: 0; }
+.bp-tag-sorte-name a { color: inherit; text-underline-offset: .18em; }
+.bp-tag-sorte-name .marke { vertical-align: 1px; margin-left: .2rem; white-space: normal; }
+.bp-grund { margin: .2rem 0 0; font-size: .92rem; color: var(--tinte-2); }
+.bp-grund::first-letter { text-transform: uppercase; }
+.bp-vortag, .bp-warnung { display: flex; align-items: flex-start; gap: .4em; margin: .35rem 0 0; font-size: .9rem; }
+.bp-vortag { color: var(--info); font-weight: 600; }
+.bp-warnung { color: var(--achtung); font-weight: 600; }
+.bp-vortag .icon, .bp-warnung .icon { width: 1.15em; height: 1.15em; margin-top: .1em; }
+.bp-warnung--tag { margin-top: var(--s3); padding: var(--s2) var(--s3); border: 1px solid currentColor; border-radius: var(--r-m); background: var(--nein-hauch); color: var(--nein); }
+.bp-verlegen { display: flex; align-items: center; gap: var(--s1); }
+.bp-verlegen .auswahl { flex: 1; min-width: 0; max-width: 15rem; font-size: .92rem; padding-block: .45em; }
+.bp-verlegen .knopf--rund { flex: none; }
+.bp-tag-fuss { display: flex; justify-content: flex-end; margin-top: var(--s2); }
+.bp-ungeplant { margin-top: var(--s4); }
+.bp-ungeplant-liste { margin: 0; padding-left: 1.1rem; display: grid; gap: var(--s3); }
+.bp-ungeplant-liste p { margin: 0 0 var(--s2); }
+.bp-ungeplant-liste .marke { white-space: normal; }
+.bp-ungeplant-wahl { max-width: 20rem; }
+.bp-fussnote { margin-top: var(--s4); }
+
+/* ── Teil 3: Tagesablauf ── */
+.bp-ablauf-wahl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--s3); max-width: 36rem; margin-bottom: var(--s4); }
+.bp-ungefaehr { margin: 0 0 var(--s4); }
+.bp-kennzahlen { margin-bottom: var(--s4); }
+.bp-fertig { background: var(--tanne-hauch); border-color: var(--tanne); }
+.bp-fertig b { color: var(--tanne); }
+.bp-strom { display: flex; align-items: flex-start; gap: .5em; margin: 0 0 var(--s2); color: var(--tinte-2); }
+.bp-strom .icon { color: var(--tanne); margin-top: .1em; }
+
+.bp-diagramm { --bp-name: 4.6rem; margin: var(--s5) 0; padding: var(--s4); border: 1px solid var(--linie); border-radius: var(--r-l); background: var(--flaeche); }
+@media (min-width: 40rem) { .bp-diagramm { --bp-name: 5.6rem; } }
+.bp-dia { display: grid; gap: var(--s2); }
+.bp-dia-achse { position: relative; height: 1.3rem; margin-left: calc(var(--bp-name) + var(--s2)); font-size: .75rem; color: var(--tinte-2); font-variant-numeric: tabular-nums; }
+.bp-dia-achse > span { position: absolute; left: var(--l); top: 0; transform: translateX(-50%); white-space: nowrap; }
+.bp-dia-achse > span:first-child { transform: none; }
+.bp-dia-achse > span:last-child { transform: translateX(-100%); }
+.bp-dia-uhr { display: none; }
+@media (max-width: 40rem) { .bp-dia-zwischen { display: none; } }
+@media (min-width: 48rem) { .bp-dia-uhr { display: inline; } }
+.bp-dia-spur { display: grid; grid-template-columns: var(--bp-name) minmax(0, 1fr); gap: var(--s2); align-items: center; }
+.bp-dia-name { display: flex; align-items: center; gap: .3em; font-size: .82rem; font-weight: 650; color: var(--tinte-2); }
+.bp-dia-name .icon { width: 1.1em; height: 1.1em; }
+.bp-dia-bahn {
+  position: relative; height: calc(var(--zeilen, 1) * 1.9rem + .3rem); border-radius: var(--r-s); background-color: var(--flaeche-2);
+  background-image: repeating-linear-gradient(to right, var(--linie) 0 1px, transparent 1px calc(100% / var(--stunden, 6)));
+  container: bpbahn / inline-size; overflow: hidden;
+}
+.bp-blk {
+  position: absolute; left: var(--l); width: var(--b); min-width: 3px; top: calc(.15rem + var(--z, 0) * 1.9rem); height: 1.6rem;
+  border: 1px solid; border-radius: 4px; overflow: hidden; padding-inline: .25rem; font-size: .72rem; font-weight: 650; line-height: 1.5rem; white-space: nowrap;
+}
+.bp-blk-text { display: none; overflow: hidden; text-overflow: ellipsis; }
+@container bpbahn (min-width: 40rem) { .bp-blk-text { display: block; } }
+.bp-blk--arbeit { background: var(--tanne); border-color: var(--tanne-tief); color: var(--auf-tanne); }
+.bp-blk--ruhe { background: repeating-linear-gradient(135deg, var(--info-hauch) 0 5px, var(--flaeche) 5px 10px); border: 1.5px dashed var(--info); color: var(--info); }
+.bp-blk--ofen { background: var(--zimt); border-color: var(--zimt); color: var(--auf-tanne); }
+.bp-blk--vorheizen { background: repeating-linear-gradient(90deg, var(--gold-hauch) 0 4px, var(--flaeche) 4px 6px); border: 1.5px dotted var(--zimt); color: var(--tinte); }
+.bp-legende { list-style: none; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin: var(--s4) 0 0; padding: 0; font-size: .85rem; color: var(--tinte-2); }
+.bp-legende li { display: flex; align-items: center; }
+.bp-muster { display: inline-block; flex: none; width: 1.7rem; height: 1rem; margin-right: .45rem; border-radius: 3px; }
+
+.bp-zeitleiste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.bp-zeile {
+  --bp-farbe: var(--tanne);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "zeit art" "was was" "link link"; gap: .15rem var(--s3); align-items: center;
+  padding: var(--s2) var(--s3); background: var(--flaeche); border: 1px solid var(--linie); border-left: 6px solid var(--bp-farbe); border-radius: var(--r-m);
+}
+@media (min-width: 48rem) {
+  .bp-zeile { grid-template-columns: 8.2rem 6.4rem minmax(0, 1fr) auto; grid-template-areas: "zeit art was link"; gap: var(--s3); }
+}
+.bp-zeile--ruhe { --bp-farbe: var(--info); background: var(--flaeche-2); border-left-style: double; }
+.bp-zeile--ofen { --bp-farbe: var(--zimt); }
+.bp-zeile--vorheizen { --bp-farbe: var(--gold); border-left-style: dotted; }
+.bp-zeile--fertig { --bp-farbe: var(--ok); background: var(--ok-hauch); border-color: var(--ok); border-left-width: 6px; }
+.bp-zeile-zeit { grid-area: zeit; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bp-zeile-zeit small { font-weight: 500; color: var(--tinte-2); }
+.bp-zeile-art { grid-area: art; display: inline-flex; align-items: center; gap: .3em; font-size: .85rem; font-weight: 650; color: var(--tinte-2); }
+.bp-zeile-art .icon { width: 1.15em; height: 1.15em; color: var(--bp-farbe); }
+.bp-zeile-was { grid-area: was; min-width: 0; }
+.bp-zeile-link { grid-area: link; justify-self: start; padding-inline: .5em; font-size: .9rem; margin-left: -.5em; }
+@media (min-width: 48rem) { .bp-zeile-link { justify-self: end; margin-left: 0; } }
+
+/* ── Dialog „Sorte hinzufügen“ (liegt außerhalb von .bp im Dokument) ── */
+.bp-such-hilfe { margin: var(--s2) 0 0; }
+.bp-wahl { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; gap: var(--s1); }
+.bp-wahl-knopf {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--s2); width: 100%; min-height: var(--ziel);
+  padding: var(--s2) var(--s3); border: 1px solid var(--linie); border-radius: var(--r-m); background: var(--flaeche); color: var(--tinte); text-align: left;
+}
+.bp-wahl-knopf:hover { border-color: var(--tanne); background: var(--tanne-hauch); }
+.bp-wahl-text b { display: block; font-weight: 650; }
+.bp-wahl-text small { display: block; font-size: .82rem; color: var(--tinte-2); }
+.bp-wahl-plus { color: var(--tanne); }
+.bp-wahl-leer { padding: var(--s3); }
+
+/* ── Druck: der Tagesablauf als Zettel für die Küche ── */
+@media print {
+  .bp { padding: 0; }
+  .bp-reiter, .bp-verlegen, .bp-ablauf-wahl, .bp-zeile-link, .bp-tag-fuss, .bp-sorte-fuss, .bp-summe-knoepfe, .bp-schnell, .bp-einstellen, .zaehler button { display: none !important; }
+  .bp-panel[hidden] { display: none !important; }
+  .bp-kal, .bp-spalten { display: block; }
+  .bp-panel { padding-top: var(--s3); }
+  .bp-diagramm, .bp-zeile, .bp-tag, .bp-sorte { break-inside: avoid; }
+  .bp-blk, .bp-muster, .bp-last-balken i, .bp-zeile { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .bp-blk-text { display: block; }
+  .bp-zeile { grid-template-columns: 7.5rem 5.5rem minmax(0, 1fr); grid-template-areas: "zeit art was"; gap: var(--s3); padding-block: .3rem; }
+  .bp-diagramm { padding: var(--s2); }
+  .bp-dia-bahn { border: 1px solid var(--linie); }
+}

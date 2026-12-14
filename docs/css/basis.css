@@ -51,8 +51,8 @@
   --s1: .25rem; --s2: .5rem; --s3: .75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem; --s7: 3rem; --s8: 4.5rem;
   --ziel: 2.75rem;                  /* Mindestgröße für alles, was man antippt (44 px) */
   --breite: 76rem;
-  --kopf-h: 3.75rem;
-  --leiste-h: 4.25rem;
+  --kopf-h: min(3.75rem, 66px);      /* wächst mit der Schriftgröße, aber nicht unbegrenzt – sonst bleibt auf dem Handy kaum Platz für den Inhalt */
+  --leiste-h: min(4.25rem, 72px);
   --dauer: .24s;
   --kurve: cubic-bezier(.2, .8, .2, 1);
 }

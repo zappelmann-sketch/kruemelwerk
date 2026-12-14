@@ -4,10 +4,13 @@ import { lesen, setzen, aendern, neueId } from '../kern/speicher.js';
 import { kuechenEinstellungen } from '../kern/einstellungen.js';
 import { REZEPT } from '../daten/rezepte/index.js';
 import { KATEGORIEN, LAENDER, SCHWIERIGKEIT, SCHRITTE, GERAETE } from '../daten/begriffe.js';
-import { posten, mengeTeile, textFuellen, bleche, temperatur, backzeitText, dauer, gewicht, zahl } from '../rechnen/mengen.js';
+import { posten, mengeTeile, textFuellen, bleche, temperatur, backzeitText, dauer, gewicht, zahl, geld } from '../rechnen/mengen.js';
 import { naehrwerte, allergene } from '../rechnen/naehrwerte.js';
 import { bewerten, STUFEN } from '../rechnen/eignung.js';
 import { BILDER } from '../daten/bildnachweise.js';
+import { kosten } from '../rechnen/kosten.js';
+import { standText } from '../rechnen/einkauf.js';
+import { KETTEN } from '../daten/preise.js';
 
 const SCHNELL = [20, 40, 60, 100, 250, 1000];
 const TAGS = {
@@ -85,6 +88,30 @@ function rechnerInfo(r, d, stueck) {
   const portionen = Math.ceil(d.naehr.teiggewicht / kapazitaet - 0.05);
   const viel = portionen > 1 ? html`<br>${icon('info')} Bereite den Teig in <b>${zahl(portionen)} Portionen</b> zu (je etwa ${gewicht(d.naehr.teiggewicht / portionen)}) – mehr schafft eine Rührschüssel nicht auf einmal.` : '';
   return html`${teile.map((t, i) => html`${i ? ' · ' : ''}${t}`)}${viel}`;
+}
+
+/** Was das Backen kostet: Zutaten anteilig, Strom geschätzt – als Richtwert, aufklappbar mit der Rechnung dahinter. */
+function kostenHtml(r, d, stueck) {
+  let k;
+  try {
+    k = kosten(r, stueck, { profil: d.profil, markt: lesen('liste.markt') || 'aldi', eigenePreise: lesen('preise') || {}, strompreis: d.e.strompreis, ofen: d.e.ofen, gleichzeitig: d.e.blecheGleichzeitig });
+  } catch (e) { console.error(e); return ''; }
+  const je = k.jeStueck < 0.995 ? `${zahl(Math.max(1, Math.round(k.jeStueck * 100)))} Cent` : geld(k.jeStueck);
+  const kette = KETTEN[k.markt] ? KETTEN[k.markt].name : '';
+  const strom = k.strom.ohneOfen ? html`<div><dt>Backofen</dt><dd>wird nicht gebraucht</dd></div>`
+    : k.strom.gas ? html`<div><dt>Gasherd, ${dauer(k.strom.minuten)} Backzeit</dt><dd>nicht berechnet</dd></div>`
+      : html`<div><dt>Strom für den Ofen <span class="leise">(etwa ${zahl(k.strom.kwh, 1)} kWh)</span></dt><dd>${geld(k.strom.euro)}</dd></div>`;
+  return html`<details class="klappe kosten">
+    <summary><span>${icon('euro')} <b>${k.unsicher ? 'ungefähr' : 'etwa'} ${geld(k.gesamt)}</b> für ${zahl(stueck)} Stück <span class="kosten-je">· ${je} je Stück</span></span></summary>
+    <div class="klappe-inhalt">
+      <dl class="kosten-liste">
+        <div><dt>Zutaten, die wirklich im Gebäck landen</dt><dd>${geld(k.zutaten)}</dd></div>
+        ${strom}
+        <div class="kosten-kasse"><dt>An der Kasse, wenn du alles neu kaufst <span class="leise">(ganze Packungen)</span></dt><dd>${geld(k.kasse)}</dd></div>
+      </dl>
+      <p class="klein leise">Richtpreise${kette ? ` für ${kette}` : ''}, Stand ${standText()} – keine tagesaktuellen Ladenpreise${k.unsicher ? '; ein Teil ist geschätzt' : ''}. Den Markt, eigene Preise und deinen Vorrat stellst du in der <a href="#/einkauf">Einkaufsliste</a> ein, den Strompreis in den <a href="#/einstellungen">Einstellungen</a>.</p>
+    </div>
+  </details>`;
 }
 
 function naehrHtml(r, d, stueck) {
@@ -200,6 +227,7 @@ export async function zeigen(ort, { teile, frage }) {
           <button type="button" class="knopf knopf--haupt" data-tun="einkauf">${icon('korb')} Auf die Einkaufsliste</button>
           <button type="button" class="knopf" data-tun="loeffel" aria-pressed="${d.e.loeffel !== false}">TL &amp; EL statt Gramm</button>
         </div>
+        <div id="kosten" class="nicht-drucken"></div>
         <h3 style="margin-top:var(--s5)">Das brauchst du</h3>
         <ul class="geraete">${r.geraete.map((g) => { const x = GERAETE[g] || { name: g, icon: 'besteck' }; return html`<li class="geraet" title="${x.wozu || ''}">${icon(x.icon)} ${x.name}</li>`; })}</ul>
       </section>
@@ -238,6 +266,9 @@ export async function zeigen(ort, { teile, frage }) {
     $('#zutaten', ort).innerHTML = zutatenHtml(r, d);
     $('#schritte', ort).innerHTML = schritteHtml(r, d);
     $('#rechner-info', ort).innerHTML = rechnerInfo(r, d, stueck);
+    const kostenOffen = !!$('#kosten details[open]', ort);
+    $('#kosten', ort).innerHTML = kostenHtml(r, d, stueck);
+    if (kostenOffen) { const kl = $('#kosten details', ort); if (kl) kl.open = true; }
     $('#naehr', ort).innerHTML = naehrHtml(r, d, stueck);
     $('#allergene', ort).innerHTML = allergenHtml(d);
     $('#gesundheit', ort).innerHTML = gesundheitHtml(r, d);
@@ -256,7 +287,7 @@ export async function zeigen(ort, { teile, frage }) {
   const teil = (pfad, tun, sonst) => import(pfad).then(tun).catch((e) => { console.error(e); melden(sonst); });
   const einplanen = () => {
     const plan = lesen('plan');
-    const da = plan.find((p) => p.rezept === r.id);
+    const da = plan.find((p) => p.rezept === r.id && !p.bestellung);   // Einträge aus Familien-Bestellungen bleiben unberührt
     if (da) setzen('plan', plan.map((p) => (p === da ? { ...p, stueck } : p))); else setzen('plan', [...plan, { id: neueId('p'), rezept: r.id, stueck }]);
     return !da;
   };

@@ -1,0 +1,257 @@
+/* Krümelwerk – Märkte in der Nähe (#/einkauf/maerkte) und Strichcode-Scanner (#/einkauf/scanner).
+   Präfix .mk-, mobil zuerst; Farben und Maße nur über die Variablen aus basis.css. */
+
+/* ───────── Gemeinsam ───────── */
+.mk .knopf--klein, .mk .chip { min-height: var(--ziel); }          /* Zielgröße 44 px auch für kleine Knöpfe */
+.mk-kopf { margin-bottom: var(--s5); }
+.mk-kopf h1 { margin-bottom: var(--s2); }
+.mk-einleitung { max-width: 46rem; font-size: 1.06rem; color: var(--tinte-2); margin: 0; }
+.mk-band { margin-bottom: var(--s5); }
+.mk-band .knopf { margin-top: var(--s2); }
+.mk-meldung { margin-top: var(--s3); }
+.mk-meldung .reihe { margin-top: var(--s3); }
+.mk-laedt { display: inline-flex; align-items: center; gap: .5em; color: var(--tinte-2); margin: var(--s2) 0 0; }
+.mk-quelle { margin-top: var(--s6); }
+.mk-aussen { width: .95em; height: .95em; opacity: .75; }
+.mk-nr {
+  flex: none; display: grid; place-items: center; width: var(--ziel); height: var(--ziel); padding: 0;
+  border: 2px solid var(--tanne); border-radius: 50%; background: var(--flaeche); color: var(--tanne);
+  font-weight: 750; font-size: 1.05rem; font-variant-numeric: tabular-nums lining-nums; line-height: 1;
+  transition: background-color var(--dauer), color var(--dauer), box-shadow var(--dauer);
+}
+button.mk-nr:hover { background: var(--tanne-hauch); }
+.mk-nr[aria-pressed="true"] { background: var(--tanne); color: var(--auf-tanne); box-shadow: 0 0 0 3px var(--flaeche), 0 0 0 5px var(--tinte); }
+.mk-nr--fest { width: 2.25rem; height: 2.25rem; font-size: .95rem; background: var(--tanne); color: var(--auf-tanne); }
+
+/* ───────── Standort ───────── */
+.mk-standort { margin-bottom: var(--s6); }
+.mk-standort > h2 { font-size: clamp(1.3rem, 1.1rem + .8vw, 1.7rem); }
+.mk-standort--kurz { padding: var(--s3) var(--s4); }
+.mk-ort { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s4); }
+.mk-ort-symbol { display: grid; place-items: center; width: var(--ziel); height: var(--ziel); border-radius: 50%; background: var(--tanne-hauch); color: var(--tanne); flex: none; }
+.mk-ort-text { flex: 1 1 14rem; min-width: 0; }
+.mk-ort-titel { margin: 0; font-family: var(--schrift); font-size: .76rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--tinte-2); }
+.mk-ort-name { margin: 0; font-family: var(--schrift-titel); font-size: 1.25rem; font-weight: 600; line-height: 1.25; }
+.mk-ort-tun { display: flex; flex-wrap: wrap; gap: var(--s2); }
+
+.mk-wege { display: grid; gap: var(--s4); }
+.mk-weg { display: grid; gap: var(--s3); align-content: start; padding: var(--s4); border: 1px solid var(--linie); border-radius: var(--r-m); background: var(--flaeche-2); }
+.mk-weg p { margin: 0; }
+.mk-weg-titel { display: flex; align-items: center; gap: .5em; margin: 0; font-size: 1.08rem; }
+.mk-weg-titel .icon { color: var(--tanne); }
+.mk-weg > .knopf { justify-self: start; }
+.mk-suche { display: grid; gap: .35rem; }
+.mk-suche-zeile { display: flex; gap: var(--s2); }
+.mk-suche-zeile .eingabe { flex: 1; min-width: 0; }
+.mk-treffer-kopf { margin: var(--s2) 0; }
+.mk-treffer { display: grid; gap: var(--s2); }
+.mk-treffer-knopf {
+  display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: var(--ziel); padding: .55rem .85rem;
+  border: 1.5px solid var(--linie-stark); border-radius: var(--r-m); background: var(--flaeche); color: var(--tinte); text-align: left;
+  transition: border-color var(--dauer), background-color var(--dauer);
+}
+.mk-treffer-knopf:hover { border-color: var(--tanne); background: var(--tanne-hauch); }
+.mk-treffer-knopf .icon { color: var(--tanne); }
+.mk-treffer-knopf span { display: grid; line-height: 1.3; }
+.mk-treffer-knopf small { color: var(--tinte-2); font-size: .86rem; }
+.mk-nichts { margin: var(--s2) 0 0; }
+.mk-oder { display: flex; flex-wrap: wrap; gap: var(--s2); justify-content: space-between; margin-top: var(--s4); }
+@media (min-width: 50rem) {
+  .mk-wege { grid-template-columns: 1fr 1fr; }
+}
+
+/* ───────── Ergebnis: Steuerung ───────── */
+.mk-ergebnis { margin-top: var(--s5); }
+.mk-ergebnis-kopf { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s2) var(--s4); }
+.mk-ergebnis-kopf h2 { margin: 0; }
+.mk-zahl { margin: 0; color: var(--tinte-2); font-weight: 550; }
+.mk-steuerung { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s4) var(--s6); margin: var(--s4) 0; padding: var(--s4); border: 1px solid var(--linie); border-radius: var(--r-l); background: var(--flaeche); }
+.mk-gruppe { display: grid; gap: var(--s2); }
+.mk-gruppe-name { font-size: .76rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--tinte-2); }
+.mk-gruppe .auswahl { min-width: 15rem; }
+.mk-preishinweis { margin: 0 0 var(--s4); }
+.mk-preishinweis-leise { display: flex; gap: .5em; align-items: flex-start; margin: 0 0 var(--s4); }
+.mk-preishinweis-leise .icon { margin-top: .1em; }
+
+/* ───────── Ergebnis: Karte und Liste ───────── */
+.mk-raster { display: grid; gap: var(--s5); }
+@media (min-width: 60rem) {
+  .mk-raster { grid-template-columns: minmax(20rem, 27rem) 1fr; align-items: start; }
+  .mk-kartenfeld { position: sticky; top: calc(var(--kopf-h) + var(--s4)); }
+}
+.mk-kartenfeld:empty { display: none; }
+.mk-karte { margin: 0; padding: var(--s3) var(--s3) var(--s2); border: 1px solid var(--linie); border-radius: var(--r-l); background: var(--flaeche); box-shadow: var(--schatten-1); }
+.mk-svg { display: block; width: 100%; max-width: 30rem; height: auto; margin-inline: auto; aspect-ratio: 1; overflow: visible; touch-action: manipulation; }
+.mk-k-grund { fill: var(--flaeche-2); stroke: var(--linie-stark); stroke-width: 1; }
+.mk-k-achse { stroke: var(--linie-stark); stroke-width: .6; stroke-dasharray: 1.5 3; opacity: .8; }
+.mk-k-ring { fill: none; stroke: var(--rand-eingabe); stroke-width: .7; stroke-dasharray: 3 2.5; opacity: .75; }
+.mk-k-ringtext { text-anchor: middle; font-family: var(--schrift); font-size: 7.4px; font-weight: 650; fill: var(--tinte-2); paint-order: stroke; stroke: var(--flaeche-2); stroke-width: 3px; stroke-linejoin: round; }
+.mk-k-nordpfeil { fill: var(--preisel); }
+.mk-k-himmel { font-family: var(--schrift); font-size: 9px; font-weight: 700; fill: var(--tinte-2); text-anchor: middle; }
+.mk-k-himmel--n { font-size: 11px; fill: var(--tinte); }
+.mk-k-ich { fill: var(--preisel); stroke: var(--flaeche); stroke-width: 2; }
+.mk-k-ich-hof { fill: var(--preisel); opacity: .2; }
+.mk-k-markt { cursor: pointer; outline: none; }
+.mk-k-markt:focus, .mk-k-markt:focus-visible { outline: none; box-shadow: none; }
+.mk-k-treff { fill: transparent; }
+.mk-k-fokus { fill: none; stroke: none; }
+.mk-k-markt:focus-visible .mk-k-fokus { stroke: var(--fokus); stroke-width: 3.2; fill: var(--fokus-hof); fill-opacity: .55; }
+.mk-k-punkt { fill: var(--flaeche); stroke: var(--tanne); stroke-width: 2.2; transition: stroke-width var(--dauer); }
+.mk-k-offen .mk-k-punkt { fill: var(--tanne); }
+.mk-k-nr { font-family: var(--schrift); font-size: 10px; font-weight: 750; fill: var(--tanne); text-anchor: middle; dominant-baseline: central; pointer-events: none; font-variant-numeric: tabular-nums; }
+.mk-k-offen .mk-k-nr { fill: var(--auf-tanne); }
+.mk-k-gewaehlt .mk-k-punkt { stroke: var(--tinte); stroke-width: 3.4; }
+.mk-k-gewaehlt .mk-k-treff { fill: var(--gold); fill-opacity: .35; stroke: var(--gold-tief); stroke-width: 1.2; }
+.mk-k-markt:hover .mk-k-punkt { stroke-width: 3.2; }
+
+.mk-legende { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin-top: var(--s2); padding: 0 var(--s2); font-size: .82rem; color: var(--tinte-2); line-height: 1.4; }
+.mk-legende > span { display: inline-flex; align-items: center; gap: .35em; }
+.mk-legende svg { width: 1.05rem; height: 1.05rem; overflow: visible; }
+.mk-legende-ringe { flex-basis: 100%; }
+.mk-wahl { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s3); padding: var(--s3) var(--s4); min-height: 3.75rem; border: 1px solid var(--linie); border-radius: var(--r-m); background: var(--flaeche); }
+.mk-wahl-text { flex: 1; display: grid; line-height: 1.35; min-width: 0; }
+.mk-wahl-leer { display: flex; gap: .5em; align-items: flex-start; margin: 0; }
+.mk-wahl-leer .icon { margin-top: .1em; flex: none; }
+
+.mk-liste { display: grid; gap: var(--s3); }
+.mk-markt { scroll-margin-top: calc(var(--kopf-h) + var(--s4)); }
+.mk-markt-karte { padding: var(--s4); border: 1px solid var(--linie); border-radius: var(--r-l); background: var(--flaeche); box-shadow: var(--schatten-1); transition: border-color var(--dauer), box-shadow var(--dauer); }
+.mk-markt--gewaehlt .mk-markt-karte { border-color: var(--gold); box-shadow: var(--schatten-2), inset 0 0 0 1.5px var(--gold); }
+.mk-markt-kopf { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s3); align-items: start; }
+.mk-markt-titel { min-width: 0; padding-top: .1rem; }
+.mk-markt-titel h3 { margin: 0; font-size: 1.2rem; line-height: 1.2; }
+.mk-markt-art { margin: .15rem 0 0; font-size: .86rem; color: var(--tinte-2); }
+.mk-abstand { grid-column: 2; display: flex; align-items: center; gap: .55rem; margin: 0; line-height: 1.2; }
+.mk-abstand b { display: block; font-variant-numeric: tabular-nums; font-size: 1.02rem; }
+.mk-abstand > span:last-child > span { display: block; font-size: .8rem; color: var(--tinte-2); }
+.mk-pfeil { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; border: 1.5px solid var(--linie-stark); background: var(--flaeche-2); color: var(--tanne); flex: none; }
+.mk-nadel { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transform: rotate(var(--dreh, 0deg)); }
+@media (min-width: 30rem) {
+  .mk-markt-kopf { grid-template-columns: auto 1fr auto; }
+  .mk-abstand { grid-column: auto; text-align: right; }
+}
+.mk-fakten { display: grid; gap: .45rem; margin: var(--s3) 0 0; font-size: .95rem; }
+.mk-fakten > li { display: grid; grid-template-columns: 1.35em 1fr; gap: .6rem; align-items: start; }
+.mk-fakten > li > .icon { color: var(--tinte-2); margin-top: .12em; }
+.mk-fakten .marke { vertical-align: .05em; }
+.mk-preis b { font-variant-numeric: tabular-nums; }
+.mk-offen-unbekannt, .mk-original { color: var(--tinte-2); }
+details.klappe.mk-zeiten { margin-top: var(--s2); border: 0; background: none; }
+details.klappe.mk-zeiten > summary { justify-content: flex-start; min-height: var(--ziel); padding: .4rem 0 .4rem 2rem; font-size: .9rem; font-weight: 600; color: var(--tanne); }
+details.klappe.mk-zeiten > summary::after { order: -1; margin-right: .2rem; }
+details.klappe.mk-zeiten > .klappe-inhalt { padding: 0 0 var(--s2) 2rem; font-size: .92rem; }
+.mk-zeiten-liste { display: grid; gap: .15rem; margin: 0 0 var(--s2); font-variant-numeric: tabular-nums; }
+.mk-markt-fuss { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-top: var(--s4); padding-top: var(--s3); border-top: 1px dashed var(--linie-stark); }
+.mk-ohne-link { margin-left: var(--s2); }
+.mk-laedt-gross .icon { color: var(--gold); }
+
+/* ───────── Scanner ───────── */
+.mk-scan-raster { display: grid; gap: var(--s5); align-items: start; }
+.mk-titel-klein { font-size: clamp(1.2rem, 1.05rem + .6vw, 1.45rem); margin-bottom: var(--s3); }
+.mk-sucher-ruhe { display: grid; justify-items: center; gap: var(--s3); padding: var(--s4); border: 2px dashed var(--linie-stark); border-radius: var(--r-l); background: var(--flaeche-2); text-align: center; }
+.mk-sucher-ruhe p { margin: 0; max-width: 30rem; color: var(--tinte-2); }
+.mk-sucher-ruhe .mk-strichbild { width: min(14rem, 70%); }
+.mk-video-huelle { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--r-l); background: #000; box-shadow: var(--schatten-2); }
+.mk-video-huelle video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mk-zielrahmen { position: absolute; inset: 24% 9%; pointer-events: none; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .38); border-radius: 12px; }
+.mk-zielrahmen i { position: absolute; width: 2.2rem; height: 2.2rem; border: 4px solid #fff; filter: drop-shadow(0 0 2px rgb(0 0 0 / .7)); }
+.mk-zielrahmen i:nth-child(1) { top: -2px; left: -2px; border-width: 4px 0 0 4px; border-top-left-radius: 12px; }
+.mk-zielrahmen i:nth-child(2) { top: -2px; right: -2px; border-width: 4px 4px 0 0; border-top-right-radius: 12px; }
+.mk-zielrahmen i:nth-child(3) { bottom: -2px; left: -2px; border-width: 0 0 4px 4px; border-bottom-left-radius: 12px; }
+.mk-zielrahmen i:nth-child(4) { bottom: -2px; right: -2px; border-width: 0 4px 4px 0; border-bottom-right-radius: 12px; }
+.mk-scanlinie { position: absolute; left: 6%; right: 6%; top: 50%; height: 2px; background: #ff5a4f; box-shadow: 0 0 8px #ff5a4f; }
+.mk-kamera-tun { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+.mk-kamera-tun:empty { display: none; }
+.mk-scan-status { margin: var(--s3) 0 0; min-height: 1.5em; color: var(--tinte-2); }
+.mk-scan-status:empty { min-height: 0; margin: 0; }
+.mk-scan-status .mk-meldung { margin: 0; }
+.mk-trenner { display: flex; align-items: center; gap: var(--s3); margin: var(--s5) 0 var(--s4); color: var(--tinte-2); font-size: .9rem; }
+.mk-trenner::before, .mk-trenner::after { content: ""; flex: 1; border-top: 1px solid var(--linie); }
+.mk-nummer { display: grid; gap: .35rem; }
+.mk-nummer .feld-name { font-weight: 650; }
+.mk-nummer .feld-hilfe, .mk-nummer .feld-fehler { margin: 0; }
+.mk-nr-feld { font-variant-numeric: tabular-nums lining-nums; letter-spacing: .06em; }
+.mk-nummer .mk-suche-zeile { flex-wrap: wrap; }
+.mk-nummer .mk-nr-feld { flex: 1 1 12.5rem; }
+.mk-foto { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s4); }
+.mk-foto .klein { flex: 1 1 14rem; }
+.mk-beispielcodes { margin: var(--s3) 0 var(--s2); }
+
+.mk-erg-leer .leer { padding-block: var(--s6); }
+.mk-erg-karte { display: grid; gap: var(--s4); }
+.mk-erg-karte > .mk-meldung { margin: 0; }
+.mk-erg-kopf { display: grid; gap: var(--s3) var(--s4); align-items: center; }
+.mk-erg-strich .mk-strichbild { width: 100%; max-width: 13rem; }
+.mk-erg-name h2 { margin: 0; font-size: clamp(1.3rem, 1.1rem + .9vw, 1.75rem); line-height: 1.2; }
+.mk-erg-name .vorzeile { margin-bottom: .2rem; }
+.mk-erg-unter { margin: .25rem 0 0; color: var(--tinte-2); }
+.mk-erg-marken { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); }
+.mk-erg-marken:empty { display: none; }
+.mk-strichbild { display: block; height: auto; }
+.mk-strich-grund { fill: #fff; stroke: var(--linie-stark); stroke-width: .6; }
+.mk-strich-balken { fill: #000; }
+.mk-strich-text { fill: #000; font: 600 7px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; text-anchor: middle; letter-spacing: .6px; }
+.mk-block { display: grid; gap: var(--s2); padding-top: var(--s4); border-top: 1px solid var(--linie); }
+.mk-block-titel { display: flex; align-items: center; gap: .5em; margin: 0; font-size: 1.08rem; }
+.mk-block-titel .icon { color: var(--tanne); }
+.mk-block-text { margin: 0; }
+.mk-profil { margin: 0; }
+.mk-profil p { margin: 0; }
+.mk-allergene { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.mk-preise, .mk-gemeldet { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.mk-preise li { display: grid; grid-template-columns: 6.5rem 1fr; gap: var(--s2); align-items: baseline; }
+.mk-preis-art { font-size: .76rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--tinte-2); }
+.mk-gemeldet li { padding-left: var(--s3); border-left: 3px solid var(--gold-hauch); }
+.mk-form .feld { margin: 0; }
+.mk-form-zeile { display: grid; gap: var(--s3); }
+.mk-form .feld-fehler { margin: 0; }
+.mk-form .feld-fehler[hidden] { display: none; }
+.mk-form .auswahl[aria-invalid="true"] { border-color: var(--nein); border-width: 2.5px; }
+.mk-vergleich { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; color: var(--tinte-2); }
+.mk-vergleich:empty { display: none; }
+.mk-form-tun { margin-top: var(--s2); }
+.mk-form > .klein { margin: 0; }
+
+.mk-wagen { margin-top: var(--s7); }
+.mk-wagen .abschnitt-kopf h2 { display: flex; align-items: center; gap: .45em; }
+.mk-wagen .abschnitt-kopf h2 .icon { color: var(--tanne); }
+.mk-wagen-summe { margin: 0; font-size: 1.1rem; }
+.mk-wagen-liste { margin: 0; padding: 0; list-style: none; border: 1px solid var(--linie); border-radius: var(--r-l); background: var(--flaeche); overflow: hidden; }
+.mk-wagen-posten { display: grid; grid-template-columns: 1fr auto auto; gap: var(--s3); align-items: center; padding: var(--s2) var(--s2) var(--s2) var(--s4); }
+.mk-wagen-posten + .mk-wagen-posten { border-top: 1px solid var(--linie); }
+.mk-wagen-name { display: grid; min-width: 0; line-height: 1.3; }
+.mk-wagen-name b { overflow-wrap: anywhere; }
+.mk-wagen-name small { color: var(--tinte-2); font-size: .86rem; }
+.mk-wagen-preis { font-weight: 700; }
+.mk-wagen-fuss { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); margin-top: var(--s3); }
+.mk-wagen-leer { margin: 0; padding: var(--s4); border: 2px dashed var(--linie); border-radius: var(--r-l); }
+
+@media (min-width: 36rem) {
+  .mk-erg-kopf { grid-template-columns: minmax(9rem, 12rem) 1fr; }
+  .mk-form-zeile { grid-template-columns: 1fr 1fr 1.2fr; }
+}
+@media (min-width: 62rem) {
+  .mk-scan-raster { grid-template-columns: minmax(22rem, 1fr) 1.35fr; }
+  .mk-scan { position: sticky; top: calc(var(--kopf-h, 4rem) + var(--s4)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-bewegung="aus"]) .mk-k-ich-hof { animation: mk-puls 2.4s ease-out infinite; transform-origin: center; transform-box: fill-box; }
+  :root:not([data-bewegung="aus"]) .mk-scanlinie { animation: mk-scan 1.8s ease-in-out infinite alternate; }
+}
+@keyframes mk-puls { 0% { transform: scale(.7); opacity: .35; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes mk-scan { from { transform: translateY(-2.2rem); } to { transform: translateY(2.2rem); } }
+
+@media (forced-colors: active) {
+  .mk-k-punkt { stroke: CanvasText; }
+  .mk-k-offen .mk-k-punkt { fill: Highlight; }
+  .mk-k-markt:focus-visible .mk-k-fokus { stroke: Highlight; }
+  .mk-strich-grund { fill: Canvas; stroke: CanvasText; }
+  .mk-strich-balken, .mk-strich-text { fill: CanvasText; }
+  .mk-zielrahmen i { border-color: Highlight; }
+}
+@media print {
+  .mk-steuerung, .mk-markt-fuss, .mk-wahl, .mk-standort .knopf { display: none !important; }
+  .mk-kartenfeld { position: static; }
+  .mk-scan, .mk-form, .mk-wagen-fuss, .mk-wagen-posten .knopf { display: none !important; }
+}

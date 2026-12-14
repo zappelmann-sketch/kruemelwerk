@@ -13,10 +13,17 @@ function wert(v) {
   if (Array.isArray(v)) return v.map(wert).join('');
   return esc(v);
 }
-/** html`<p>${text}</p>` – maskiert alle eingesetzten Werte; Listen werden aneinandergehängt; Ergebnis ist „roh“. */
+const ARIA = /\saria-[a-z]+=["']$/;
+/**
+ * html`<p>${text}</p>` – maskiert alle eingesetzten Werte; Listen werden aneinandergehängt; Ergebnis ist „roh“.
+ * Wahrheitswerte ergeben nichts (für `${bedingung && html`…`}`) – außer direkt in einem ARIA-Attribut: `aria-pressed="${an}"` wird „true“/„false“.
+ */
 export function html(teile, ...werte) {
   let aus = teile[0];
-  for (let i = 0; i < werte.length; i++) aus += wert(werte[i]) + teile[i + 1];
+  for (let i = 0; i < werte.length; i++) {
+    const v = werte[i];
+    aus += (typeof v === 'boolean' && ARIA.test(teile[i]) ? String(v) : wert(v)) + teile[i + 1];
+  }
   return new Roh(aus);
 }
 

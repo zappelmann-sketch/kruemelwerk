@@ -29,7 +29,9 @@ export const STANDARD = {
   },
   profil: { aktiv: [], nurPassende: false, anpassen: true },
   favoriten: [],
-  plan: [],                   // { id, rezept, stueck, variante }
+  plan: [],                   // { id, rezept, stueck, fuer?, bis?, bestellung? } – fuer/bis/bestellung kommen aus einer Familien-Bestellung
+  planung: { ziel: '', tage: [6, 0], minuten: 240, start: '09:00', termine: {} },   // „Was backe ich wann?“: Zieldatum JJJJ-MM-TT ('' = Heiligabend), Backtage (0 = So … 6 = Sa), Zeit je Backtag, Beginn; termine = von Hand festgelegte Tage je Plan-Eintrag
+  lieferdemo: null,           // nur auf Wunsch gemerkte Adresse der Liefer-Demo: { adresse }
   mengen: {},                 // zuletzt gewählte Stückzahl je Rezept
   backen: {},                 // Stand im Backmodus je Rezept: { schritt, stueck, zeit }
   liste: { eigene: [], abgehakt: {}, vorrat: {}, markt: 'aldi', laden: null },   // laden: gewählter Markt { name, kette, adresse, lat, lon }

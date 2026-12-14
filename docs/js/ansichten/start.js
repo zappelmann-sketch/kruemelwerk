@@ -1,6 +1,6 @@
 // Startseite: Bühne mit Suche und Adventszähler, darunter alle Rezepte mit Filtern.
 import { html, icon, an, $, entprellen, ansagen } from '../kern/dom.js';
-import { lesen, aendern, abonnieren } from '../kern/speicher.js';
+import { lesen, setzen, aendern, abonnieren } from '../kern/speicher.js';
 import { REZEPTE } from '../daten/rezepte/index.js';
 import { BILDER } from '../daten/bildnachweise.js';
 import { KATEGORIEN, LAENDER, SCHWIERIGKEIT } from '../daten/begriffe.js';
@@ -105,6 +105,7 @@ const aktiveFilter = () => !!(filter.text || filter.kategorie || filter.land || 
 export async function zeigen(ort) {
   const laender = [...new Set(REZEPTE.map((r) => r.land))];
   const profilAn = lesen('profil.aktiv').length > 0;
+  filter.passend = profilAn && !!lesen('profil.nurPassende');   // derselbe Schalter wie in „Mein Profil“
   ort.innerHTML = html`
   <section class="buehne" aria-labelledby="start-titel">
     <div class="huelle buehne-innen">
@@ -166,12 +167,17 @@ export async function zeigen(ort) {
   const chipsSetzen = () => { for (const b of ort.querySelectorAll('[data-kat]')) b.setAttribute('aria-pressed', String(b.dataset.kat === filter.kategorie)); };
   const ab = [
     an(ort, 'click', '[data-kat]', (e, b) => { filter.kategorie = b.dataset.kat; chipsSetzen(); zeichnen(); }),
-    an(ort, 'click', '[data-schalter]', (e, b) => { const f = b.dataset.schalter; filter[f] = !filter[f]; b.setAttribute('aria-pressed', String(filter[f])); zeichnen(); }),
+    an(ort, 'click', '[data-schalter]', (e, b) => {
+      const f = b.dataset.schalter; filter[f] = !filter[f]; b.setAttribute('aria-pressed', String(filter[f]));
+      if (f === 'passend') setzen('profil.nurPassende', filter.passend);
+      zeichnen();
+    }),
     an(ort, 'change', '[data-wahl]', (e, s) => { filter[s.dataset.wahl] = s.value; zeichnen(); }),
     an(ort, 'input', '#such', entprellen((e, i) => { filter.text = i.value; zeichnen(); }, 160)),
     an(ort, 'submit', '[data-suche]', (e) => { e.preventDefault(); filter.text = $('#such', ort).value; zeichnen(); $('#liste-titel', ort).scrollIntoView({ block: 'start' }); }),
     an(ort, 'click', '[data-zurueck]', () => {
       Object.assign(filter, { text: '', kategorie: '', land: '', art: '', favoriten: false, passend: false });
+      if (lesen('profil.nurPassende')) setzen('profil.nurPassende', false);
       $('#such', ort).value = ''; for (const s of ort.querySelectorAll('[data-wahl]')) s.value = filter[s.dataset.wahl];
       for (const b of ort.querySelectorAll('[data-schalter]')) b.setAttribute('aria-pressed', 'false');
       chipsSetzen(); zeichnen(); $('#such', ort).focus();

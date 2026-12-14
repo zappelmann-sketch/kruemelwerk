@@ -1,0 +1,227 @@
+/* Familie: Plätzchen-Bestellservice ohne Server (#/familie …) – Präfix .fa-. Mobil zuerst; Farben, Abstände und
+   Radien nur über die Variablen aus basis.css. */
+
+.fa { padding-block: var(--s4) var(--s7); }
+.fa .knopf--klein { min-height: var(--ziel); }
+.fa .feld, .dialog .fa-antwort-form .feld { align-content: start; }
+
+/* ───────── Unternavigation ───────── */
+.fa-nav ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s1); padding: 4px; background: var(--flaeche-2); border: 1px solid var(--linie); border-radius: var(--r-l); }
+.fa-nav a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-height: var(--ziel); padding: .45rem .25rem; border-radius: var(--r-m); color: var(--tinte-2); text-decoration: none; font-size: .8rem; font-weight: 650; line-height: 1.2; text-align: center; }
+.fa-nav a:hover { color: var(--tinte); background: var(--flaeche); }
+.fa-nav a .icon { width: 1.3rem; height: 1.3rem; }
+.fa-nav a[aria-current="page"] { background: var(--tanne); color: var(--auf-tanne); box-shadow: var(--schatten-1); }
+.fa-nav-zahl { position: absolute; top: .15rem; right: .3rem; min-width: 1.35rem; height: 1.35rem; padding: 0 .3rem; display: grid; place-items: center; border-radius: var(--r-voll); background: var(--preisel); color: var(--flaeche); font-size: .75rem; font-weight: 700; line-height: 1; }
+@media (min-width: 40rem) {
+  .fa-nav ul { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; }
+  .fa-nav a { flex-direction: row; gap: .45rem; padding: .45rem 1rem; font-size: .92rem; border-radius: var(--r-voll); }
+  .fa-nav a .icon { width: 1.15rem; height: 1.15rem; }
+  .fa-nav-zahl { position: static; }
+}
+
+/* ───────── Kopf ───────── */
+.fa-kopf { max-width: 52rem; margin: var(--s5) 0; }
+.fa-kopf h1 { margin-bottom: var(--s2); }
+.fa-einleitung { font-size: 1.08rem; color: var(--tinte-2); margin: 0; max-width: 44rem; }
+.fa-theke-kopf .hinweis { margin-top: var(--s3); max-width: 44rem; }
+.fa-marken { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s2) 0 var(--s4); padding: 0; list-style: none; }
+.fa-gruss { max-width: 40rem; margin-bottom: var(--s3); }
+
+/* ───────── Übersicht ───────── */
+.fa-schritte { display: grid; gap: var(--s3); margin: 0 0 var(--s6); }
+.fa-schritte li { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--r-l); box-shadow: var(--schatten-1); }
+.fa-schritte li > .icon { width: 1.6rem; height: 1.6rem; color: var(--gold-tief); }
+.fa-schritte b { display: block; line-height: 1.3; }
+.fa-schritte div span { display: block; font-size: .88rem; line-height: 1.4; color: var(--tinte-2); }
+.fa-schritt-nr { width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 50%; background: var(--tanne); color: var(--auf-tanne); font-family: var(--schrift-titel); font-weight: 700; }
+@media (min-width: 52rem) { .fa-schritte { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.fa-einstiege { display: grid; gap: var(--s5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); margin-bottom: var(--s6); }
+.fa-einstieg { display: flex; flex-direction: column; gap: var(--s3); }
+.fa-einstieg h2 { display: flex; align-items: center; gap: .55rem; margin: 0; }
+.fa-einstieg h2 .icon { color: var(--gold-tief); }
+.fa-einstieg > p { margin: 0; }
+.fa-zaehler { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; min-height: var(--ziel); margin-top: auto; padding: .55rem .9rem; border: 1px solid var(--linie); border-radius: var(--r-m); background: var(--flaeche-2); color: var(--tinte); font-weight: 650; text-decoration: none; }
+.fa-zaehler:hover { border-color: var(--tanne); }
+.fa-zaehler .icon { color: var(--gold-tief); }
+.fa-zaehler-zahl { margin-left: auto; font-weight: 500; color: var(--tinte-2); }
+.fa-zaehler-zahl b { color: var(--tinte); font-variant-numeric: tabular-nums; }
+
+.fa-einfuegen { display: grid; gap: var(--s2); }
+.fa-einfuegen .knopf { justify-self: start; }
+.fa-code { min-height: 4.5rem; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .85rem; word-break: break-all; }
+
+.fa-ehrlich { margin-bottom: var(--s6); }
+.fa-fakten { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.fa-fakten li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s3); align-items: start; }
+.fa-fakten .icon { width: 1.6rem; height: 1.6rem; margin-top: .1rem; color: var(--gold-tief); }
+.fa-fakten p { margin: 0; }
+.fa-probe h2 { display: flex; align-items: center; gap: .55rem; font-size: clamp(1.25rem, 1.1rem + .6vw, 1.5rem); }
+.fa-probe h2 .icon { color: var(--gold-tief); }
+.fa-probe p { max-width: 48rem; }
+
+.fa-knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s3); }
+.fa-knoepfe--neben { margin-top: var(--s2); }
+.fa-mitte { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3); margin-top: var(--s4); }
+.fa-schmal { max-width: 44rem; }
+.fa-fehlerseite { max-width: 44rem; margin-inline: auto; }
+.fa-fehlerseite .leer { padding-bottom: var(--s5); }
+.fa-fehlerseite .leer .vorzeile { margin: 0; }
+.fa-fehlerseite .leer h1 { margin: 0; color: var(--tinte); }
+.fa-fehlerseite .karte { margin-inline: auto; }
+.fa-h3 { font-size: 1.22rem; }
+
+/* ───────── Weitergeben: QR, Link, Nachricht ───────── */
+.fa-teilen { display: grid; gap: var(--s4); align-items: start; margin-block: var(--s4); }
+.fa-qr { display: grid; justify-items: center; gap: var(--s2); margin: 0; text-align: center; }
+.fa-qr-bild { width: min(14rem, 70vw); height: auto; overflow: hidden; border: 1px solid var(--linie); border-radius: var(--r-m); }
+.fa-teilen-tun { display: grid; gap: var(--s3); min-width: 0; }
+.fa-teilen-tun .fa-knoepfe { margin-top: 0; }
+.fa-link { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .85rem; text-overflow: ellipsis; }
+.fa-nachricht-text { margin: 0; font-size: .92rem; white-space: pre-line; overflow-wrap: anywhere; }
+.fa-kopie { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .85rem; }
+@media (min-width: 46rem) { .fa-teilen { grid-template-columns: auto minmax(0, 1fr); } }
+.dialog .fa-teilen, .fa-zwei .fa-teilen { grid-template-columns: minmax(0, 1fr); }
+
+.fa-ergebnis { margin-bottom: var(--s6); }
+.fa-ergebnis h2 { margin: 0 0 var(--s2); }
+.fa-ergebnis > .fa-knoepfe { margin-top: var(--s4); }
+.fa-eckdaten { font-weight: 600; color: var(--tinte-2); }
+.fa-zwei { display: grid; gap: var(--s5); align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); margin-top: var(--s4); }
+.fa-zwei .fa-teilen { margin-top: 0; }
+
+/* ───────── Formulare ───────── */
+.fa-form { display: grid; gap: var(--s5); }
+.fa-form-kopf h2 { margin: 0; }
+.fa-form-kopf p { margin: var(--s1) 0 0; }
+.fa-block { margin: 0; min-width: 0; }
+section.fa-block > * + * { margin-top: var(--s4); }
+section.fa-block > h2 + *, section.fa-block > h3 + * { margin-top: 0; }
+.fa-legende { float: left; width: 100%; padding: 0; }
+.fa-legende h2, .fa-legende h3 { margin: 0; }
+.fa-legende-text { clear: both; margin: 0; padding-top: var(--s2); margin-bottom: var(--s3); max-width: 46rem; }
+.fa-felder { display: grid; gap: var(--s4); align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.fa-feld-schmal { max-width: 26rem; }
+.fa-optional { font-weight: 500; font-size: .88em; color: var(--tinte-2); }
+.fa-gruppe { min-width: 0; margin: 0; padding: 0; border: 0; }
+.fa-gruppe > legend { padding: 0; margin-bottom: var(--s2); }
+.fa-adresse { display: grid; gap: var(--s3); }
+.fa-adresse .feld-hilfe { margin: 0; }
+.fa-plz-ort { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--s3); }
+.fa-absenden { display: grid; gap: var(--s3); justify-items: start; }
+.fa-absenden p { margin: 0; max-width: 44rem; }
+.fa-absenden .knopf { width: 100%; }
+@media (min-width: 40rem) { .fa-absenden .knopf { width: auto; } }
+
+/* Auswahlfelder als Kacheln (Übergabe, Status) */
+.fa-wahl { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.fa-wahl--zwei { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.fa-wahl-feld { align-items: center; padding: .45rem .8rem; border: 1.5px solid var(--linie-stark); border-radius: var(--r-m); background: var(--flaeche); }
+.fa-wahl-feld:hover { border-color: var(--tanne); }
+.fa-wahl-feld:has(input:checked) { border-color: var(--tanne); background: var(--tanne-hauch); box-shadow: inset 0 0 0 1px var(--tanne); }
+.fa-wahl-feld input { margin-top: 0; }
+.fa-wahl-feld > span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .45rem; min-width: 0; font-weight: 600; line-height: 1.3; }
+.fa-wahl-feld > span .icon { color: var(--gold-tief); }
+
+/* ───────── Theke: Sorten wählen ───────── */
+.fa-filter { display: grid; gap: var(--s2); margin-bottom: var(--s3); }
+@media (min-width: 44rem) { .fa-filter { grid-template-columns: minmax(0, 1fr) 14rem auto; align-items: center; } }
+.fa-zahl { margin: 0 0 var(--s2); font-weight: 650; }
+.fa-sortenliste { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); }
+.fa-sorte { display: grid; gap: var(--s2); padding: var(--s2) var(--s3); border: 1.5px solid var(--linie); border-radius: var(--r-m); background: var(--flaeche); }
+.fa-sorte:hover { border-color: var(--linie-stark); }
+.fa-sorte.fa-gewaehlt { border-color: var(--tanne); background: var(--tanne-hauch); box-shadow: inset 0 0 0 1px var(--tanne); }
+.fa-sorte-wahl { display: grid; grid-template-columns: auto 3.5rem minmax(0, 1fr); gap: var(--s3); align-items: center; min-height: var(--ziel); cursor: pointer; }
+.fa-sorte-wahl .kasten { min-height: 0; padding: 0; }
+.fa-sorte-bild, .fa-angebot-bild { display: block; border-radius: var(--r-s); }
+.fa-sorte-bild { width: 3.5rem; height: 3.5rem; }
+.fa-sorte-text { display: grid; gap: .1rem; min-width: 0; }
+.fa-sorte-name { font-weight: 700; line-height: 1.25; }
+.fa-sorte-text small { font-size: .82rem; color: var(--tinte-2); }
+.fa-merk { justify-self: start; margin-top: .15rem; font-size: .72rem; }
+.fa-max { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding-left: calc(1.6rem + var(--s3)); }
+.fa-max label { font-size: .9rem; font-weight: 650; }
+.fa-max-feld { width: 7.5rem; }
+.fa-max .feld-fehler { flex-basis: 100%; }
+.fa-nichts { margin: var(--s3) 0 0; }
+[data-thema="kontrast"] .fa-sorte.fa-gewaehlt, [data-thema="kontrast"] .fa-angebot.fa-gewaehlt { border-width: 3px; }
+
+/* ───────── Bestellen: Angebot ───────── */
+.fa-angebote { margin: 0; padding: 0; border: 0; min-width: 0; }
+.fa-angebotsliste { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr)); }
+.fa-angebot { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); grid-template-areas: "bild text" "menge menge"; gap: var(--s3); align-items: start; padding: var(--s3); }
+.fa-angebot.fa-gewaehlt { border-color: var(--tanne); box-shadow: inset 0 0 0 1px var(--tanne), var(--schatten-1); }
+.fa-angebot-bild { grid-area: bild; width: 4.5rem; height: 4.5rem; }
+.fa-angebot-text { grid-area: text; min-width: 0; }
+.fa-angebot-name { margin: 0 0 .15rem; font-size: 1.15rem; }
+.fa-angebot-unter { margin: 0 0 .35rem; font-size: .9rem; line-height: 1.4; color: var(--tinte-2); }
+.fa-allergene { display: flex; align-items: flex-start; gap: .35rem; margin: 0; color: var(--tinte-2); }
+.fa-allergene .icon { width: 1.05em; height: 1.05em; margin-top: .2em; color: var(--achtung); }
+.fa-angebot-menge { grid-area: menge; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding-top: var(--s2); border-top: 1px dashed var(--linie); }
+.fa-angebot-menge .feld-fehler { flex-basis: 100%; }
+.fa-angebot .zaehler input { width: 4.6rem; min-width: 0; }
+.fa-menge-name { font-weight: 650; }
+.fa-auswahl { margin: var(--s3) 0 0; font-weight: 650; }
+@media (min-width: 36rem) {
+  .fa-angebot { grid-template-columns: 5.5rem minmax(0, 1fr) auto; grid-template-areas: "bild text menge"; }
+  .fa-angebot-bild { width: 5.5rem; height: 5.5rem; }
+  .fa-angebot-menge { flex-direction: column; align-items: flex-end; max-width: 11rem; padding-top: 0; border-top: 0; text-align: right; }
+}
+
+/* ───────── Bestellungen (Eingang, Ausgang, Antwort) ───────── */
+.fa-meldung { margin-bottom: var(--s4); max-width: 52rem; }
+.fa-meldung p { margin-bottom: var(--s1); }
+.fa-werkzeug { margin-bottom: var(--s5); max-width: 52rem; }
+.fa-werkzeug summary > span { display: inline-flex; align-items: center; gap: .5rem; }
+.fa-summe { margin-bottom: var(--s6); }
+.fa-summe h2 { margin-bottom: var(--s2); }
+.fa-summe-zeile { font-size: 1.05rem; }
+.fa-summe .tabelle-huelle { max-width: 40rem; }
+.fa-summe-tabelle th a { font-weight: 650; }
+.fa-liste .abschnitt-kopf h2 .leise { font-family: var(--schrift); font-size: .62em; font-weight: 600; }
+.fa-bestellungen { display: grid; gap: var(--s4); }
+.fa-bestellung { padding: var(--s4); }
+.fa-bestellung-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+.fa-bestellung-kopf h3 { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0; }
+.fa-wann { flex-basis: 100%; margin: 0; }
+.fa-status { white-space: normal; }
+.fa-abgelehnt { background: var(--flaeche-2); box-shadow: none; }
+.fa-abgelehnt .fa-posten li { text-decoration: line-through; color: var(--tinte-2); }
+.fa-posten { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s3) 0 0; padding: 0; list-style: none; }
+.fa-posten li { display: inline-flex; align-items: baseline; gap: .35rem; padding: .25rem .75rem; border: 1px solid var(--linie); border-radius: var(--r-voll); background: var(--flaeche-2); font-size: .92rem; }
+.fa-posten b { font-variant-numeric: tabular-nums; }
+.fa-daten { display: grid; gap: var(--s2); margin: var(--s3) 0 0; }
+.fa-daten > div { display: grid; grid-template-columns: 9.75rem minmax(0, 1fr); gap: var(--s3); }
+.fa-daten dt { display: flex; align-items: flex-start; gap: .4rem; font-size: .9rem; font-weight: 650; color: var(--tinte-2); }
+.fa-daten dt .icon { width: 1.1rem; height: 1.1rem; margin-top: .15rem; }
+.fa-daten dd { margin: 0; overflow-wrap: anywhere; }
+.fa-antwort-info { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s2); margin-top: var(--s3); padding: var(--s2) var(--s3); border: 1px solid var(--linie); border-radius: var(--r-m); background: var(--info-hauch); }
+.fa-antwort-info .icon { color: var(--info); }
+.fa-antwort-info p { margin: 0; }
+.fa-antwort-zettel { margin-top: var(--s4); }
+.fa-fremd { display: flex; align-items: center; gap: .4rem; margin: var(--s3) 0 0; }
+.fa-fremd .icon { width: 1.1rem; height: 1.1rem; }
+.fa-tun { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--linie); }
+.fa-tun > .fa-knoepfe:first-child { margin-top: 0; }
+.fa-erledigt { --k-grund: var(--ok-hauch); --k-tinte: var(--ok); --k-rand: var(--ok); }
+.fa-loeschen { --k-tinte: var(--preisel); }
+.fa-loeschen:hover { --k-grund: var(--preisel-hauch); }
+@media (min-width: 40rem) { .fa-bestellung { padding: var(--s5); } }
+
+.fa-satz { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); font-size: 1.1rem; line-height: 1.4; }
+h2.fa-satz { display: block; margin: var(--s2) 0 var(--s4); font-size: clamp(1.25rem, 1.1rem + .8vw, 1.6rem); }
+.fa-zitat { font-family: var(--schrift-titel); font-style: italic; font-size: 1.05rem; }
+.fa-ergebnis h3 { margin-top: var(--s5); }
+.fa-antwort-form > * + * { margin-top: var(--s4); }
+
+/* ───────── Druck: Bestellzettel ───────── */
+@media print {
+  .fa-nav, .fa-werkzeug, .fa-meldung, .fa-tun, .fa-einfuegen, .fa-probe, .fa-kopf .fa-einleitung { display: none !important; }
+  .fa { padding: 0; }
+  .fa-bestellungen { gap: 6mm; }
+  .fa-bestellung { break-inside: avoid; border: 1px solid var(--linie); box-shadow: none; padding: 4mm; }
+  .fa-summe { break-inside: avoid; box-shadow: none; }
+  .fa-druck-einzeln .fa-summe, .fa-druck-einzeln .fa-liste .abschnitt-kopf, .fa-druck-einzeln .fa-kopf { display: none !important; }
+  .fa-druck-einzeln .fa-bestellungen > li:not(:has(.fa-druck-diese)) { display: none !important; }
+  .fa-posten li { border-color: var(--linie); }
+}

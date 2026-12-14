@@ -24,7 +24,7 @@ const LUCIDE = {
   zugang: 'accessibility', schrift: 'type', schild: 'shield-check', buch: 'book-open', notiz: 'notebook-pen', sprechblase: 'message-circle', feier: 'party-popper',
   orden: 'award', geschenk: 'gift', paket: 'package', aussen: 'external-link', filter: 'filter', sortieren: 'arrow-up-down', haus: 'house', person: 'user', schloss: 'lock',
   offline: 'wifi-off', vollbild: 'maximize', gut: 'circle-check', schlecht: 'circle-x', achtung: 'circle-alert', geld: 'wallet', karte: 'credit-card', schein: 'banknote',
-  bild: 'image', tropfen: 'droplet', schichten: 'layers', ei: 'egg', korn: 'wheat', milch: 'milk', nuss: 'nut', zitrone: 'citrus', bonbon: 'candy', mixer: 'blender',
+  bild: 'image', tropfen: 'droplet', schichten: 'layers', ei: 'egg', korn: 'wheat', milch: 'milk', nuss: 'nut', zitrone: 'citrus', bonbon: 'candy',
   kuehlschrank: 'refrigerator', besteck: 'utensils', topf: 'cooking-pot', kochmuetze: 'chef-hat', schneeflocke: 'snowflake', sanduhr: 'hourglass', thermometer: 'thermometer',
   lineal: 'ruler', haende: 'hand', pinsel: 'paintbrush', tanne: 'tree-pine', timer: 'timer', lupe: 'zoom-in', menue: 'menu', ziel: 'target', rakete: 'rocket', wein: 'wine',
   gewicht: 'weight', anhang: 'paperclip', pin: 'pin', daumen: 'thumbs-up', lampe: 'lightbulb', verlauf: 'history', mehr: 'ellipsis', hand: 'pointer', karteort: 'map',

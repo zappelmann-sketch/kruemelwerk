@@ -4,7 +4,7 @@
 body.hat-wecker #kruemel-ort { bottom: calc(var(--leiste-h) + env(safe-area-inset-bottom, 0px) + 4.2rem); }
 body.im-backmodus #kruemel-ort { display: none; }
 .kr { position: relative; }
-.kr-figur { pointer-events: auto; display: block; width: 4rem; height: 4rem; padding: 0; border: 0; border-radius: 50%; background: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.kr-figur { pointer-events: auto; display: block; width: min(4rem, 18vw); height: min(4rem, 18vw); padding: 0; border: 0; border-radius: 50%; background: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .kr-figur:focus-visible { border-radius: 50%; }
 .kr-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 5px rgba(40, 24, 8, .3)); }
 .kr-schatten { fill: rgba(40, 24, 8, .2); }

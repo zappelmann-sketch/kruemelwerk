@@ -182,7 +182,7 @@ export async function launch(o = {}) {
     const page = {
       logs, errors, missing, baseUrl,
       async goto(url) {
-        const full = /^https?:/.test(url) ? url : baseUrl + url.replace(/^\//, '');
+        const full = /^(https?|file):/.test(url) ? url : baseUrl + url.replace(/^\//, '');
         await send('Page.navigate', { url: full });
         return full;
       },

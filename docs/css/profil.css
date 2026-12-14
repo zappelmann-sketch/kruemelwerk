@@ -1,0 +1,128 @@
+/* Gesundheitsprofil (#/profil) – Präfix .pf-. Mobil zuerst; Farben, Abstände und Radien nur über die Variablen aus basis.css. */
+
+.pf { padding-block: var(--s5) var(--s7); }
+
+/* ───────── Kopf ───────── */
+.pf-kopf { max-width: 52rem; margin-bottom: var(--s5); }
+.pf-einleitung { font-size: 1.08rem; color: var(--tinte-2); max-width: 44rem; margin-bottom: var(--s3); }
+.pf-fakten { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin: 0 0 var(--s4); padding: 0; list-style: none; font-size: .92rem; font-weight: 600; color: var(--tinte-2); }
+.pf-fakten li { display: inline-flex; align-items: center; gap: .45rem; }
+.pf-fakten .icon { color: var(--gold-tief); width: 1.15rem; height: 1.15rem; }
+.pf-rat p { font-size: .95rem; }
+
+/* ───────── Zahlenleiste (nur Handy, klebt unter dem Kopf) ───────── */
+.pf-leiste { position: sticky; top: var(--kopf-h); z-index: 15; margin: 0 calc(-1 * clamp(1rem, .5rem + 2.5vw, 2.5rem)) var(--s4); padding: var(--s2) clamp(1rem, .5rem + 2.5vw, 2.5rem); background: color-mix(in srgb, var(--grund) 92%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--linie); }
+.pf-leiste[hidden] { display: none; }
+
+/* ───────── Spalten ───────── */
+.pf-spalten { display: grid; gap: var(--s6); align-items: start; }
+.pf-haupt { min-width: 0; }
+.pf-seite { display: grid; gap: var(--s4); min-width: 0; }
+
+/* ───────── Gruppen und Schalter-Karten ───────── */
+.pf-gruppe { border: 0; margin: 0 0 var(--s6); padding: 0; min-width: 0; }
+.pf-gruppe:last-child { margin-bottom: 0; }
+.pf-gruppe-kopf { float: left; width: 100%; padding: 0; }
+.pf-gruppe-kopf h2 { margin: 0 0 var(--s1); font-size: clamp(1.3rem, 1.15rem + .6vw, 1.6rem); }
+.pf-gruppe-text { clear: both; margin: 0 0 var(--s3); font-size: .92rem; color: var(--tinte-2); }
+.pf-karten { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); margin: 0; padding: 0; list-style: none; }
+.pf-karten > li { display: flex; }
+.pf-karte {
+  flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "symbol name schalter" "symbol info info"; gap: .15rem var(--s3); align-items: center; align-content: start;
+  padding: var(--s3) var(--s3) var(--s3) var(--s4); border: 1.5px solid var(--linie); border-radius: var(--r-l);
+  background: var(--flaeche); box-shadow: var(--schatten-1); cursor: pointer;
+  transition: border-color var(--dauer), background-color var(--dauer), box-shadow var(--dauer);
+}
+.pf-karte:hover { border-color: var(--tanne); }
+.pf-karte:has(input:checked) { border-color: var(--tanne); background: var(--tanne-hauch); box-shadow: inset 0 0 0 1px var(--tanne); }
+.pf-symbol { grid-area: symbol; align-self: start; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border-radius: 50%; background: var(--gold-hauch); color: var(--gold-tief); transition: background-color var(--dauer), color var(--dauer); }
+.pf-symbol .icon { width: 1.35rem; height: 1.35rem; }
+.pf-karte:has(input:checked) .pf-symbol { background: var(--tanne); color: var(--auf-tanne); }
+.pf-karte-text { display: contents; }
+.pf-karte-name { grid-area: name; font-weight: 700; line-height: 1.3; }
+.pf-karte-info { grid-area: info; font-size: .86rem; line-height: 1.45; color: var(--tinte-2); }
+.pf-schalter { grid-area: schalter; min-height: 0; }
+[data-thema="kontrast"] .pf-karte:has(input:checked) { border-width: 3px; }
+
+/* ───────── Seite: Optionen und Übersicht ───────── */
+.pf-optionen h2, .pf-bilanz h2 { font-size: 1.3rem; margin-bottom: var(--s3); }
+.pf-optionen .schalter { align-items: flex-start; padding-block: .3rem; }
+.pf-optionen .schalter input { margin-top: .15rem; }
+.pf-zurueck { margin-top: var(--s4); }
+
+.pf-fuer { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: 0 0 var(--s3); font-size: .85rem; font-weight: 600; color: var(--tinte-2); }
+.pf-balken { display: flex; gap: 2px; height: .7rem; margin-bottom: var(--s3); border-radius: var(--r-voll); overflow: hidden; background: var(--grund-2); }
+.pf-balken-teil { display: block; height: 100%; min-width: 4px; }
+.pf-balken-teil--ok { background: var(--ok); }
+.pf-balken-teil--tausch { background: var(--info); }
+.pf-balken-teil--achtung { background: var(--achtung); }
+.pf-balken-teil--nein { background: var(--nein); }
+
+.pf-zahlen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); margin: 0 0 var(--s4); padding: 0; list-style: none; }
+.pf-zahl { --z: var(--ok); --zh: var(--ok-hauch); display: grid; justify-items: center; gap: .05rem; padding: var(--s2) .2rem; border: 1px solid var(--z); border-radius: var(--r-m); background: var(--zh); color: var(--tinte); text-align: center; font-size: .76rem; font-weight: 600; line-height: 1.2; }
+.pf-zahl--tausch { --z: var(--info); --zh: var(--info-hauch); }
+.pf-zahl--achtung { --z: var(--achtung); --zh: var(--achtung-hauch); }
+.pf-zahl--nein { --z: var(--nein); --zh: var(--nein-hauch); }
+.pf-zahl .icon { width: 1.1rem; height: 1.1rem; color: var(--z); stroke-width: 2.2; }
+.pf-zahl b { font-family: var(--schrift-titel); font-size: 1.45rem; font-weight: 600; line-height: 1.1; color: var(--z); font-variant-numeric: tabular-nums lining-nums; }
+.pf-zahlen--leiste { margin: 0; gap: var(--s1); }
+.pf-zahlen--leiste .pf-zahl { display: flex; align-items: center; justify-content: center; gap: .3rem; padding: .3rem .25rem; }
+.pf-zahlen--leiste .pf-zahl b { font-size: 1.05rem; }
+@media (max-width: 26rem) { .pf-zahlen--leiste .pf-zahl span { display: none; } }
+
+.pf-klappe-titel { display: inline-flex; align-items: center; gap: .5rem; }
+.pf-klappe-titel .icon { stroke-width: 2.2; }
+.pf-klappe--ok .pf-klappe-titel .icon { color: var(--ok); }
+.pf-klappe--tausch .pf-klappe-titel .icon { color: var(--info); }
+.pf-klappe--achtung .pf-klappe-titel .icon { color: var(--achtung); }
+.pf-klappe--nein .pf-klappe-titel .icon { color: var(--nein); }
+.pf-klappe .klappe-inhalt > p { margin-bottom: var(--s2); }
+.pf-rezepte { margin: 0; padding: 0; list-style: none; }
+.pf-rezepte li { padding-bottom: .4rem; border-bottom: 1px dashed var(--linie); }
+.pf-rezepte li:last-child { border-bottom: 0; padding-bottom: 0; }
+.pf-rezepte a { display: flex; align-items: center; min-height: var(--ziel); font-weight: 650; }
+.pf-rezepte small { display: block; margin-top: -.45rem; font-size: .82rem; line-height: 1.35; color: var(--tinte-2); }
+.pf-bilanz-fuss { margin: var(--s3) 0 0; }
+.pf-leer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s3); align-items: start; color: var(--tinte-2); }
+.pf-leer .icon { color: var(--gold); }
+.pf-leer p { margin: 0; }
+.pf-leer strong { color: var(--tinte); }
+
+/* ───────── Rechenhilfen und Quellen ───────── */
+.pf-abschnitt { margin-top: var(--s7); }
+.pf-hilfen { align-items: start; }
+.pf-hilfe h3 { display: flex; align-items: center; gap: .55rem; }
+.pf-hilfe h3 .icon { color: var(--gold-tief); }
+.pf-gewicht-zeile { display: flex; align-items: center; gap: var(--s2); font-weight: 650; }
+.pf-gewicht-zeile .eingabe { max-width: 8rem; font-variant-numeric: tabular-nums; }
+.pf-tdi { margin: var(--s3) 0; }
+.pf-tabelle caption { caption-side: top; padding: .6rem .8rem; text-align: left; font-size: .86rem; color: var(--tinte-2); background: var(--flaeche-2); border-bottom: 1px solid var(--linie); }
+.pf-tabelle th, .pf-tabelle td { padding: .5rem .7rem; }
+.pf-tabelle thead .r { white-space: normal; }
+.pf-hilfe .tabelle th[scope="row"] { font-weight: 600; hyphens: auto; overflow-wrap: anywhere; }
+@media (max-width: 30rem) {
+  .pf-tabelle { font-size: .88rem; }
+  .pf-tabelle th, .pf-tabelle td { padding: .45rem .45rem; }
+  .pf-tabelle thead th { letter-spacing: 0; text-transform: none; font-size: .82rem; }
+}
+.pf-knapp { display: inline-flex; align-items: center; gap: .3rem; font-weight: 700; color: var(--achtung); }
+.pf-knapp .icon { width: 1.05em; height: 1.05em; }
+.pf-stern { margin-left: .15rem; color: var(--tinte-2); }
+.pf-hilfe-fuss { margin: var(--s3) 0 0; }
+.pf-hilfe-fuss .icon { display: inline-block; width: 1em; height: 1em; vertical-align: -.15em; color: var(--achtung); }
+.pf-be-werte { margin-top: var(--s3); }
+.pf-be-werte .kennzahlen { grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); }
+.pf-quellen { max-width: 52rem; }
+.pf-quellen-liste { margin: 0 0 var(--s4); padding-left: 1.2rem; color: var(--tinte-2); }
+.pf-quellen-liste li + li { margin-top: .35rem; }
+
+@media (min-width: 64rem) {
+  .pf-leiste { display: none; }
+  .pf-spalten { grid-template-columns: minmax(0, 1fr) minmax(20rem, 24rem); gap: var(--s6); }
+  .pf-seite { position: sticky; top: calc(var(--kopf-h) + var(--s4)); max-height: calc(100dvh - var(--kopf-h) - var(--s5)); overflow-y: auto; overscroll-behavior: contain; padding: 4px; margin: -4px; scrollbar-width: thin; }
+}
+
+@media print {
+  .pf-leiste, .pf-optionen, .pf-schalter, .pf-hilfen .feld { display: none !important; }
+  .pf-seite { position: static; max-height: none; overflow: visible; }
+}

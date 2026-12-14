@@ -11,6 +11,8 @@
 //   weich      { zutat: { text, nurMit? } } – Zutat mit Allergen ergibt nur „mit Vorsicht“ (z. B. Sojalecithin), bei nurMit nur,
 //              wenn das Rezept die Anpassung dieser Art erlaubt
 //   info       [{ zutaten: [...], text }] – zusätzlicher Satz, wenn eine dieser Zutaten im Rezept steckt (ändert die Stufe nicht)
+//   frei       Satz, wenn das Rezept für dieses Profil nichts Auffälliges enthält (Bestätigung statt Schweigen)
+//   immer      Satz, der bei jedem Rezept dazukommt, das nicht „passt nicht“ ist (z. B. Glutenfrei-Zeichen)
 //   tausch     Tauscharten (Schlüssel in TAUSCH), die dieses Profil nutzen darf
 //   wunsch     { art, merkmal } – tauscht auch ohne Unverträglichkeit, wenn das Rezept es erlaubt (Zucker → Erythrit bei Diabetes)
 //   laktose, diabetes, herz, rohesEi: true – besondere Prüfungen in eignung.js

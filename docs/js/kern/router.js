@@ -72,8 +72,12 @@ async function wechseln() {
     const modul = await treffer.route.lade();
     if (nr !== laufNr) return;
     const zeichnen = async () => { ergebnis = await modul.zeigen(ort, { teile: treffer.teile, frage }); };
-    if (document.startViewTransition && bewegungErlaubt() && letzteAdresse != null) await document.startViewTransition(zeichnen).updateCallbackDone;
-    else await zeichnen();
+    if (document.startViewTransition && bewegungErlaubt() && letzteAdresse != null) {
+      // Folgt der nächste Wechsel sehr schnell, bricht der Browser den laufenden Übergang ab – das ist kein Fehler
+      const wechsel = document.startViewTransition(zeichnen);
+      wechsel.ready.catch(() => {}); wechsel.finished.catch(() => {});
+      await wechsel.updateCallbackDone;
+    } else await zeichnen();
   } catch (e) {
     if (nr !== laufNr) return;
     if (e && e.unbekannt) ort.innerHTML = imOfen('Diese Seite gibt es nicht', 'Die Adresse führt ins Leere – vielleicht ein Tippfehler.');
