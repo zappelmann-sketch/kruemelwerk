@@ -18,7 +18,7 @@ import { glaetten, passtZuSuche } from '../rechnen/kennzahlen.js';
 import {
   eigeneListe, eigenesRoh, eigeneZutaten, rezeptSpeichern, rezeptLoeschen, rezeptVerdoppeln, zutatSpeichern, zutatVerwendetIn,
   zutatLoeschen, fotoVerkleinern, fotoSchreiben, fotoLesen, fotoLoeschen, ENTWURF, bildTag, rezeptAlsDatei, rezeptAusDatei,
-  istEigeneId, einrichten,
+  istEigeneId, einrichten, herunterladen,
 } from '../kern/eigene.js';
 
 // ───────── Feste Texte ─────────
@@ -73,13 +73,6 @@ function datumText(iso) {
   return `${d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}, ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr`;
 }
 const zutatName = (z) => (Object.hasOwn(ZUTATEN, z) ? ZUTATEN[z].name : `Unbekannte Zutat (${z})`);
-function herunterladen(name, inhalt) {
-  const url = URL.createObjectURL(new Blob([inhalt], { type: 'application/json' }));
-  const a = document.createElement('a');
-  a.href = url; a.download = name; a.hidden = true;
-  document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-}
 const nachHtml = new WeakMap();
 /** innerHTML nur setzen, wenn sich etwas geändert hat; der Fokus bleibt auf dem Element mit derselben Kennung. */
 function setzeHtml(el, inhalt) {
@@ -1040,8 +1033,8 @@ async function maske(ort, teilId, frage) {
     let gewaehlt = '', neuName = null;
     const d = dialog({
       titel, breit: true, klasse: 'er-dialog er-zw',
-      inhalt: html`<div class="suche er-zw-suche">${icon('lupe')}<label class="nur-vorlesen" for="er-zw-such">Zutat suchen</label>
-          <input class="eingabe" id="er-zw-such" type="search" autocomplete="off" placeholder="Suchen, z. B. Butter" aria-describedby="er-zw-zahl"></div>
+      inhalt: html`<div class="suche er-zw-suche" role="search">${icon('suche')}<label class="nur-vorlesen" for="er-zw-such">Zutat suchen</label>
+          <input class="eingabe" id="er-zw-such" type="search" autocomplete="off" spellcheck="false" placeholder="Suchen, z. B. Butter" aria-describedby="er-zw-zahl"></div>
         <p class="klein leise er-zw-zahl" id="er-zw-zahl" role="status"></p>
         <div id="er-zw-liste" class="er-zw-liste"></div>`,
       fuss: html`<button type="button" class="knopf" data-schliessen="">Abbrechen</button>`,
@@ -1166,7 +1159,7 @@ async function maske(ort, teilId, frage) {
     if (stand.fehler.length) {
       markieren();
       const n = stand.fehler.length;
-      $('#er-alarm', ort).innerHTML = String(html`<p class="er-alarm" role="alert">${icon('warnung')}<span><strong>Noch nicht gespeichert.</strong> ${n === 1 ? 'Eine Angabe fehlt' : `${n} Angaben fehlen`} oder passt noch nicht – die Liste darunter führt dich zum Feld.</span></p>`);
+      $('#er-alarm', ort).innerHTML = String(html`<p class="er-alarm" role="alert">${icon('warnung')}<span><strong>Noch nicht gespeichert.</strong> ${n === 1 ? 'Eine Angabe fehlt oder passt noch nicht' : `${n} Angaben fehlen oder passen noch nicht`} – die Liste darunter führt dich zum Feld.</span></p>`);
       const liste = $('#er-fehlerliste', ort);
       if (liste) { liste.scrollIntoView({ block: 'start', behavior: bewegungErlaubt() ? 'smooth' : 'auto' }); liste.focus({ preventScroll: true }); }
       return;

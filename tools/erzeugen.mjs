@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 // Schreibt die erzeugten Dateien neu:
-//   docs/js/daten/rezepte/index.js   – bündelt die Rezeptdateien in der Reihenfolge der Liste unten
+//   docs/js/daten/rezepte/alle.js    – alle Rezepte in einer Datei, in der Reihenfolge der Liste unten (die App lädt nur diese)
+//   docs/js/daten/rezepte/index.js   – REZEPTE, REZEPT, EINGEBAUT und eigeneSetzen() auf Grundlage des Bündels
+// Quelle bleiben die einzelnen Dateien <id>.js: Nach jeder Änderung an einem Rezept dieses Skript laufen lassen
+// (tools/tests/buendel.test.mjs schlägt sonst an).
 // Aufruf: node tools/erzeugen.mjs
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
 const ORDNER = path.resolve(HIER, '..', 'docs', 'js', 'daten', 'rezepte');
@@ -40,19 +43,32 @@ const REIHENFOLGE = [
   'nanaimo-bars', 'hochzeitskekse', 'brigadeiros', 'nastar', 'anzac-biscuits', 'melting-moments',
 ];
 // Zweite Welle: Diese Rezepte entstehen gerade – sie kommen erst in den Index, wenn sie geprüft sind.
-const ZURUECKGEHALTEN = new Set([
-  'polvorones', 'ghriba', 'gazellenhoernchen', 'soerur', 'kolaczki', 'zserbo', 'paprenjaci', 'nastar', 'anzac-biscuits', 'melting-moments',
-]);
+const ZURUECKGEHALTEN = new Set([]);   // Kennungen, die schon als Datei da sind, aber noch nicht in die App sollen
 
-const vorhanden = fs.readdirSync(ORDNER).filter((f) => f.endsWith('.js') && f !== 'index.js').map((f) => f.slice(0, -3));
+const vorhanden = fs.readdirSync(ORDNER).filter((f) => f.endsWith('.js') && f !== 'index.js' && f !== 'alle.js').map((f) => f.slice(0, -3));
 const ids = REIHENFOLGE.filter((id) => vorhanden.includes(id) && !ZURUECKGEHALTEN.has(id));
 const name = (id) => id.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 
+// Ein Bündel statt ${ids.length} einzelner Abrufe: Die App soll auch am Handy mit langsamem Netz zügig starten.
+const rezepte = [];
+for (const id of ids) {
+  const r = (await import(pathToFileURL(path.join(ORDNER, `${id}.js`)).href)).default;
+  if (!r || r.id !== id) { console.error(`${id}.js: Kennung im Rezept (${r && r.id}) passt nicht zum Dateinamen.`); process.exit(1); }
+  rezepte.push(r);
+}
+const buendel = `// Erzeugt von tools/erzeugen.mjs aus den einzelnen Rezeptdateien – nicht von Hand ändern.
+// Quelle ist jeweils <id>.js in diesem Ordner; nach einer Änderung dort: node tools/erzeugen.mjs
+export default [
+${rezepte.map((r) => JSON.stringify(r)).join(',\n')},
+];
+`;
+fs.writeFileSync(path.join(ORDNER, 'alle.js'), buendel);
+
 const text = `// Erzeugt von tools/erzeugen.mjs – nicht von Hand ändern.
-${ids.map((id) => `import ${name(id)} from './${id}.js';`).join('\n')}
+import ALLE from './alle.js';
 
 /** Alle Rezepte in der Reihenfolge der Übersicht – dahinter die eigenen Rezepte dieses Geräts (siehe eigeneSetzen). */
-export const REZEPTE = [${ids.map(name).join(', ')}];
+export const REZEPTE = [...ALLE];
 /** Rezept zu einer Kennung. Ohne geerbte Namen: REZEPT['constructor'] ist undefined, auch wenn eine Sicherung so etwas enthält. */
 export const REZEPT = Object.assign(Object.create(null), Object.fromEntries(REZEPTE.map((r) => [r.id, r])));
 /** So viele Rezepte bringt die App mit. */
@@ -72,7 +88,7 @@ export function eigeneSetzen(liste) {
 }
 `;
 fs.writeFileSync(path.join(ORDNER, 'index.js'), text);
-console.log(`rezepte/index.js: ${ids.length} Rezepte`);
+console.log(`rezepte/alle.js und index.js: ${ids.length} Rezepte, ${Math.round(Buffer.byteLength(buendel) / 1024)} KB`);
 const fehlen = REIHENFOLGE.filter((id) => !vorhanden.includes(id));
 if (fehlen.length) console.log(`  noch nicht vorhanden: ${fehlen.join(', ')}`);
 const wartend = REIHENFOLGE.filter((id) => vorhanden.includes(id) && ZURUECKGEHALTEN.has(id));

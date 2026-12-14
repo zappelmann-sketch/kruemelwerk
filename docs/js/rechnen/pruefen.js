@@ -108,9 +108,14 @@ export function rezeptPruefen(r, { streng = true, kennung = null } = {}) {
       if (s.backen && s.art !== 'backen') f(`${feld}.art`, `${wo}: backen: true nur bei art „backen“.`);
       for (const m of (s.text || '').matchAll(ZUTAT_IM_TEXT)) if (schluessel.has(m[1])) benutzt.add(m[1]);
       if (z) {
-        for (const teil of ['text', 'tipp', 'warnung']) {
-          if (!s[teil]) continue;
-          try { textFuellen(s[teil], r, { zeilen: z, stueck: r.ergibt.stueck, einstellungen: {} }); } catch (e) { f(`${feld}.${teil}`, `${wo}: ${String(e.message).replace(/^Rezept [^:]*: /, '')}`); }
+        // Tipp und Warnung zeigt die App wörtlich an – ein Platzhalter stünde dort als {butter} auf dem Bildschirm
+        for (const teil of ['tipp', 'warnung']) {
+          if (s[teil] && /\{[^{}]+\}/.test(s[teil])) f(`${feld}.${teil}`, `${wo}: Mengen-Platzhalter gehören nur in den Text des Schritts – ${teil === 'tipp' ? 'den Tipp' : 'die Warnung'} zeigt die App wörtlich an.`);
+        }
+        const ofenlos = !r.ofen && s.text ? /\{(?:temp|backzeit|bleche)\b[^{}]*\}/.exec(s.text) : null;
+        if (ofenlos) f(`${feld}.text`, `${wo}: ${ofenlos[0]} braucht Backangaben – dieses Rezept kommt aber ohne Ofen aus.`);
+        else if (s.text) {
+          try { textFuellen(s.text, r, { zeilen: z, stueck: r.ergibt.stueck, einstellungen: {} }); } catch (e) { f(`${feld}.text`, `${wo}: ${String(e.message).replace(/^Rezept [^:]*: /, '')}`); }
         }
       }
       const fest = FESTE_MENGE.exec(s.text || '');

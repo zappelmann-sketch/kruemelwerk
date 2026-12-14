@@ -91,6 +91,21 @@ describe('Aufbereiten und Prüfen', () => {
     const { fehler } = rezeptBereiten(roh);
     assert.ok(fehler.some((f) => f.feld.startsWith('schritte.0')), JSON.stringify(fehler));
   });
+  test('Backangaben im Text eines Rezepts ohne Ofen werden verständlich gemeldet', () => {
+    const roh = kopie(EIGENES_REZEPT);
+    delete roh.ofen;
+    const { fehler } = rezeptBereiten(roh);
+    assert.ok(fehler.length >= 2, JSON.stringify(fehler));
+    for (const f of fehler) assert.ok(!/undefined|Cannot read|TypeError/.test(f.text), f.text);
+    assert.ok(fehler.some((f) => /\{temp\}/.test(f.text) && /ohne Ofen/.test(f.text)), JSON.stringify(fehler));
+    assert.ok(fehler.some((f) => /\{bleche\}/.test(f.text)));
+  });
+  test('ein Platzhalter im Tipp ist ein Fehler, weil die App Tipps wörtlich zeigt', () => {
+    const roh = kopie(EIGENES_REZEPT);
+    roh.schritte[4].tipp = 'Nimm {puderzucker} dazu.';
+    const { fehler } = rezeptBereiten(roh);
+    assert.deepEqual(fehler.map((f) => f.feld), ['schritte.4.tipp']);
+  });
   test('jedes mitgebrachte Rezept lässt sich als Vorlage abwandeln', () => {
     for (const r of REZEPTE.slice(0, EINGEBAUT)) {
       const { rezept, fehler } = rezeptBereiten({ ...alsVorlage(r), id: neueKennung(r.name) });

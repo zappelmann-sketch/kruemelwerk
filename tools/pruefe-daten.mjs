@@ -15,7 +15,7 @@ const { rezeptPruefen } = await lade('rechnen/pruefen.js');
 
 const ordner = path.join(DATEN, 'rezepte');
 const wunsch = process.argv.slice(2);
-const dateien = fs.readdirSync(ordner).filter((f) => f.endsWith('.js') && f !== 'index.js').filter((f) => !wunsch.length || wunsch.includes(f.replace(/\.js$/, ''))).sort();
+const dateien = fs.readdirSync(ordner).filter((f) => f.endsWith('.js') && f !== 'index.js' && f !== 'alle.js').filter((f) => !wunsch.length || wunsch.includes(f.replace(/\.js$/, ''))).sort();
 
 let fehlerGesamt = 0;
 const zeilen = [];

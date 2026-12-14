@@ -1,7 +1,8 @@
 /* Eigene Rezepte (#/eigene, #/eigene/neu, #/eigene/<id>) – Präfix .er-. Mobil zuerst; Farben, Abstände und Radien nur über die
    Variablen aus basis.css. Die Maske ist eine lange Formularseite: eine Spalte, Gruppen als Karten, Listen mit festen Knöpfen. */
 
-.er { padding-block: var(--s5) var(--s7); }
+.er { padding-block: var(--s5) var(--s7); hyphens: auto; }
+.er input, .er textarea, .er code { hyphens: manual; }
 .er-maske { max-width: 58rem; }
 .er p { margin-top: 0; }
 
@@ -51,6 +52,7 @@
 .er-nr { flex: none; display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--gold-hauch); color: var(--gold-tief); border: 1px solid var(--gold); font-family: var(--schrift); font-size: 1rem; font-weight: 700; }
 .er-h3 { font-size: 1.12rem; margin: var(--s4) 0 var(--s2); }
 .er-fs { border: 0; margin: 0; padding: 0; min-width: 0; }
+.stapel > * + .er-fs, .stapel > .er-fs + * { margin-top: var(--s5); }   /* .er-fs setzt margin zurück – im Stapel bleibt der Abstand */
 .er-fs > legend { padding: 0; margin-bottom: var(--s2); font-weight: 650; font-size: .95rem; }
 .er-pflicht { font-weight: 600; color: var(--tinte-2); font-size: .88em; }
 .er-frei { font-weight: 500; color: var(--tinte-2); font-size: .88em; }
@@ -75,7 +77,7 @@
 .er-zutat-knopf { display: inline-flex; align-items: center; gap: .45em; min-height: var(--ziel); max-width: 100%; padding: .3em .8em; border: 1.5px solid var(--linie-stark); border-radius: var(--r-m); background: var(--flaeche); color: var(--tinte); font-weight: 700; font-size: 1.02rem; text-align: left; }
 .er-zutat-knopf:hover { border-color: var(--tanne); }
 .er-zutat-knopf .icon { color: var(--tinte-2); width: 1.05em; height: 1.05em; }
-.er-zutat-name { overflow-wrap: anywhere; }
+.er-zutat-name { min-width: 0; overflow-wrap: break-word; }
 .er-zeile-kopf .marke { white-space: normal; }
 .er-schluessel { margin-left: auto; }
 .er-zeile-felder { display: grid; gap: var(--s3); grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
@@ -94,6 +96,16 @@
 }
 @container (max-width: 20rem) {
   .er-zeile-felder { grid-template-columns: minmax(0, 1fr); }
+}
+/* Schmale Abschnitte (Handy, große Schrift): verschachtelte Innenabstände kleiner, damit Zutatennamen Platz haben. */
+.er-teil { container: er-teil / inline-size; }
+@container er-teil (max-width: 24rem) {
+  .er-gruppe { padding-inline: var(--s2); }
+  .er-gruppe > legend { padding-inline: var(--s1); }
+  .er-zeile { padding: var(--s2); }
+  .er-zutat-knopf { width: 100%; padding-inline: .5em; }
+  .er-zutat-knopf .er-zutat-name { flex: 1 1 auto; }
+  .er-ofen { padding-left: var(--s2); }
 }
 
 /* ───────── Schritte ───────── */

@@ -164,8 +164,10 @@ function ausDataUrl(url) {
  */
 export function rezeptBild(id, klein = true) {
   if (istEigeneId(id)) return { src: fotoUrl(id, klein), eigen: true, farbe: '', alt: (REZEPT[id] && REZEPT[id].fotoAlt) || '', urheber: '', lizenz: '' };
-  const b = BILDER[id] || {};
-  return { src: `bilder/rezepte/${id}${klein ? '-k' : ''}.webp`, eigen: false, farbe: b.farbe || '', alt: b.alt || '', urheber: b.urheber || '', lizenz: b.lizenz || '' };
+  const b = BILDER[id];
+  // Für manche Rezepte gibt es kein freies Foto – dann bleibt die Bildfläche mit dem Plätzchen-Zeichen stehen (kein Fehlabruf)
+  if (!b) return { src: '', eigen: false, farbe: '', alt: '', urheber: '', lizenz: '' };
+  return { src: `bilder/rezepte/${id}${klein ? '-k' : ''}.webp`, eigen: false, farbe: b.farbe || '', alt: b.alt || '', urheber: b.urheber || '', lizenz: b.lizenz || '', symbol: b.symbol || '' };
 }
 /**
  * Das <img> eines Rezepts für eine Bildfläche, als HTML. Leer, wenn ein eigenes Rezept kein Foto hat – dann bleibt das
@@ -173,7 +175,7 @@ export function rezeptBild(id, klein = true) {
  */
 export function bildTag(id, { klein = true, alt = '', vorrang = false } = {}) {
   const b = rezeptBild(id, klein);
-  if (b.eigen && !(REZEPT[id] && REZEPT[id].foto) && !b.src) return '';
+  if (!b.src && !(b.eigen && REZEPT[id] && REZEPT[id].foto)) return '';
   const [w, h] = klein ? [640, 480] : [1200, 900];
   return html`<img${b.src ? html` src="${b.src}"` : roh(' hidden')}${b.eigen ? html` data-eigenfoto="${id}" data-klein="${klein ? 1 : 0}"` : ''} alt="${alt}" width="${w}" height="${h}" decoding="async"${roh(vorrang ? ' fetchpriority="high"' : ' loading="lazy"')} data-ersatz>`;
 }
@@ -334,6 +336,8 @@ export async function rezeptAusDatei(inhalt) {
   const liste = lesen('eigene.rezepte') || [];
   const q = { ...d.rezept, erstellt: undefined };
   if (!istEigeneId(q.id) || liste.some((r) => r.id === q.id)) q.id = '';
+  // Gleicher Name wie ein vorhandenes Rezept: kenntlich machen, damit in der Liste nicht zwei gleiche Einträge stehen
+  if (typeof q.name === 'string' && liste.some((r) => r && r.name === q.name)) q.name = `${q.name.slice(0, GRENZEN.name - 13)} (eingelesen)`;
   const erg = await rezeptSpeichern(q, foto);
   return { ...erg, name: String(d.rezept.name || '').slice(0, GRENZEN.name), neueZutaten, roh: erg.fehler.length ? q : null };
 }
