@@ -17,14 +17,30 @@
 //   wunsch     { art, merkmal } – tauscht auch ohne Unverträglichkeit, wenn das Rezept es erlaubt (Zucker → Erythrit bei Diabetes)
 //   laktose, diabetes, herz, rohesEi: true – besondere Prüfungen in eignung.js
 //   cumarin    { kg, achtungBis } – Körpergewicht für die Rechnung; „mit Vorsicht“, wenn die Tagesmenge schon mit so wenigen Stück erreicht ist
+//
+// Zusätzlich bei den Ernährungsweisen (Gruppe `ernaehrung`):
+//   weise      true – Urteile heißen dort „passt von Haus aus“ und „passt mit Anpassung“
+//   kriterium  wonach Krümelwerk einordnet (ein Satz, steht in der Ansicht unter der Kurzbeschreibung)
+//   quelle     worauf sich das Kriterium stützt
+//   ziele      Zahlen-Kriterien [{ kennzahl, max | min, fast?, fastTitel?, schaetzung? }] – Kennzahlen aus rechnen/ernaehrung.js (kennwerte()):
+//              kh, fett, eiweiss = Anteil an der Energie in %; ges = Anteil gesättigter Fettsäuren am Fett in %;
+//              basis = Energieanteil der pflanzlichen Basiszutaten in %; gi = geschätzter glykämischer Index.
+//              fast: Bereich zwischen Schwelle und diesem Wert gilt als „mit Vorsicht“ (Proteinquelle, GI-Grenzbereich); fastTitel: wie das heißt
+//   zielArten  Tauscharten, mit denen Krümelwerk die Ziele zu erreichen versucht – genommen wird die kleinste Auswahl, die reicht.
+//              Passt das Rezept schon ohne Tausch, wird nichts getauscht („von Haus aus geeignet“)
+//   ohneTausch Satz, wenn es für diese Ernährungsweise keinen gleichwertigen Ersatz gibt
 import { ZUTATEN } from './zutaten.js';
 
+// Gruppen der Ansicht: { id, name, text (ein Satz unter der Überschrift), fuss? (fester Satz unter den Schaltern) }
 export const GRUPPEN = [
   { id: 'allergie', name: 'Allergien', text: 'Die kennzeichnungspflichtigen Allergene der EU, aus jeder einzelnen Zutat berechnet.' },
   { id: 'unvertraeglichkeit', name: 'Unverträglichkeiten', text: 'Getauscht wird nur, wo das Rezept es küchentechnisch verträgt.' },
   { id: 'stoffwechsel', name: 'Stoffwechsel', text: 'Zahlen statt Urteil: Kohlenhydrate und Fette je Stück.' },
   { id: 'lebenslage', name: 'Lebenslage', text: 'Alkohol, rohes Ei, Honig, ganze Nüsse und Cumarin im Blick.' },
-  { id: 'ernaehrung', name: 'Ernährungsweise', text: 'Was in den Teig darf – und was Krümelwerk dafür einsetzt.' },
+  {
+    id: 'ernaehrung', name: 'Ernährungsweisen', text: 'Zehn Ernährungsweisen, frei kombinierbar. Krümelwerk ordnet jedes Rezept nach festen, nachlesbaren Kriterien ein, schlägt Ersatzzutaten vor und sagt dazu, wenn eine Einordnung nur geschätzt ist.',
+    fuss: 'Die Einordnung beschreibt das Gebäck, nicht dich: Ob eine Ernährungsweise zu dir oder zu einer Erkrankung passt, klärst du mit deiner Ärztin, deinem Arzt oder einer Ernährungsfachkraft.',
+  },
 ];
 
 // Nüsse, Marzipan, Schokolade und Kuvertüre – oft im selben Betrieb wie Erdnüsse verarbeitet
@@ -86,6 +102,9 @@ export const PROFILE = [
     info: [{
       zutaten: ['puderzucker', 'marzipanrohmasse', 'zartbitterschokolade', 'zartbitterkuvertuere', 'vollmilchkuvertuere', 'zuckerstreusel'],
       text: 'Weizenstärke oder Gerstenmalz können auch hier stecken: {z} – auf das Glutenfrei-Zeichen achten.',
+    }, {
+      zutaten: ['mandeln-gemahlen', 'haselnuesse-gemahlen', 'mohn', 'speisestaerke', 'kokosbluetenzucker'],
+      text: 'Kreuzkontamination: {z} – von Natur aus glutenfrei, aber oft dort gemahlen und abgefüllt, wo auch Weizen verarbeitet wird. Nur mit dem Hinweis „glutenfrei“ kaufen.',
     }],
     immer: 'Glutenfrei heißt höchstens 20 mg Gluten je Kilogramm – kauf Zutaten mit dem Glutenfrei-Zeichen (durchgestrichene Ähre) und back mit sauberen Geräten und frischem Backpapier.',
   },
@@ -142,28 +161,105 @@ export const PROFILE = [
     tausch: ['alkoholfrei'], rohesEi: true, cumarin: { kg: 15, achtungBis: 6 },
   },
 
-  // ── Ernährungsweise ──
   {
-    id: 'vegan', name: 'Vegan', kurz: 'Vegan', gruppe: 'ernaehrung', icon: 'blatt',
+    id: 'alkoholfrei', name: 'Ohne Alkohol', kurz: 'Ohne Alkohol', gruppe: 'lebenslage', icon: 'wein',
+    frei: 'Kein Alkohol in den Zutaten.',
+    text: 'Rum, Weinbrand und Kirschwasser werden durch Saft oder Wasser ersetzt, wo das Rezept es verträgt.',
+    merkmale: { alkohol: 'Enthält Alkohol: {z}. Er verfliegt beim Backen nicht vollständig.' },
+    tausch: ['alkoholfrei'],
+  },
+
+  // ── Ernährungsweisen ──
+  {
+    id: 'keto', name: 'Ketogen (Keto)', kurz: 'Keto', gruppe: 'ernaehrung', icon: 'spiegelei', weise: true,
+    text: 'Sehr wenig Kohlenhydrate, viel Fett. Krümelwerk rechnet nach, ob gemahlene Mandeln statt Mehl und Erythrit statt Zucker ein Rezept dorthin bringen.',
+    kriterium: 'Höchstens 10 % der Energie aus verwertbaren Kohlenhydraten.',
+    quelle: 'Übliche Abgrenzung der sehr kohlenhydratarmen, ketogenen Kost: 20 bis 50 g Kohlenhydrate am Tag oder weniger als 10 % der Energie (Feinman und andere, Nutrition 2015).',
+    ziele: [{ kennzahl: 'kh', max: 10 }], zielArten: ['zuckerarm', 'nussmehl'],
+  },
+  {
+    id: 'lowcarb', name: 'Low Carb', kurz: 'Low Carb', gruppe: 'ernaehrung', icon: 'kornlos', weise: true,
+    text: 'Deutlich weniger Kohlenhydrate als üblich. Wo das Rezept es verträgt, ersetzt Krümelwerk Zucker durch Erythrit und Mehl durch gemahlene Mandeln.',
+    kriterium: 'Höchstens 26 % der Energie aus verwertbaren Kohlenhydraten.',
+    quelle: 'Abgrenzung der kohlenhydratarmen Kost: weniger als 130 g Kohlenhydrate am Tag oder weniger als 26 % der Energie (Feinman und andere, Nutrition 2015).',
+    ziele: [{ kennzahl: 'kh', max: 26 }], zielArten: ['zuckerarm', 'nussmehl'],
+  },
+  {
+    id: 'lowfat', name: 'Low Fat', kurz: 'Low Fat', gruppe: 'ernaehrung', icon: 'feder', weise: true,
+    text: 'Wenig Fett. Krümelwerk zeigt, welches Gebäck von Haus aus fettarm ist – etwa Lebkuchen, Springerle und Baiser. Butter lässt sich in Plätzchen nicht gleichwertig ersetzen.',
+    kriterium: 'Höchstens 30 % der Energie aus Fett.',
+    quelle: 'Obergrenze der Fettzufuhr nach WHO und FAO (2003) und übliche Abgrenzung fettarmer Kost in Studien. Die Angabe „fettarm“ erlaubt die Verordnung (EG) Nr. 1924/2006 erst bei höchstens 3 g Fett je 100 g.',
+    ziele: [{ kennzahl: 'fett', max: 30 }], zielArten: [],
+    ohneTausch: 'Butter, Nüsse und Schokolade geben dem Gebäck Mürbe und Halt. Ein fettarmer Ersatz macht ein anderes Gebäck daraus – deshalb schlägt Krümelwerk hier keinen Tausch vor.',
+  },
+  {
+    id: 'highprotein', name: 'High Protein', kurz: 'High Protein', gruppe: 'ernaehrung', icon: 'hantel', weise: true,
+    text: 'Viel Eiweiß. Plätzchen bestehen vor allem aus Fett und Zucker – Krümelwerk zeigt, welche wenigstens als Proteinquelle gelten, und rechnet mit gemahlenen Mandeln und Erythrit nach.',
+    kriterium: 'Mindestens 20 % der Energie aus Eiweiß („hoher Proteingehalt“). Ab 12 % gilt ein Lebensmittel als Proteinquelle – das zeigt Krümelwerk als „mit Vorsicht“.',
+    quelle: 'Nährwertbezogene Angaben nach der Verordnung (EG) Nr. 1924/2006: „Proteinquelle“ ab 12 %, „hoher Proteingehalt“ ab 20 % des Brennwerts.',
+    ziele: [{ kennzahl: 'eiweiss', min: 20, fast: 12, fastTitel: 'nur Proteinquelle' }], zielArten: ['zuckerarm', 'nussmehl'],
+  },
+  {
+    id: 'vegetarisch', name: 'Vegetarisch', kurz: 'Vegetarisch', gruppe: 'ernaehrung', icon: 'salat', weise: true,
+    frei: 'Alle Zutaten sind vegetarisch.',
+    text: 'Prüft auf Zutaten von getöteten Tieren wie Gelatine und auf Farbstoffe aus Läusen, die in Belegkirschen und Streuseln stecken können.',
+    kriterium: 'Keine Zutat von getöteten Tieren. Milch, Eier und Honig bleiben.',
+    quelle: 'Begriffe „vegan“ und „vegetarisch“ nach dem Beschluss der Verbraucherschutzministerkonferenz (2016) und ISO 23662:2021.',
+    merkmale: { gelatine: 'Enthält Gelatine: {z}.' },
+    achtung: { farbe: '{z} können Karmin (E 120) oder Schellack (E 904) enthalten – beides stammt von Läusen. Auf die Zutatenliste achten.' },
+  },
+  {
+    id: 'vegan', name: 'Vegan', kurz: 'Vegan', gruppe: 'ernaehrung', icon: 'blatt', weise: true,
     frei: 'Alle Zutaten sind pflanzlich.',
     text: 'Butter wird zu Backmargarine, Milch zu Haferdrink, Ei zu Milchersatz oder Wasser – sofern das Rezept es verträgt. Honig, Sahne und Quark lassen sich nicht ersetzen.',
+    kriterium: 'Keine Zutat tierischen Ursprungs – auch keine Milch, kein Ei und kein Honig.',
+    quelle: 'Begriffe „vegan“ und „vegetarisch“ nach dem Beschluss der Verbraucherschutzministerkonferenz (2016) und ISO 23662:2021.',
     allergene: ['milch', 'ei'], tausch: ['milchfrei', 'eifrei'],
     merkmale: { tier: 'Nicht vegan: {z}.', honig: 'Honig ist nicht vegan: {z}.' },
     achtung: { farbe: '{z} können Karmin (E 120) oder Schellack (E 904) enthalten – beides stammt von Läusen. Auf „vegan“ achten.' },
   },
   {
-    id: 'vegetarisch', name: 'Vegetarisch', kurz: 'Vegetarisch', gruppe: 'ernaehrung', icon: 'topf',
-    frei: 'Alle Zutaten sind vegetarisch.',
-    text: 'Prüft auf Zutaten von getöteten Tieren wie Gelatine und auf Farbstoffe aus Läusen, die in Belegkirschen und Streuseln stecken können.',
-    merkmale: { gelatine: 'Enthält Gelatine: {z}.' },
-    achtung: { farbe: '{z} können Karmin (E 120) oder Schellack (E 904) enthalten – beides stammt von Läusen. Auf die Zutatenliste achten.' },
+    id: 'paleo', name: 'Paleo', kurz: 'Paleo', gruppe: 'ernaehrung', icon: 'knochen', weise: true,
+    frei: 'Keine Zutat aus Getreide, Hülsenfrüchten oder Milch und kein raffinierter Zucker.',
+    text: 'Backen ohne Getreide, Hülsenfrüchte, Milchprodukte und raffinierten Zucker. Krümelwerk setzt gemahlene Mandeln, Kokosöl und Kokosblütenzucker ein, wo das Rezept es verträgt.',
+    kriterium: 'Keine Zutat aus Getreide, Hülsenfrüchten oder Milch, kein raffinierter Zucker, nichts stark Verarbeitetes. Nüsse, Samen, Eier, Früchte, Honig und Kokosblütenzucker bleiben.',
+    quelle: 'Lebensmittelauswahl der Paleo-Ernährung nach Cordain und anderen (American Journal of Clinical Nutrition 2005) und Eaton und Konner (New England Journal of Medicine 1985).',
+    allergene: ['milch'], tausch: ['nussmehl', 'natursuess', 'milchfrei'],
+    merkmale: {
+      getreide: 'Getreide oder Stärke daraus: {z}.', huelse: 'Hülsenfrucht: {z}.',
+      raffiniert: 'Raffinierter Zucker oder damit gesüßt: {z}.', verarbeitet: 'Stark verarbeitet: {z}.',
+    },
+    achtung: { alkohol: 'Alkohol ({z}) gehört streng genommen nicht zur Paleo-Kost.' },
+    info: [
+      { zutaten: ['backpulver'], text: 'Backpulver enthält etwas Stärke. Wer es genau nimmt, nimmt Natron mit einem Spritzer Zitronensaft.' },
+      { zutaten: ['honig', 'kokosbluetenzucker', 'ahornsirup', 'zuckerruebensirup'], text: 'Süßes bleibt Zucker: {z} – Paleo sieht davon nur kleine Mengen vor.' },
+    ],
   },
   {
-    id: 'alkoholfrei', name: 'Ohne Alkohol', kurz: 'Ohne Alkohol', gruppe: 'ernaehrung', icon: 'wein',
-    frei: 'Kein Alkohol in den Zutaten.',
-    text: 'Rum, Weinbrand und Kirschwasser werden durch Saft oder Wasser ersetzt, wo das Rezept es verträgt.',
-    merkmale: { alkohol: 'Enthält Alkohol: {z}. Er verfliegt beim Backen nicht vollständig.' },
-    tausch: ['alkoholfrei'],
+    id: 'mediterran', name: 'Mediterran', kurz: 'Mediterran', gruppe: 'ernaehrung', icon: 'traube', weise: true,
+    text: 'Olivenöl und Nüsse statt Butter, dazu Früchte und Vollkorn. Krümelwerk prüft, woher Fett und Energie kommen, und tauscht Butter gegen Olivenöl und helles Mehl gegen Vollkornmehl, wo der Teig es verträgt.',
+    kriterium: 'Höchstens ein Drittel des Fetts sind gesättigte Fettsäuren, und mindestens ein Drittel der Energie stammt aus Nüssen, Samen, Olivenöl, Früchten, Hülsenfrüchten oder Vollkorn.',
+    quelle: 'Merkmale der mediterranen Kost: Olivenöl als Hauptfett, reichlich Nüsse, Früchte und Vollkorn, wenig Butter und Sahne (Willett und andere 1995; Trichopoulou und andere 2003; Fragebogen der PREDIMED-Studie). Die beiden Schwellen sind Krümelwerks Übersetzung dieses Musters auf ein einzelnes Gebäck.',
+    ziele: [{ kennzahl: 'ges', max: 33.3 }, { kennzahl: 'basis', min: 33.3 }], zielArten: ['olivenoel', 'vollkorn'],
+    immer: 'Süßes Gebäck ist in der mediterranen Kost ein seltenes Extra, kein Alltagsessen.',
+  },
+  {
+    id: 'lowgi', name: 'Low GI (niedriger glykämischer Index)', kurz: 'Low GI', gruppe: 'ernaehrung', icon: 'tacho', weise: true,
+    text: 'Der glykämische Index beschreibt, wie stark die Kohlenhydrate eines Lebensmittels den Blutzucker ansteigen lassen. Für Gebäck lässt er sich aus den Zutaten nur schätzen – Krümelwerk kennzeichnet deshalb jede Einordnung als Schätzung.',
+    kriterium: 'Geschätzter glykämischer Index bis 50: passt. Von 50 bis 60: nicht sicher einzuordnen. Darüber: passt nicht. Als niedrig gilt ein gemessener Wert bis 55.',
+    quelle: 'Klassen nach ISO 26642:2010 (niedrig bis 55, mittel 56 bis 69, hoch ab 70). Schätzung als nach Kohlenhydraten gewichtetes Mittel der Zutaten (FAO und WHO 1998) mit Werten aus den International Tables of Glycemic Index and Glycemic Load Values (Atkinson und andere 2008 und 2021).',
+    ziele: [{ kennzahl: 'gi', max: 50, fast: 60, schaetzung: true, fastTitel: 'nicht sicher einzuordnen' }], zielArten: ['zuckerarm', 'nussmehl'],
+    immer: 'Der Wert ist eine Schätzung: Fett, Eiweiß, Backgrad und Portion verändern die Wirkung, und sie ist von Mensch zu Mensch verschieden. Gemessen wird der glykämische Index nur im Labor.',
+  },
+  {
+    id: 'vollwert', name: 'Vollwertorientierte Ernährung', kurz: 'Vollwert', gruppe: 'ernaehrung', icon: 'keim', weise: true,
+    frei: 'Kein Auszugsmehl, kein raffinierter Zucker und nichts stark Verarbeitetes in den Zutaten.',
+    text: 'Möglichst naturbelassene Zutaten: Vollkorn statt Auszugsmehl, kein isolierter Zucker, keine Fertigprodukte. Krümelwerk tauscht helles Mehl gegen Dinkelvollkornmehl und Zucker gegen Kokosblüten- oder Vollrohrzucker.',
+    kriterium: 'Kein Auszugsmehl und keine isolierte Stärke, kein raffinierter Zucker, keine stark verarbeiteten Zutaten. Butter, Eier, Nüsse, Honig und Trockenfrüchte bleiben.',
+    quelle: 'Grundsätze der Vollwert-Ernährung nach von Koerber, Männle und Leitzmann (Gießener Konzeption): Lebensmittel so wenig verarbeitet wie möglich; Auszugsmehle und isolierte Zucker stehen dort in der untersten Wertstufe.',
+    tausch: ['vollkorn', 'natursuess'],
+    merkmale: { auszug: 'Auszugsmehl oder isolierte Stärke: {z}.', raffiniert: 'Raffinierter Zucker oder damit gesüßt: {z}.', verarbeitet: 'Stark verarbeitet: {z}.' },
+    info: [{ zutaten: ['honig', 'kokosbluetenzucker', 'ahornsirup', 'zuckerruebensirup'], text: 'Süßes bleibt Zucker: {z} – auch die Vollwert-Küche süßt sparsam.' }],
   },
 ];
 
@@ -173,9 +269,10 @@ export const PROFIL = Object.fromEntries(PROFILE.map((p) => [p.id, p]));
 /**
  * Tauschregeln je Art. Die Arten entsprechen dem Feld `anpassung` der Rezepte (Handbuch, Abschnitt 3): Ein Tausch gilt nur,
  * wenn das Rezept `anpassung.<art>.ok === true` setzt – außer bei Arten mit `immer` (laktosefreie Butter geht immer).
- * Je Zutat eine Liste möglicher Ersatzzutaten { zu, faktor, wort?, grund }:
+ * Je Zutat eine Liste möglicher Ersatzzutaten { zu, faktor, wort?, grund, merk? }:
  *   faktor  Menge des Ersatzes in seiner Grundeinheit je Grundeinheit des Originals (1 Ei = 45 ml Milch → 45)
  *   wort    Nennt der Anpassungshinweis des Rezepts dieses Wort, wird dieser Ersatz bevorzugt (Reihenfolge wie im Hinweis)
+ *   merk    Satz, der bei diesem Tausch immer dazukommt – auch wenn sonst der Anpassungshinweis des Rezepts spricht
  * Genommen wird der erste Ersatz, der zu allen eingeschalteten Profilen passt.
  */
 export const TAUSCH = {
@@ -186,10 +283,14 @@ export const TAUSCH = {
   },
   milchfrei: {
     name: 'Ohne Milch backen', regeln: {
-      butter: [{ zu: 'margarine', faktor: 1, wort: 'Backmargarine', grund: 'Backmargarine aus dem Block hat wie Butter rund 80 % Fett und ersetzt sie 1 : 1.' }],
+      butter: [
+        { zu: 'margarine', faktor: 1, wort: 'Backmargarine', grund: 'Backmargarine aus dem Block hat wie Butter rund 80 % Fett und ersetzt sie 1 : 1.' },
+        { zu: 'kokosoel', faktor: 0.82, wort: 'Kokosöl', grund: 'Kokosöl ist kühl so fest wie Butter und ersetzt sie fast Gramm für Gramm: 82 g je 100 g Butter, weil Butter auch Wasser enthält. Der Teig wird in der Hand schneller weich – zwischendurch kühlen.' },
+      ],
       butterschmalz: [
         { zu: 'margarine', faktor: 1, wort: 'Backmargarine', grund: 'Geschmolzene Backmargarine ersetzt Butterschmalz 1 : 1.' },
         { zu: 'sonnenblumenoel', faktor: 1.08, wort: 'Öl', grund: 'Neutrales Öl ist wie Butterschmalz fast reines Fett (1 g Butterschmalz ≈ 1,1 ml Öl).' },
+        { zu: 'kokosoel', faktor: 1, wort: 'Kokosöl', grund: 'Kokosöl ist wie Butterschmalz fast reines Fett und ersetzt es Gramm für Gramm.' },
       ],
       milch: [
         { zu: 'haferdrink', faktor: 1, wort: 'Haferdrink', grund: 'Haferdrink ersetzt Milch 1 : 1.' },
@@ -207,7 +308,9 @@ export const TAUSCH = {
     },
   },
   zuckerarm: {
-    name: 'Mit weniger Zucker backen', regeln: Object.fromEntries(['zucker', 'puderzucker', 'brauner-zucker'].map((id) => [id,
+    name: 'Mit weniger Zucker backen',
+    ofen: 'Mit Erythrit bräunt das Gebäck kaum: Geh nach der Backzeit, nicht nach der Farbe.',
+    regeln: Object.fromEntries(['zucker', 'puderzucker', 'brauner-zucker'].map((id) => [id,
       [{ zu: 'erythrit', faktor: 1, grund: 'Erythrit ersetzt Zucker 1 : 1 (fein gemahlen statt Puderzucker); er süßt etwas schwächer und bräunt kaum.' }]])),
   },
   alkoholfrei: {
@@ -248,7 +351,67 @@ export const TAUSCH = {
       ],
     },
   },
+  // ── Tauscharten der Ernährungsweisen (`weise: true`). `ofen`: Hinweis, der beim Backschritt erscheint, wenn diese Art getauscht
+  //    wurde. Ein „gelingt hier nicht“ dieser Arten zeigt die Rezeptseite nur, wenn eine eingeschaltete Ernährungsweise sie braucht. ──
+  nussmehl: {
+    name: 'Mit Mandeln statt Mehl backen', weise: true,
+    ofen: 'Teig aus gemahlenen Mandeln bräunt schneller: Stell den Ofen etwa 10 °C niedriger ein, schau zwei Minuten früher nach und lass das Gebäck auf dem Blech fest werden, bevor du es umsetzt.',
+    regeln: Object.fromEntries(['weizenmehl-405', 'weizenmehl-550', 'dinkelmehl-630'].map((id) => [id,
+      [{ zu: 'mandeln-gemahlen', faktor: 1, grund: 'Fein gemahlene, blanchierte Mandeln ersetzen das Mehl Gramm für Gramm. Ohne Kleber und Stärke hält der Teig schlechter zusammen und läuft breiter: gut kühlen und etwas dicker formen.' }]])),
+  },
+  vollkorn: {
+    name: 'Mit Vollkornmehl backen', weise: true,
+    ofen: 'Vollkornteig ist von Anfang an dunkler: Geh nach der Backzeit und dem Duft, nicht nach der Farbe.',
+    regeln: Object.fromEntries(['weizenmehl-405', 'weizenmehl-550', 'dinkelmehl-630', 'roggenmehl-1150'].map((id) => [id,
+      [{ zu: 'dinkelvollkornmehl', faktor: 1, grund: 'Fein gemahlenes Dinkelvollkornmehl ersetzt helles Mehl Gramm für Gramm. Die Kleie bindet mehr Wasser: je 100 g Mehl einen Esslöffel Flüssigkeit mehr zugeben und den Teig eine halbe Stunde länger ruhen lassen.' }]])),
+  },
+  natursuess: {
+    name: 'Ohne raffinierten Zucker backen', weise: true,
+    ofen: 'Kokosblütenzucker bräunt früher als weißer Zucker: Schau drei Minuten vor dem Ende der Backzeit nach – das Gebäck ist von Anfang an dunkler, die Farbe sagt wenig.',
+    regeln: {
+      ...Object.fromEntries(['zucker', 'brauner-zucker', 'hagelzucker', 'kandis'].map((id) => [id,
+        [{ zu: 'kokosbluetenzucker', faktor: 1, grund: 'Kokosblütenzucker ersetzt Zucker Gramm für Gramm (Vollrohrzucker geht ebenso). Er schmeckt nach Karamell, färbt alles braun und löst sich langsamer.' }]])),
+      vanillezucker: [{
+        zu: 'kokosbluetenzucker', faktor: 1, grund: 'Kokosblütenzucker ersetzt Vanillezucker Gramm für Gramm.',
+        merk: 'Mit dem Vanillezucker fällt auch die Vanille weg: Gib eine Messerspitze gemahlene Vanille oder etwas Mark aus der Schote dazu.',
+      }],
+      puderzucker: [{ zu: 'kokosbluetenzucker', faktor: 1, grund: 'Kokosblütenzucker im Mixer zu feinem Puder mahlen, dann ersetzt er Puderzucker Gramm für Gramm. Guss und Mantel werden karamellbraun.' }],
+    },
+  },
+  olivenoel: {
+    name: 'Mit Olivenöl statt Butter backen', weise: true,
+    regeln: {
+      butter: [{ zu: 'olivenoel', faktor: 0.85, grund: 'Mildes Olivenöl ersetzt Butter: 85 ml Öl je 100 g Butter. Öl bleibt flüssig – der Teig wird weicher und braucht mehr Zeit im Kühlschrank.' }],
+      butterschmalz: [{ zu: 'olivenoel', faktor: 1.08, grund: 'Mildes Olivenöl ersetzt Butterschmalz: beides ist fast reines Fett (1 g Butterschmalz ≈ 1,1 ml Öl).' }],
+    },
+  },
 };
+
+/**
+ * Kombinationen, die sich widersprechen, doppeln oder reiben. Jede Regel gilt für jedes Paar aus `a` und `b`.
+ * art: 'widerspruch' (schließt sich aus) · 'spannung' (geht, lässt aber kaum Rezepte übrig) · 'doppelt' (ein Schalter genügt) ·
+ *      'hinweis' (zu beachten). Ausgewertet in rechnen/ernaehrung.js (konflikte()).
+ */
+const KOHLENHYDRATARM = ['keto', 'lowcarb', 'lowgi', 'highprotein'];
+export const KONFLIKTE = [
+  { a: ['keto'], b: ['lowfat'], art: 'widerspruch', text: 'Keto lebt von viel Fett, Low Fat begrenzt es auf 30 % der Energie. Beides zugleich ließe für Eiweiß mindestens 60 % übrig – das erfüllt kein Gebäck.' },
+  { a: ['lowcarb'], b: ['lowfat'], art: 'widerspruch', text: 'Wenig Kohlenhydrate und wenig Fett zugleich: Dann müssten mindestens 44 % der Energie aus Eiweiß kommen. Das schafft kein Plätzchen.' },
+  { a: ['keto'], b: ['vollwert'], art: 'widerspruch', text: 'Die Vollwert-Küche baut auf Vollkorn und lehnt Zuckeraustauschstoffe ab, Keto lässt kaum Kohlenhydrate zu. Bei Gebäck schließt sich das praktisch aus.' },
+  { a: ['keto'], b: ['lowcarb'], art: 'doppelt', text: 'Keto ist die strengere Form von Low Carb. Was zu Keto passt, passt auch zu Low Carb – ein Schalter genügt.' },
+  { a: ['vegan'], b: ['vegetarisch'], art: 'doppelt', text: 'Vegan schließt vegetarisch ein – der Schalter „Vegetarisch“ ändert dann nichts mehr.' },
+  { a: ['paleo'], b: ['vollwert'], art: 'spannung', text: 'Paleo verzichtet auf Getreide, die Vollwert-Küche setzt auf Vollkorn. Gemeinsam bleiben nur Rezepte ganz ohne Mehl.' },
+  { a: ['paleo'], b: ['mediterran'], art: 'spannung', text: 'Die mediterrane Kost baut auf Getreide und Hülsenfrüchte, Paleo schließt beides aus. Gemeinsam bleibt vor allem Nussgebäck.' },
+  { a: ['paleo'], b: ['vegan'], art: 'spannung', text: 'Paleo ohne Ei: Dem Teig aus gemahlenen Mandeln fehlt dann die Bindung. Es bleiben nur sehr wenige Rezepte.' },
+  { a: ['paleo', 'vollwert'], b: ['keto', 'lowcarb', 'lowgi'], art: 'spannung', text: 'Paleo und Vollwert lassen den Zuckeraustauschstoff Erythrit nicht zu, und Honig oder Kokosblütenzucker sind Zucker. Wenig Kohlenhydrate erreicht dann fast nur ungesüßtes Gebäck.' },
+  { a: ['lowfat'], b: ['mediterran', 'paleo'], art: 'spannung', text: 'Mediterranes Gebäck und Paleo-Gebäck leben von Nüssen und Öl – beides ist fettreich. Low Fat schließt gerade dieses Gebäck aus.' },
+  { a: ['highprotein'], b: ['vegan'], art: 'spannung', text: 'Ohne Ei und Quark fehlen dem Gebäck die eiweißreichen Zutaten. High Protein wird vegan noch seltener erreicht.' },
+  { a: ['nuss'], b: [...KOHLENHYDRATARM, 'paleo'], art: 'spannung', text: 'Der Mehlersatz dieser Ernährungsweisen sind gemahlene Mandeln – bei einer Nussallergie entfällt er. Es bleiben nur Rezepte, die ohne diesen Tausch passen.' },
+  { a: ['glutenfrei'], b: ['vollwert'], art: 'spannung', text: 'Das Vollkornmehl der Vollwert-Küche ist hier Dinkel und enthält Gluten, glutenfreie Mehlmischungen bestehen aus isolierter Stärke. Gemeinsam bleiben nur Rezepte ohne Mehl.' },
+  { a: ['glutenfrei'], b: [...KOHLENHYDRATARM, 'paleo'], art: 'hinweis', text: 'Zöliakie: Gemahlene Mandeln und andere Ersatzmehle werden oft dort gemahlen und abgefüllt, wo auch Weizen verarbeitet wird. Kauf sie nur mit dem Hinweis „glutenfrei“ – Krümelwerk erinnert bei jedem Rezept daran.' },
+  { a: ['fruktose'], b: KOHLENHYDRATARM, art: 'spannung', text: 'Erythrit ist ein Zuckeralkohol und kann bei Fruktosemalabsorption Beschwerden verstärken. Krümelwerk tauscht den Zucker dann nicht – übrig bleibt, was ohne diesen Tausch passt.' },
+  { a: ['fruktose'], b: ['paleo', 'vollwert'], art: 'spannung', text: 'Honig und Trockenfrüchte, auf die Paleo und Vollwert setzen, sind fruchtzuckerreich. Solche Rezepte bekommen „mit Vorsicht“.' },
+  { a: ['diabetes'], b: ['keto', 'lowcarb', 'lowgi'], art: 'hinweis', text: 'Krümelwerk zeigt Zahlen, kein Urteil: Ob wenig Kohlenhydrate oder der glykämische Index für deine Behandlung eine Rolle spielen, besprichst du mit deinem Diabetesteam.' },
+];
 
 /** Richtwerte für die Rechnungen – mit Quelle (siehe konzept/recherche/gesundheit.md). */
 export const RICHTWERTE = {
@@ -263,6 +426,13 @@ export const RICHTWERTE = {
   cassia: 3,              // mg Cumarin je g Cassia-Zimt (Mittelwert 3000 mg/kg, BfR)
   tdi: 0.1,               // mg Cumarin je kg Körpergewicht und Tag (tolerierbare Tagesmenge, BfR)
   zimtInMischung: 0.5,    // Annahme: Lebkuchen- und Spekulatiusgewürz bestehen etwa zur Hälfte aus Zimt
+  // Ernährungsweisen
+  knapp: 0.1,             // so nah an der Schwelle (Anteil der Schwelle) gilt eine Einordnung nach Zahlen als unsicher
+  giOffen: 0.1,           // ab diesem Anteil von Kohlenhydraten aus Zutaten ohne GI-Wert gilt die GI-Schätzung als unsicher
+  eigenOffen: 0.05,       // ab diesem Energieanteil eigener Zutaten gelten GI-Schätzung und Herkunft der Energie als unsicher
+  giNiedrig: 55,          // gemessener GI bis 55 gilt als niedrig (ISO 26642:2010)
+  khEgal: 1,              // unter 1 g verwertbaren Kohlenhydraten je Stück spielt der GI praktisch keine Rolle
+  fettarm100: 3,          // g Fett je 100 g – Schwelle der Angabe „fettarm“ (VO (EG) Nr. 1924/2006)
 };
 
 /** Stellen, auf deren Angaben die Profile beruhen (für die Quellenliste in der Ansicht). */
@@ -275,4 +445,13 @@ export const QUELLEN = [
   'Techniker Krankenkasse und Apotheken Umschau: Ernährung bei Diabetes, BE und KE',
   'MSD Manual und gesundheit.gv.at: Fruktoseintoleranz',
   'AOK und Schweizerische Interessengemeinschaft Histamin-Intoleranz (SIGHI): Histaminintoleranz',
+  'Feinman und andere (Nutrition 2015): Abgrenzung von kohlenhydratarmer und ketogener Kost',
+  'Verordnung (EG) Nr. 1924/2006 über nährwert- und gesundheitsbezogene Angaben: „fettarm“, „Proteinquelle“, „hoher Proteingehalt“',
+  'WHO und FAO (2003): Diet, Nutrition and the Prevention of Chronic Diseases – Anteil des Fetts an der Energie',
+  'ISO 26642:2010, FAO und WHO (1998) und International Tables of Glycemic Index and Glycemic Load Values (Atkinson und andere 2008, 2021): glykämischer Index',
+  'Willett und andere (1995), Trichopoulou und andere (2003) und die PREDIMED-Studie: Merkmale der mediterranen Kost',
+  'Cordain und andere (2005), Eaton und Konner (1985): Lebensmittelauswahl der Paleo-Ernährung',
+  'von Koerber, Männle und Leitzmann: Vollwert-Ernährung (Gießener Konzeption)',
+  'Verbraucherschutzministerkonferenz (2016) und ISO 23662:2021: Begriffe „vegan“ und „vegetarisch“',
+  'Deutsche Zöliakie-Gesellschaft (DZG): Verunreinigung von Natur aus glutenfreier Lebensmittel bei Vermahlung und Abfüllung',
 ];

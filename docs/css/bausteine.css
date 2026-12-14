@@ -80,7 +80,9 @@
 .rezeptkarte-oben { position: absolute; z-index: 2; inset: var(--s3) var(--s3) auto var(--s3); display: flex; justify-content: space-between; align-items: start; gap: var(--s2); pointer-events: none; }
 .rezeptkarte-oben > * { pointer-events: auto; }
 /* Das Schild ist kein Knopf: Ein Tipp darauf geht durch zum Link der Karte */
-.rezeptkarte-oben > .marke { pointer-events: none; }
+.rezeptkarte-oben > .marke, .rezeptkarte-oben > .rezeptkarte-marken { pointer-events: none; }
+/* Schilder des Gesundheitsprofils untereinander: Stufe, darunter bei Bedarf „mit Tausch“ und „unsicher“ */
+.rezeptkarte-marken { display: grid; gap: .3rem; justify-items: start; min-width: 0; }
 .herz { width: var(--ziel); height: var(--ziel); display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255, 253, 248, .92); color: #7a2a33; box-shadow: var(--schatten-1); transition: transform var(--dauer) var(--kurve); }
 .herz:hover { transform: scale(1.1); }
 .herz[aria-pressed="true"] { background: #a3202f; color: #fff; }

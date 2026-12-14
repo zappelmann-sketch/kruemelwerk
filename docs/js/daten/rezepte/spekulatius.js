@@ -82,6 +82,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Der Teig wird weicher und braucht eine Stunde länger im Kühlschrank.' },
     zuckerarm: { ok: false, hinweis: 'Der braune Zucker bringt den Karamellgeschmack und die Knusprigkeit. Mit Erythrit bleiben die Kekse blass, schmecken flach und werden beim Lagern weich.' },
     eifrei: { ok: true, hinweis: 'Statt des Eis 3 Esslöffel kalte Milch oder Haferdrink je Ei unterkneten. Viele alte Spekulatiusrezepte kommen ganz ohne Ei aus.' },
+    nussmehl: { ok: false, hinweis: 'Fürs Holzmodel braucht der Teig Mehl. Mit gemahlenen Mandeln klebt er in den Rillen, lässt sich nicht herausklopfen, und im Ofen verläuft das Bild.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl werden die Spekulatius dunkler und kerniger, das Bild etwas weicher. Knete einen Esslöffel Milch ein, wenn der Teig bröselt, und siebe das Mehl fürs Model besonders fein.' },
+    natursuess: { ok: true, hinweis: 'Kokosblütenzucker passt zum Spekulatiusgewürz wie brauner Zucker. Mahle ihn vorher im Blitzhacker fein, sonst schmelzen die Körner zu Kratern im Bild, und schau ab der achten Minute nach.' },
+    olivenoel: { ok: false, hinweis: 'Fürs Model muss der Teig kalt und fest sein. Mit Olivenöl bleibt er weich und ölig, klebt in den Rillen, und das Bild verläuft im Ofen.' },
   },
   hinweise: [
     'Spekulatiusgewürz enthält meist Cassia-Zimt und damit Cumarin. Kleinkinder sollten nur wenige Kekse am Tag essen.',

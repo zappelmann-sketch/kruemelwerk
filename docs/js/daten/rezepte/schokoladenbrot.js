@@ -94,6 +94,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block und Milch durch Haferdrink ersetzen. Schokolade und Kuvertüre mit dem Hinweis „vegan“ wählen.' },
     zuckerarm: { ok: true, hinweis: 'Den Zucker im Teig durch Erythrit ersetzen. Der Teig wird etwas trockener und weniger locker: 2 Minuten kürzer backen. Schokolade und Kuvertüre bringen weiterhin Zucker mit – wer sparen will, nimmt welche mit mindestens 70 % Kakao.' },
     eifrei: { ok: false, hinweis: 'Die Eier tragen den Rührteig. Ohne sie wird die Platte speckig und bricht beim Schneiden.' },
+    nussmehl: { ok: true, hinweis: 'Mit gemahlenen Mandeln statt Mehl wird das Schokoladenbrot noch saftiger und etwas flacher. Stelle einen Backrahmen auf, prüfe ab der zwölften Minute und schneide die Platte erst ganz ausgekühlt.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl wird das Schokoladenbrot kerniger und etwas fester. Rühre einen Esslöffel Milch mehr unter und backe es eher zwei Minuten kürzer, damit es saftig bleibt.' },
+    natursuess: { ok: true, hinweis: 'Kokosblütenzucker passt mit seiner Karamellnote gut zu Kakao und Haselnuss. Die Buttermasse wird beim Aufschlagen nicht ganz so hell und luftig, und die Platte ist eher zwei Minuten früher fertig.' },
+    olivenoel: { ok: true, hinweis: 'Schlage statt der Butter die Eier mit dem Zucker dick schaumig und lass das Olivenöl langsam einlaufen. Das Schokoladenbrot wird so noch saftiger, schmeckt aber nicht nach Butter.' },
   },
   tags: ['ohne-ausstecher', 'verschenken'],
 };

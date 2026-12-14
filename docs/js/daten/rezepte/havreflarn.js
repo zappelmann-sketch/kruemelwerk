@@ -73,6 +73,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Statt Butter geschmolzene Backmargarine aus dem Block nehmen. Die Flarn laufen genauso dünn aus, schmecken aber weniger nach Karamell.' },
     zuckerarm: { ok: false, hinweis: 'Der Zucker schmilzt im Ofen und hält die hauchdünnen Taler zusammen. Mit Erythrit zerfallen sie zu Krümeln.' },
     eifrei: { ok: false, hinweis: 'Der aufgeschlagene Eischaum trägt den Teig. Ohne Ei laufen die Flarn fettig aus und brechen beim Abheben.' },
+    nussmehl: { ok: true, hinweis: 'Den einen Löffel Mehl ersetzen gemahlene Mandeln gut. Die Flarn laufen eine Spur weiter auseinander, setze also etwas weniger Häufchen auf ein Blech.' },
+    vollkorn: { ok: true, hinweis: 'Bei einem Löffel Mehl merkst du Dinkelvollkornmehl kaum. Die Flarn werden höchstens eine Spur dunkler, bleib also wie immer am Ofen.' },
+    natursuess: { ok: false, hinweis: 'Havreflarn bekommen ihren glasigen Biss vom Zucker, der im Ofen karamellisiert. Kokosblütenzucker verbrennt früher, und weil der Teig schon braun ist, siehst du den richtigen Moment nicht.' },
+    olivenoel: { ok: false, hinweis: 'Die hauchdünnen Flarn bestehen fast nur aus Hafer, Zucker und Butter. Mit Olivenöl laufen sie noch weiter auseinander, bleiben ölig und weich und schmecken nicht mehr nach Butterkaramell.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'kinderleicht', 'schnell'],
 };

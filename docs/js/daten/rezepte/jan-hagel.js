@@ -80,6 +80,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Den Teig gut kühlen, bevor du ihn ausrollst.' },
     zuckerarm: { ok: true, hinweis: 'Den braunen Zucker durch Erythrit ersetzen und den Hagelzucker weglassen; dann tragen die Mandeln den Belag allein. Die Platte bräunt weniger.' },
     eifrei: { ok: true, hinweis: 'Das Eigelb durch einen Esslöffel Milch ersetzen und die Platte mit Milch statt Eiweiß bestreichen. Der Belag hält etwas schlechter.' },
+    nussmehl: { ok: true, hinweis: 'Mit gemahlenen Mandeln wird die Platte mürber statt knusprig und bräunt schneller; backe sie etwas kühler. Schneide sie erst nach zehn Minuten und lass die Streifen ganz auf dem Blech auskühlen.' },
+    vollkorn: { ok: true, hinweis: 'Dinkelvollkornmehl passt gut zu Zimt und braunem Zucker, die Streifen werden kerniger. Knete einen Esslöffel kaltes Wasser in den Teig, dann lässt er sich ohne Risse ausrollen.' },
+    natursuess: { ok: true, hinweis: 'Kokosblütenzucker schmilzt auf der Platte zu einer karamelligen Kruste, statt als weiße Körner stehen zu bleiben. Backe etwas kühler und sieh früher nach, die Mandeln werden schnell dunkel.' },
+    olivenoel: { ok: false, hinweis: 'Bei so viel Fett hält nur kalte Butter den Teig zusammen. Mit Olivenöl wird er eine ölige Masse, die Streifen werden fettig und bröselig und schmecken nicht mehr nach Zimtbutter.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'kinderleicht', 'verschenken'],
 };

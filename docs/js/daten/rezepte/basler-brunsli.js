@@ -84,6 +84,7 @@ export default {
     zuckerarm: { ok: false, hinweis: 'Der Zucker bindet Mandeln und Eiweiß zu einem formbaren Teig und bildet beim Trocknen die Kruste. Mit Erythrit kristallisiert der Teig anders aus und die Brunsli zerlaufen oder werden sandig.' },
     alkoholfrei: { ok: true, hinweis: 'Das Kirschwasser durch die gleiche Menge Wasser oder Kirschsaft ersetzen. Der Teig gelingt genauso.' },
     eifrei: { ok: false, hinweis: 'Das Eiweiß bindet den mehlfreien Teig. Ohne es zerfallen die Brunsli.' },
+    natursuess: { ok: true, hinweis: 'Kokosblütenzucker passt mit seinem Karamellton gut zu Schokolade und Kirsch. Lass die Brunsli besonders gründlich trocknen, weil sich die Kruste langsamer bildet, und nimm sie nach acht Minuten heraus.' },
   },
   hinweise: ['Alkohol verfliegt beim Backen nicht vollständig, und Brunsli werden nur kurz gebacken. Für Kinder, Schwangere und Stillende das Kirschwasser durch Wasser ersetzen.'],
   tags: ['klassiker', 'ausstecher', 'verschenken'],

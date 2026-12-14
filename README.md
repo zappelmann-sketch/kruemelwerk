@@ -21,7 +21,7 @@ Du sagst, wie viele Plätzchen du backen willst – 20, 100 oder 1000 – und Kr
 - **Einkaufsliste**: aus dem Backplan zusammengezählt, nach Regalen sortiert, mit Vorrat zum Abhaken, Richtpreisen für acht Handelsketten und Gesamtsumme. Zum Mitnehmen aufs Handy per QR-Code, Teilen, Kopieren oder als Textdatei.
 - **Märkte in der Nähe** (Standort oder Adresse), **Barcode-Scanner** mit Produktdaten und **Liefer-Demo** mit Zeitfenster und Bezahlart – nichts wird wirklich bestellt.
 - **Ofen und Ofenkamera**: Demo-Ofen mit Vorheizen und Programm; die Kamera des Handys beobachtet die Bräunung und meldet sich, wenn die Plätzchen so weit sind.
-- **Gesundheit**: Nährwerte je Stück und je 100 g, Broteinheiten, Allergene nach LMIV, 17 Profile (Diabetes, Zöliakie, Laktose, Nüsse, vegan …) mit Hinweisen und Tauschvorschlägen. Das sind Informationen, keine medizinische Beratung.
+- **Gesundheit**: Nährwerte je Stück und je 100 g, Broteinheiten, Allergene nach LMIV und 25 Profile, die sich frei kombinieren lassen – Allergien, Unverträglichkeiten, Diabetes und Lebenslagen, dazu **zehn Ernährungsweisen** (Keto, Low Carb, Low Fat, High Protein, vegetarisch, vegan, Paleo, mediterran, Low GI, Vollwert). Die App ordnet jedes Rezept nach festen, nachlesbaren Kriterien ein und sagt, ob es von Haus aus passt oder erst mit Anpassung. Sie schlägt Ersatzzutaten mit umgerechneten Mengen vor, rechnet die Nährwerte neu und passt die Arbeitsschritte an – bis zur Backtemperatur für deinen Ofen. Unsichere Einordnungen sind als solche gekennzeichnet, widersprüchliche Kombinationen (Keto und Low Fat) werden erkannt. Das sind Informationen, keine medizinische Beratung.
 - **Familien-Bestellservice**: Die Familie wünscht sich Sorten per Link, die Wünsche landen im Backplan.
 - **Backtagebuch** mit Notizen, Bewertungen und Orden.
 - **Krümel**, das Maskottchen, führt durch die App, gibt Tipps und kennt ein paar Easter Eggs.
@@ -64,7 +64,7 @@ abgabe/03-web-app/    Unterlagen für den Abgabe-Post
 
 ```
 node tools/pruefe-daten.mjs             alle Rezepte: Felder, Platzhalter, Teigbilanz
-node --test "tools/tests/*.test.mjs"    1419 Tests des Rechenkerns
+node --test "tools/tests/*.test.mjs"    1485 Tests des Rechenkerns
 node tools/rundgang.mjs                 jede Ansicht in sechs Varianten: Konsole, fehlende Dateien, axe (WCAG 2.2 AA), Trefferflächen
 node tools/tastatur.mjs                 Sprunglink, Tastenkürzel, Dialoge, Eingabemaske
 ```
@@ -73,7 +73,7 @@ node tools/tastatur.mjs                 Sprunglink, Tastenkürzel, Dialoge, Eing
 
 ## So ist es entstanden
 
-Die App wurde mit Claude Code gebaut. Der Nutzer hat mit einem gesprochenen Prompt die Richtung vorgegeben; Claude Fable 5.2 hat als Leitung das Fundament, den Rechenkern und das Handbuch geschrieben und für Recherche, Rezepte, einzelne Ansichten und das Code-Review Agenten eingesetzt (Claude Sonnet 5.5 und Claude Opus 5.5, nie mehr als vier gleichzeitig). Geprüft wurde durchgehend im kopflosen Edge. Ein zweiter Auftrag hat die Sammlung von 36 auf 101 Rezepte erweitert und die Eingabemaske für eigene Rezepte gebracht.
+Die App wurde mit Claude Code gebaut. Der Nutzer hat mit einem gesprochenen Prompt die Richtung vorgegeben; Claude Fable 5.2 hat als Leitung das Fundament, den Rechenkern und das Handbuch geschrieben und für Recherche, Rezepte, einzelne Ansichten und das Code-Review Agenten eingesetzt (Claude Sonnet 5.5 und Claude Opus 5.5, nie mehr als vier gleichzeitig). Geprüft wurde durchgehend im kopflosen Edge. Ein zweiter Auftrag hat die Sammlung von 36 auf 101 Rezepte erweitert und die Eingabemaske für eigene Rezepte gebracht, ein dritter die zehn Ernährungsweisen im Gesundheitsprofil – dafür haben vier Agenten jedes Rezept einzeln beurteilt: Welcher Ersatz trägt backtechnisch, und was ändert sich dann an Teig, Form und Ofen?
 
 - [Der erste Prompt im Wortlaut](abgabe/03-web-app/prompts.md)
 - [Verbrauch und rechnerische Kosten](abgabe/03-web-app/kosten.md)

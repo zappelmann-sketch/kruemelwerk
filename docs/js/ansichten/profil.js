@@ -1,22 +1,24 @@
-// Gesundheitsprofil: Profile ein- und ausschalten, Optionen, Live-Übersicht über alle Rezepte, Rechenhilfen (Cumarin, BE/KE), Quellen.
+// Gesundheitsprofil: Profile und Ernährungsweisen ein- und ausschalten, Widersprüche in der Auswahl, Optionen, Live-Übersicht über
+// alle Rezepte (von Haus aus passend, mit Anpassung, unsicher), Rechenhilfen (Cumarin, BE/KE), Quellen.
 import { html, icon, an, $, ansagen, melden, fragen, entprellen, stil } from '../kern/dom.js';
 import { lesen, setzen, aendern, abonnieren } from '../kern/speicher.js';
 import { PROFILE, PROFIL, GRUPPEN, QUELLEN, RICHTWERTE as RW } from '../daten/profile.js';
 import { REZEPTE, REZEPT } from '../daten/rezepte/index.js';
 import { LAENDER } from '../daten/begriffe.js';
-import { bewerten, uebersicht, cumarin, stueckBisTagesmenge, STUFEN, REIHENFOLGE } from '../rechnen/eignung.js';
+import { bewerten, uebersicht, widersprueche, cumarin, stueckBisTagesmenge, STUFEN, REIHENFOLGE, URSPRUNG } from '../rechnen/eignung.js';
+import { rufname } from '../rechnen/ernaehrung.js';
 import { posten, gewicht, zahl } from '../rechnen/mengen.js';
 import { naehrwerte } from '../rechnen/naehrwerte.js';
 
 const STUFE_TEXT = {
   ok: (n) => (n === 1 ? 'passt' : 'passen'),
-  tausch: () => 'mit Tausch',
+  tausch: () => 'mit Anpassung',
   achtung: () => 'mit Vorsicht',
   nein: (n) => (n === 1 ? 'passt nicht' : 'passen nicht'),
 };
 const STUFE_ERKLAERUNG = {
   ok: 'Nach den Zutaten spricht nichts dagegen.',
-  tausch: 'Passt, wenn einzelne Zutaten getauscht werden – das Rezept verträgt den Tausch.',
+  tausch: 'Passt, wenn einzelne Zutaten getauscht werden – das Rezept verträgt den Tausch, und Krümelwerk rechnet Mengen, Schritte und Nährwerte neu.',
   achtung: 'Etwas verdient einen Blick: Spuren, Mengen oder Zutaten, die nicht jeder verträgt.',
   nein: 'Enthält etwas, das sich nicht gleichwertig ersetzen lässt.',
 };
@@ -29,6 +31,8 @@ const zahlText = (z) => REIHENFOLGE.filter((s) => z[s]).map((s) => `${z[s]} ${ST
 let gewichtKg = 15;          // Rechenhilfe Cumarin: bleibt erhalten, solange die App offen ist
 let beRezept = 'vanillekipferl';
 
+// Der Rahmen der Karte sitzt am Listeneintrag: So steht „Wonach Krümelwerk einordnet“ in der Karte, aber außerhalb des <label> –
+// ein Tipp darauf klappt auf, statt den Schalter umzulegen.
 function karteHtml(p, aktiv) {
   return html`<li><label class="pf-karte" for="pf-${p.id}">
     <span class="pf-symbol">${icon(p.icon)}</span>
@@ -37,7 +41,11 @@ function karteHtml(p, aktiv) {
       <span class="pf-karte-info" id="pf-t-${p.id}">${p.text}</span>
     </span>
     <span class="schalter pf-schalter"><input type="checkbox" role="switch" id="pf-${p.id}" data-profil="${p.id}" aria-labelledby="pf-n-${p.id}" aria-describedby="pf-t-${p.id}"${aktiv.includes(p.id) ? html` checked` : ''}></span>
-  </label></li>`;
+  </label>
+  ${p.kriterium ? html`<details class="klappe pf-mehr">
+    <summary><span>Wonach Krümelwerk einordnet<span class="nur-vorlesen">: ${p.kurz}</span></span></summary>
+    <div class="klappe-inhalt"><p><strong>Kriterium:</strong> ${p.kriterium}</p><p class="pf-mehr-quelle"><strong>Grundlage:</strong> ${p.quelle}</p></div>
+  </details>` : ''}</li>`;
 }
 
 function gruppenHtml(aktiv) {
@@ -46,7 +54,46 @@ function gruppenHtml(aktiv) {
       <legend class="pf-gruppe-kopf"><h2 id="pf-g-${g.id}">${g.name}</h2></legend>
       <p class="pf-gruppe-text">${g.text}</p>
       <ul class="pf-karten" role="list">${PROFILE.filter((p) => p.gruppe === g.id).map((p) => karteHtml(p, aktiv))}</ul>
+      ${g.fuss ? html`<p class="klein leise pf-gruppe-fuss">${g.fuss}</p>` : ''}
     </fieldset>`)}`;
+}
+
+// ───────── Widersprüche in der Auswahl ─────────
+// Aussehen je Art: [Variante von .hinweis, Symbol]. Die Art steht immer auch als Wort in der Überschrift des Eintrags.
+const KONFLIKT = { leer: ['nein', 'kreuz'], widerspruch: ['nein', 'kreuz'], spannung: ['achtung', 'warnung'], hinweis: ['', 'info'], doppelt: ['', 'info'] };
+const SCHWER = ['leer', 'widerspruch', 'spannung'];
+const schwere = (liste) => liste.filter((k) => SCHWER.includes(k.art));
+
+/** Überschrift des Kastens – nach dem schwersten Eintrag. */
+function konfliktTitel(liste) {
+  if (liste.some((k) => k.art === 'leer' || k.art === 'widerspruch')) return 'Deine Auswahl widerspricht sich';
+  if (liste.some((k) => k.art === 'spannung')) return 'Deine Auswahl verträgt sich schlecht';
+  return liste.length === 1 ? 'Ein Hinweis zu deiner Auswahl' : 'Hinweise zu deiner Auswahl';
+}
+/**
+ * Welche Schalter ein Eintrag zum Ausschalten anbietet: bei „doppelt“ den überflüssigen, bei einem Widerspruch die Beteiligten.
+ * „Kein Rezept passt“ bekommt nur dann eigene Knöpfe, wenn kein Widerspruch darunter sie schon anbietet.
+ */
+function ausKnoepfe(k, liste) {
+  if (k.art === 'doppelt') return k.profile.slice(-1);
+  if (k.art === 'leer' && liste.some((x) => x.art === 'widerspruch')) return [];
+  return (k.art === 'widerspruch' || k.art === 'leer') && k.profile.length <= 4 ? k.profile : [];
+}
+function konflikteHtml(liste) {
+  if (!liste.length) return '';
+  return html`<section class="karte karte--polster pf-konflikt" aria-labelledby="pf-konflikt-titel">
+    <h2 id="pf-konflikt-titel" tabindex="-1">${icon(schwere(liste).length ? 'warnung' : 'info')} ${konfliktTitel(liste)}</h2>
+    <ul class="stapel stapel--eng pf-konflikt-liste" role="list">${liste.map((k) => { const [art, symbol] = KONFLIKT[k.art]; const aus = ausKnoepfe(k, liste); return html`<li class="hinweis ${art ? `hinweis--${art}` : ''}">${icon(symbol)}<div>
+      <p><strong>${k.titel}</strong></p><p>${k.text}</p>
+      ${aus.length ? html`<p class="pf-konflikt-knoepfe">${aus.map((id) => html`<button type="button" class="knopf knopf--klein" data-aus="${id}">„${rufname(id)}“ ausschalten</button>`)}</p>` : ''}
+    </div></li>`; })}</ul>
+  </section>`;
+}
+/** Die mitlaufende Leiste am Handy: die vier Zahlen (nur fürs Auge, sie stehen in der Übersicht) und der Weg zum Widerspruch. */
+function leisteHtml(ue, konflikte) {
+  const schwer = schwere(konflikte);
+  return html`<div aria-hidden="true">${zahlenHtml(ue, 'pf-zahlen pf-zahlen--leiste')}</div>
+    ${schwer.length ? html`<button type="button" class="pf-leiste-warn" data-tun="zu-konflikten">${icon('warnung')}<span>${konfliktTitel(schwer)} – ansehen</span></button>` : ''}`;
 }
 
 /** Leiste mit den vier Zahlen (Handy: klebt oben; Übersicht: großer Balken). */
@@ -63,16 +110,24 @@ function bilanzHtml(profil, offen) {
   }
   const ue = uebersicht(profil);
   const anteil = (s) => `${((ue.zahlen[s] / ue.gesamt) * 100).toFixed(2)}%`;
+  const u = ue.ursprung;     // zählt quer zu den Kacheln: „mit Vorsicht“ steckt je nach Tausch in „von Haus aus“ oder „mit Anpassung“
+  // Nur in der Liste „mit Vorsicht“ ist offen, ob das Rezept so passt, wie es dasteht – dort steht es bei jedem Rezept dabei.
+  const wie = (s, e) => (s === 'achtung' ? [URSPRUNG[e.urteil.ursprung].kurz, e.urteil.unsicher ? 'Einordnung unsicher' : ''].filter(Boolean).join(', ') : '');
   return html`
     <p class="pf-fuer">Für: ${aktiv.map((id) => html`<span class="marke">${icon(PROFIL[id].icon)} ${PROFIL[id].kurz}</span>`)}</p>
     <div class="pf-balken" aria-hidden="true">${REIHENFOLGE.filter((s) => ue.zahlen[s]).map((s) => html`<i class="pf-balken-teil pf-balken-teil--${s}" style="width:${anteil(s)}"></i>`)}</div>
     ${zahlenHtml(ue, 'pf-zahlen')}
+    ${u.geeignet + u.anpassen ? html`<p class="pf-ursprung">Von Haus aus (ohne Tausch) ${u.geeignet > 1 ? html`gehen <b>${u.geeignet}</b> Rezepte` : u.geeignet ? html`geht <b>1</b> Rezept` : 'geht kein Rezept'}, ${u.anpassen ? html`<b>${u.anpassen}</b> nur mit Anpassung` : 'eine Anpassung braucht keines'}${ue.zahlen.achtung ? ' – die Rezepte „mit Vorsicht“ mitgezählt' : ''}.${ue.unsicher ? html` Bei <b>${ue.unsicher}</b> davon ist die Einordnung unsicher.` : ''}</p>
+    <p class="pf-zeigen"><span>Auf der Startseite zeigen:</span>
+      ${u.geeignet ? html`<a class="knopf knopf--klein" href="#/?profil=geeignet">${icon(URSPRUNG.geeignet.icon)} von Haus aus</a>` : ''}
+      ${u.anpassen ? html`<a class="knopf knopf--klein" href="#/?profil=anpassen">${icon(URSPRUNG.anpassen.icon)} mit Anpassung</a>` : ''}
+      <a class="knopf knopf--klein" href="#/?profil=passend">alles Passende</a></p>` : html`<p class="pf-ursprung">Zu dieser Auswahl passt kein Rezept der Sammlung.</p>`}
     <div class="stapel stapel--eng pf-listen">${REIHENFOLGE.filter((s) => ue.zahlen[s]).map((s) => html`
       <details class="klappe pf-klappe pf-klappe--${s}" data-stufe="${s}"${offen.has(s) ? html` open` : ''}>
         <summary><span class="pf-klappe-titel">${icon(STUFEN[s].icon)} <span>${ue.zahlen[s]} ${ue.zahlen[s] === 1 ? 'Rezept' : 'Rezepte'} ${STUFE_TEXT[s](ue.zahlen[s])}</span></span></summary>
         <div class="klappe-inhalt">
           <p class="klein leise">${STUFE_ERKLAERUNG[s]}</p>
-          <ul class="pf-rezepte" role="list">${ue.stufen[s].map((e) => html`<li>${rezeptLink(e.rezept)}${e.grund ? html`<small>${e.grund}</small>` : ''}</li>`)}</ul>
+          <ul class="pf-rezepte" role="list">${ue.stufen[s].map((e) => { const w = wie(s, e); return html`<li>${rezeptLink(e.rezept)}${w || e.grund ? html`<small>${w ? html`<b class="pf-wie">${w}</b>${e.grund ? ' · ' : ''}` : ''}${e.grund}</small>` : ''}</li>`; })}</ul>
         </div>
       </details>`)}</div>
     <p class="klein leise pf-bilanz-fuss">Gerechnet aus den Zutaten jedes Rezepts${profil.anpassen ? ', mit automatischem Tausch' : ' – getauscht wird nur, wenn du es selbst tust'}. Die Begründung steht auf jeder Rezeptseite.</p>`;
@@ -145,9 +200,10 @@ export async function zeigen(ort) {
     <header class="pf-kopf">
       <p class="vorzeile">Gesundheitsprofil</p>
       <h1 tabindex="-1">Backen, das dir bekommt</h1>
-      <p class="pf-einleitung">Sag Krümelwerk, worauf es achten soll. Jedes Rezept wird dann aus seinen Zutaten geprüft, Zutaten werden getauscht, wo das Rezept es verträgt, und du siehst, was übrig bleibt.</p>
+      <p class="pf-einleitung">Sag Krümelwerk, worauf es achten soll – Allergien, Unverträglichkeiten oder eine Ernährungsweise, auch mehreres zugleich. Jedes Rezept wird dann aus seinen Zutaten und Nährwerten geprüft, Zutaten werden getauscht, wo das Rezept es verträgt, und du siehst, was von Haus aus passt und was erst mit Anpassung.</p>
       <ul class="pf-fakten" role="list">
         <li>${icon('schild')} 14 Allergene aus jeder Zutat</li>
+        <li>${icon('salat')} 10 Ernährungsweisen mit festen Kriterien</li>
         <li>${icon('verlauf')} Tauscht nur, was gelingt</li>
         <li>${icon('schloss')} Bleibt in deinem Browser</li>
       </ul>
@@ -156,13 +212,14 @@ export async function zeigen(ort) {
       </div></div>
     </header>
 
-    <div class="pf-leiste" id="pf-leiste" aria-hidden="true"></div>
+    <div class="pf-leiste" id="pf-leiste"></div>
 
     <div class="pf-spalten">
       <div class="pf-haupt" id="pf-gruppen">${gruppenHtml(profil.aktiv)}</div>
       <div class="pf-seite">
+        <div class="pf-konflikte" id="pf-konflikte"></div>
         <section class="karte karte--polster pf-bilanz" aria-labelledby="pf-bilanz-titel">
-          <h2 id="pf-bilanz-titel">So passen die ${REZEPTE.length} Rezepte zu dir</h2>
+          <h2 id="pf-bilanz-titel" tabindex="-1">So passen die ${REZEPTE.length} Rezepte zu dir</h2>
           <div id="pf-bilanz"></div>
         </section>
         <section class="karte karte--polster pf-optionen" aria-labelledby="pf-opt-titel">
@@ -187,18 +244,26 @@ export async function zeigen(ort) {
       <h2 id="pf-quellen-titel">Worauf die Angaben beruhen</h2>
       <p>Die Regeln stützen sich auf öffentlich zugängliche Angaben dieser Stellen (Stand der Recherche: Dezember 2026). Wo sich Quellen widersprechen oder nur Erfahrungswerte vorliegen – etwa bei Histamin –, gibt Krümelwerk nur Hinweise und schließt nichts aus.</p>
       <ul class="pf-quellen-liste">${QUELLEN.map((q) => html`<li>${q}</li>`)}</ul>
-      <p class="klein leise">Krümelwerk bezeichnet kein Gebäck als „für Diabetiker geeignet“ oder als heilsam. Bei erblicher Fruktoseintoleranz, schwerer Allergie oder in der Schwangerschaft gelten allein die Vorgaben deiner Ärztin oder deines Arztes.</p>
+      <p class="klein leise">Krümelwerk bezeichnet kein Gebäck als „für Diabetiker geeignet“ oder als heilsam. Auch die Ernährungsweisen sind keine Empfehlung: Krümelwerk ordnet das Gebäck nach den genannten Kriterien ein und sagt nichts darüber, ob eine Ernährungsweise dir guttut. Bei erblicher Fruktoseintoleranz, schwerer Allergie oder in der Schwangerschaft gelten allein die Vorgaben deiner Ärztin oder deines Arztes.</p>
     </section>
   </div>`;
 
-  const bilanz = $('#pf-bilanz', ort), leiste = $('#pf-leiste', ort);
+  const bilanz = $('#pf-bilanz', ort), leiste = $('#pf-leiste', ort), konfliktOrt = $('#pf-konflikte', ort);
   function bilanzZeichnen() {
     const p = lesen('profil');
     for (const d of bilanz.querySelectorAll('details[data-stufe]')) { if (d.open) offen.add(d.dataset.stufe); else offen.delete(d.dataset.stufe); }
     bilanz.innerHTML = bilanzHtml(p, offen);
     const aktiv = p.aktiv.filter((id) => PROFIL[id]);
-    leiste.innerHTML = aktiv.length ? zahlenHtml(uebersicht(p), 'pf-zahlen pf-zahlen--leiste') : '';
+    const konflikte = aktiv.length ? widersprueche(p) : [];
+    konfliktOrt.innerHTML = konflikteHtml(konflikte);
+    leiste.innerHTML = aktiv.length ? leisteHtml(uebersicht(p), konflikte) : '';
     leiste.hidden = !aktiv.length;
+  }
+  /** Für die Ansage nach dem Umschalten: der Widerspruch, den dieser Schalter ausgelöst hat – oder dass gar nichts mehr passt. */
+  function konfliktAnsage(p, id) {
+    const liste = widersprueche(p);
+    const k = liste.find((x) => x.art === 'leer') || schwere(liste).find((x) => x.profile.includes(id));
+    return k ? ` Achtung: ${k.titel}.` : '';
   }
   function schalterAbgleichen() {
     const p = lesen('profil');
@@ -214,7 +279,24 @@ export async function zeigen(ort) {
       aendern('profil', (alt) => ({ ...alt, aktiv: i.checked ? [...new Set([...alt.aktiv, id])] : alt.aktiv.filter((x) => x !== id) }));
       const p = lesen('profil');
       const z = p.aktiv.length ? uebersicht(p).zahlen : null;
-      ansagen(`${PROFIL[id].name} ${i.checked ? 'eingeschaltet' : 'ausgeschaltet'}. ${z ? `${zahlText(z)}.` : `Kein Profil aktiv, alle ${REZEPTE.length} Rezepte passen.`}`);
+      ansagen(`${PROFIL[id].name} ${i.checked ? 'eingeschaltet' : 'ausgeschaltet'}. ${z ? `${zahlText(z)}.` : `Kein Profil aktiv, alle ${REZEPTE.length} Rezepte passen.`}${i.checked ? konfliktAnsage(p, id) : ''}`);
+    }),
+    // „… ausschalten“ im Kasten mit den Widersprüchen: Der Knopf verschwindet beim Neuzeichnen – der Fokus geht auf die Überschrift
+    // des Kastens oder, wenn sich nichts mehr widerspricht, auf die Übersicht.
+    an(ort, 'click', '[data-aus]', (e, b) => {
+      const id = b.dataset.aus;
+      if (!PROFIL[id]) return;
+      aendern('profil', (alt) => ({ ...alt, aktiv: alt.aktiv.filter((x) => x !== id) }));
+      const p = lesen('profil');
+      const ziel = $('#pf-konflikt-titel', ort) || $('#pf-bilanz-titel', ort);
+      if (ziel) ziel.focus();
+      ansagen(`${PROFIL[id].name} ausgeschaltet. ${p.aktiv.length ? `${zahlText(uebersicht(p).zahlen)}.` : `Kein Profil aktiv, alle ${REZEPTE.length} Rezepte passen.`}${konfliktAnsage(p, '')}`);
+    }),
+    an(ort, 'click', '[data-tun="zu-konflikten"]', () => {
+      const ziel = $('#pf-konflikt-titel', ort);
+      if (!ziel) return;
+      konfliktOrt.scrollIntoView({ block: 'start' });
+      ziel.focus({ preventScroll: true });
     }),
     an(ort, 'change', '[data-option]', (e, i) => {
       setzen(`profil.${i.dataset.option}`, i.checked);
@@ -244,5 +326,16 @@ export async function zeigen(ort) {
     }),
     abonnieren('profil', () => { schalterAbgleichen(); bilanzZeichnen(); beNeu(); }),
   ];
+  // Die Zähler-Leiste klebt auf schmalen Fenstern unter dem Kopf und wird mit großer Schrift hoch. Was den Fokus bekommt oder
+  // angesprungen wird, soll darunter landen, nicht dahinter (WCAG 2.4.11): Der Browser lässt beim Scrollen so viel Platz, wie sie braucht.
+  const wurzel = document.documentElement;
+  const platzHalten = () => {
+    const h = leiste.offsetHeight;      // 0, solange die Leiste ausgeblendet ist (breites Fenster, kein Profil gewählt)
+    wurzel.style.scrollPaddingTop = h ? `calc(var(--kopf-h) + ${h}px + .5rem)` : '';
+  };
+  const waechter = typeof ResizeObserver === 'function' ? new ResizeObserver(platzHalten) : null;
+  if (waechter) waechter.observe(leiste);
+  platzHalten();
+  ab.push(() => { if (waechter) waechter.disconnect(); wurzel.style.scrollPaddingTop = ''; });
   return { titel: 'Gesundheitsprofil', aufraeumen: () => ab.forEach((f) => f()) };
 }

@@ -79,6 +79,10 @@ export default {
     glutenfrei: { ok: true, hinweis: 'Mit glutenfreier Mehlmischung werden sie noch mürber. Die Kugeln fest zusammendrücken und besonders vorsichtig wälzen.' },
     milchfrei: { ok: true, hinweis: 'Mit Backmargarine aus dem Block gelingen sie, schmecken aber weniger buttrig. Den Teig 30 Minuten länger kühlen.' },
     zuckerarm: { ok: true, hinweis: 'Erythrit vorher zu feinem Puder mahlen. Der dicke Mantel fühlt sich auf der Zunge leicht kühl an.' },
+    nussmehl: { ok: false, hinweis: 'Ohne Ei und bei so viel Butter hält ein Teig aus gemahlenen Mandeln und Pekannüssen nicht zusammen. Die Kugeln laufen flach und zerbrechen beim Wälzen im warmen Zustand.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl werden die Kugeln nussiger und etwas fester, unter dem Puderzucker sieht man es kaum. Kühle den Teig eine Stunde, damit die Kleie quillt, und rolle die Kugeln fest.' },
+    natursuess: { ok: false, hinweis: 'Die Hochzeitskekse leben vom dicken, schneeweißen Mantel. Gemahlener Kokosblütenzucker färbt ihn braun, zieht Feuchtigkeit und klebt, statt wie Schnee zu stäuben.' },
+    olivenoel: { ok: false, hinweis: 'Die Kugeln sind reines Buttergebäck ohne Ei. Mit Olivenöl fehlt der Butterschmelz, der Teig bleibt ölig und bröselig, und die zarten Kugeln zerfallen beim warmen Wälzen.' },
   },
   tags: ['ohne-ausstecher', 'kinderleicht', 'verschenken'],
 };

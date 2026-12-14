@@ -68,6 +68,10 @@ export default {
     glutenfrei: { ok: true, hinweis: 'Mit glutenfreier Mehlmischung gelingen Drömmar gut, denn der Teig braucht keine Klebkraft. Sie werden noch zerbrechlicher: erst kalt vom Blech heben.' },
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Mit dem Öl im Teig schmecken sie fast wie das Original.' },
     zuckerarm: { ok: false, hinweis: 'Der Zucker macht hier die Hälfte des Teigs aus und sorgt für die rissige, knusprige Haube. Mit Erythrit bleiben die Kugeln kompakt und krümelig.' },
+    nussmehl: { ok: false, hinweis: 'Drömmar gehen mit Hirschhornsalz luftig auf und brauchen dafür Mehl. Mit gemahlenen Mandeln wird der ohnehin fettreiche Teig schwer, und die Kugeln laufen flach, statt aufzugehen.' },
+    vollkorn: { ok: false, hinweis: 'Drömmar leben von ihrer fast weißen, luftig-mürben Haube. Dinkelvollkornmehl macht sie dunkel, schwer und kernig, damit geht genau ihr Reiz verloren.' },
+    natursuess: { ok: false, hinweis: 'Drömmar sollen mit fast weißer, rissiger Haube aus dem Ofen kommen. Mit Kokosblütenzucker werden sie durch und durch braun und schmecken nach Karamell statt nach zarter Vanille.' },
+    olivenoel: { ok: false, hinweis: 'Der Teig enthält schon Öl, die Butter gibt ihm den nötigen Halt. Nur mit Öl wird er schmierig, die Kugeln laufen flach, und Olivenöl färbt die hellen Hauben gelblich.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'kinderleicht', 'schnell'],
 };

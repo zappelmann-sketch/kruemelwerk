@@ -78,6 +78,7 @@ export default {
     milchfrei: { ok: true, hinweis: 'Das Rezept kommt ganz ohne Butter und Milch aus.' },
     zuckerarm: { ok: true, hinweis: 'Nur mit Puder-Erythrit (fein gemahlen). Er löst sich schlechter als Zucker und kristallisiert beim Abkühlen teilweise wieder aus: Die Masse wird weniger standfest, die Makronen werden spröder und trockener und laufen leichter breit. Erythrit kühlt auf der Zunge, und größere Mengen können abführend wirken. Erst ein Probeblech backen.' },
     eifrei: { ok: false, hinweis: 'Das Eiweiß hält die Kokosraspel zusammen. Ohne Ei gibt es keine Makrone.' },
+    natursuess: { ok: true, hinweis: 'Schlage die Masse über dem Wasserbad länger, bis sich der Kokosblütenzucker ganz gelöst hat; sie wird karamellbraun und etwas weicher. Forme kompakte, niedrigere Kegel und richte dich nach der Backzeit.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'verschenken'],
 };

@@ -88,6 +88,10 @@ export default {
     milchfrei: { ok: false, hinweis: 'Frischkäse und Butter sind der Teig. Ohne sie wird es ein anderes Gebäck.' },
     zuckerarm: { ok: true, hinweis: 'Im Teig ist kaum Zucker: Puderzucker durch fein gemahlenes Erythrit ersetzen und einen dicken Fruchtaufstrich ohne Zuckerzusatz nehmen. Dünner Aufstrich läuft leichter aus, darum vorher einkochen.' },
     eifrei: { ok: true, hinweis: 'Der Teig kommt ganz ohne Ei aus.' },
+    nussmehl: { ok: false, hinweis: 'Die Ecken werden über die Füllung geklappt und müssen halten. Ein Teig aus gemahlenen Mandeln bricht beim Falten, wird mit Frischkäse und Butter sehr weich und springt im Ofen auf.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl wird der Frischkäseteig kerniger und etwas brüchiger. Kühle ihn am besten über Nacht und drücke die Ecken mit einem Hauch Wasser besonders fest zusammen.' },
+    natursuess: { ok: true, hinweis: 'Im Teig ist so wenig Zucker, dass du kaum einen Unterschied merkst. Fein gemahlener Kokosblütenzucker zum Bestäuben wird hellbraun und zieht schneller ein; siebe ihn erst direkt vor dem Servieren darüber.' },
+    olivenoel: { ok: false, hinweis: 'Der Frischkäseteig wird erst durch kalte Butter fest genug zum Ausrollen und Falten. Mit Olivenöl bleibt er eine weiche, ölige Masse, und die Ecken springen im Ofen auf.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'verschenken'],
 };

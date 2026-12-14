@@ -16,6 +16,12 @@
 //   lak       Laktose in g je 100 g
 //   m         Merkmale: tier (tierisch), honig, alkohol, fruktose (fruktosereich), histamin, cumarin (zimthaltig),
 //             stueckig (ganze oder stückige Nüsse), zucker (zugesetzter Zucker), polyol (Zuckeralkohol), farbe (Farbstoffe prüfen)
+//   w         Einordnung für die Ernährungsweisen (Listen am Dateiende): getreide (Getreide und Stärke daraus), huelse (Hülsenfrüchte),
+//             raffiniert (isolierter Zucker oder damit gesüßtes Produkt), auszug (Auszugsmehl, isolierte Stärke, Weißmehlprodukt),
+//             verarbeitet (stark verarbeitetes Fertigprodukt, Zusatz- oder Austauschstoff), basis (Nüsse, Samen, Olivenöl, Früchte,
+//             Hülsenfrüchte, Vollkorn – die pflanzliche Basis der mediterranen Kost)
+//   gi        glykämischer Index der Zutat (Glukose = 100), Schätzwert aus veröffentlichten Tabellen (Liste am Dateiende);
+//             fehlt bei Zutaten ohne nennenswerte Kohlenhydrate und überall, wo es keinen belastbaren Wert gibt
 //   kauf      wird als Teil eines anderen Artikels gekauft: { id, pro (Grundeinheiten je gekauftem Stück), teil }
 //   mehr      Mehrzahl des Namens bei Stück-Zutaten;  stueck: Name eines Stücks ('Ei', 'Schote')
 //   halb      was mit einem angebrochenen Stück zu tun ist („verquirlen und abwiegen“)
@@ -73,6 +79,7 @@ export const ZUTATEN = {
   'honig': z('Blütenhonig', 'aufstrich', 'g', [306, 0, 0, 75.1, 75.1, 0, 0.4], { m: ['zucker', 'honig', 'fruktose'], mass: { el: 20, tl: 7 } }),
   'zuckerruebensirup': z('Zuckerrübensirup', 'aufstrich', 'g', [292, 0.1, 0, 68.0, 66.0, 0, 2.3, 0.03], { m: ['zucker'], mass: { el: 20, tl: 7 } }),
   'ahornsirup': z('Ahornsirup', 'aufstrich', 'g', [265, 0, 0, 67.0, 60.0, 0, 0, 0.02], { m: ['zucker'], mass: { el: 20, tl: 7 } }),
+  'kokosbluetenzucker': z('Kokosblütenzucker', 'zucker', 'g', [385, 0.4, 0.3, 93.0, 88.0, 1.0, 1.2, 0.3], { m: ['zucker'], mass: { el: 12, tl: 4 }, tipp: 'Unraffiniert, schmeckt nach Karamell und färbt Teig und Guss braun. Für Puder im Mixer fein mahlen. Vollrohrzucker verhält sich beim Backen genauso.' }),
   'erythrit': z('Erythrit', 'zucker', 'g', [0, 0, 0, 0, 0, 0, 0], { m: ['polyol'], mass: { el: 14, tl: 5 }, tipp: 'Für Mürbeteig und zum Bestäuben vorher im Mixer zu Puder mahlen. Zuckeralkohol: zählt nicht als Kohlenhydrat, kann in großen Mengen abführend wirken.' }),
   'aprikosenkonfituere': z('Aprikosenkonfitüre', 'aufstrich', 'g', [245, 0.1, 0, 59.0, 56.0, 0.9, 0.4], { m: ['zucker', 'fruktose'], mass: { el: 20, tl: 7 } }),
   'himbeerkonfituere': z('Himbeerkonfitüre', 'aufstrich', 'g', [250, 0.2, 0, 60.0, 57.0, 2.0, 0.5, 0.02], { m: ['zucker', 'fruktose'], mass: { el: 20, tl: 7 }, tipp: 'Für Doppeldecker eine Sorte ohne Kerne nehmen oder die Konfitüre durch ein Sieb streichen.' }),
@@ -165,6 +172,7 @@ export const ZUTATEN = {
   // ── Öl ──
   'olivenoel': z('Olivenöl', 'oel', 'ml', [884, 100, 14.5, 0, 0, 0, 0], { gJe: 0.92, mass: FLUESSIG }),
   'sonnenblumenoel': z('Sonnenblumenöl', 'oel', 'ml', [884, 100, 10.5, 0, 0, 0, 0], { gJe: 0.92, mass: FLUESSIG }),
+  'kokosoel': z('Kokosöl', 'oel', 'g', [884, 100, 87.0, 0, 0, 0, 0], { mass: { el: 12, tl: 4 }, tipp: 'Unter etwa 24 °C ist es fest wie Butter. Natives Kokosöl schmeckt nach Kokos, mild gedämpftes ist neutral.' }),
 
   // ── Obst, Saft, Spirituosen ──
   'zitrone': z('Bio-Zitrone', 'obst', 'stk', [27, 0.2, 0, 3.0, 2.5, 0.1, 0.4], { gJe: 50, stueck: 'Bio-Zitrone', stuecke: 'Bio-Zitronen', mehr: 'Bio-Zitronen', m: ['histamin'], tipp: 'Unbehandelt kaufen – die Schale wird mitverwendet.' }),
@@ -199,10 +207,53 @@ const KURZ = {
   'frischkaese': 'Frischkäse', 'schmand': 'Schmand', 'joghurt': 'Joghurt', 'mandeln-gestiftelt': 'Mandelstifte', 'pekannuesse': 'Pekannüsse', 'erdnuesse': 'Erdnüsse',
   'erdnussbutter': 'Erdnussbutter', 'sesam': 'Sesam', 'mohn': 'Mohn', 'feigen-getrocknet': 'getrocknete Feigen', 'aprikosen-getrocknet': 'getrocknete Aprikosen',
   'cranberrys': 'Cranberrys', 'weisse-kuvertuere': 'weiße Kuvertüre', 'nougat': 'Nougat', 'schokostreusel': 'Schokostreusel', 'piment': 'Piment', 'apfel': 'Äpfel',
-  'ananas': 'Ananasstücke', 'kaffee': 'kalter Kaffee',
+  'ananas': 'Ananasstücke', 'kaffee': 'kalter Kaffee', 'dinkelvollkornmehl': 'Dinkelvollkornmehl', 'olivenoel': 'Olivenöl',
 };
 for (const [id, kurz] of Object.entries(KURZ)) ZUTATEN[id].kurz = kurz;
 for (const id of ['ei', 'eigelb', 'eiweiss']) ZUTATEN[id].halb = 'verquirlen und abwiegen';
+
+// Einordnung für die Ernährungsweisen (Feld `w`). Als Listen, damit sich die Zuordnung auf einen Blick prüfen lässt.
+// Maßstab: Paleo meidet Getreide, Hülsenfrüchte, Milch, raffinierten Zucker und stark Verarbeitetes (Cordain et al. 2005);
+// die Vollwert-Ernährung meidet Auszugsmehl, isolierten Zucker und stark Verarbeitetes (Koerber, Männle, Leitzmann);
+// `basis` sind die Zutaten, auf denen die mediterrane Kost aufbaut (Willett et al. 1995).
+const MEHL_HELL = ['weizenmehl-405', 'weizenmehl-550', 'dinkelmehl-630', 'roggenmehl-1150', 'glutenfreie-mehlmischung', 'speisestaerke', 'hartweizengriess',
+  'reismehl', 'maisgriess', 'filoteig', 'blaetterteig', 'backoblaten-50', 'backoblaten-70', 'backoblaten-gf', 'butterkekse', 'cornflakes', 'puddingpulver-vanille'];
+const NUESSE = ['mandeln-gemahlen', 'mandeln-ganz', 'mandeln-gehobelt', 'mandeln-gehackt', 'mandeln-gestiftelt', 'haselnuesse-gemahlen', 'haselnuesse-gehackt',
+  'haselnuesse-ganz', 'walnuesse', 'pistazien', 'pekannuesse', 'pinienkerne'];
+const EINORDNUNG = {
+  getreide: [...MEHL_HELL, 'haferflocken', 'dinkelvollkornmehl', 'haferdrink'],
+  huelse: ['kichererbsenmehl', 'erdnuesse', 'erdnussbutter'],
+  raffiniert: ['zucker', 'puderzucker', 'brauner-zucker', 'vanillezucker', 'hagelzucker', 'kandis', 'aprikosenkonfituere', 'himbeerkonfituere', 'johannisbeergelee',
+    'pflaumenmus', 'dulce-de-leche', 'kondensmilch-gezuckert', 'butterkekse', 'cornflakes', 'marzipanrohmasse', 'cranberrys', 'zitronat', 'orangeat', 'belegkirschen',
+    'zartbitterschokolade', 'zartbitterkuvertuere', 'vollmilchkuvertuere', 'weisse-kuvertuere', 'vollmilchschokolade', 'nougat', 'schokostreusel', 'zuckerstreusel',
+    'erdnussbutter', 'eierlikoer'],
+  auszug: MEHL_HELL,
+  verarbeitet: ['margarine', 'erythrit', 'puddingpulver-vanille', 'bittermandelaroma', 'zuckerstreusel', 'belegkirschen', 'butterkekse', 'cornflakes', 'blaetterteig',
+    'kondensmilch-gezuckert', 'dulce-de-leche', 'nougat', 'glutenfreie-mehlmischung', 'backoblaten-gf', 'eierlikoer'],
+  basis: [...NUESSE, 'olivenoel', 'erdnuesse', 'sesam', 'mohn', 'datteln', 'rosinen', 'feigen-getrocknet', 'aprikosen-getrocknet', 'kichererbsenmehl',
+    'dinkelvollkornmehl', 'haferflocken', 'apfel', 'ananas', 'zitrone', 'zitronensaft', 'zitronenschale', 'orange', 'orangensaft', 'orangenschale'],
+};
+for (const [merkmal, ids] of Object.entries(EINORDNUNG)) for (const id of ids) ZUTATEN[id].w = [...(ZUTATEN[id].w || []), merkmal];
+
+// Glykämischer Index je Zutat (Glukose = 100) – gerundete Schätzwerte nach den International Tables of Glycemic Index and Glycemic
+// Load Values (Atkinson, Foster-Powell, Brand-Miller: Diabetes Care 2008; Atkinson et al.: Am J Clin Nutr 2021). Für Mehle gilt der
+// Wert des daraus gebackenen Brots, für Nüsse ein vorsichtiger Wert (sie enthalten zu wenig Kohlenhydrate für eine Messung).
+// Der GI eines Gebäcks lässt sich daraus nur schätzen – rechnen/ernaehrung.js kennzeichnet das Ergebnis deshalb immer als Schätzung.
+const GI = {
+  'zucker': 65, 'puderzucker': 65, 'brauner-zucker': 65, 'vanillezucker': 65, 'hagelzucker': 65, 'kandis': 65, 'zuckerstreusel': 65, 'zuckerruebensirup': 65,
+  'honig': 60, 'ahornsirup': 54, 'kokosbluetenzucker': 54, 'erythrit': 0,
+  'aprikosenkonfituere': 51, 'himbeerkonfituere': 51, 'johannisbeergelee': 51, 'pflaumenmus': 51, 'dulce-de-leche': 61, 'kondensmilch-gezuckert': 61,
+  'weizenmehl-405': 70, 'weizenmehl-550': 70, 'dinkelmehl-630': 70, 'roggenmehl-1150': 65, 'dinkelvollkornmehl': 65, 'glutenfreie-mehlmischung': 75,
+  'speisestaerke': 85, 'hartweizengriess': 60, 'haferflocken': 55, 'kichererbsenmehl': 40, 'reismehl': 85, 'maisgriess': 70, 'filoteig': 70, 'blaetterteig': 60,
+  'backoblaten-50': 75, 'backoblaten-70': 75, 'backoblaten-gf': 80, 'butterkekse': 60, 'cornflakes': 81, 'puddingpulver-vanille': 85, 'backpulver': 85,
+  'milch': 31, 'haferdrink': 60, 'sahne': 30, 'quark': 30, 'frischkaese': 30, 'schmand': 30, 'joghurt': 35,
+  ...Object.fromEntries(NUESSE.map((id) => [id, 15])), 'erdnuesse': 14, 'erdnussbutter': 25, 'sesam': 35, 'mohn': 35, 'kokosraspel': 40, 'marzipanrohmasse': 60,
+  'datteln': 50, 'rosinen': 64, 'feigen-getrocknet': 61, 'aprikosen-getrocknet': 31, 'cranberrys': 64, 'zitronat': 68, 'orangeat': 68, 'belegkirschen': 68,
+  'zartbitterschokolade': 25, 'zartbitterkuvertuere': 25, 'vollmilchkuvertuere': 42, 'weisse-kuvertuere': 44, 'vollmilchschokolade': 42, 'nougat': 45,
+  'schokostreusel': 40, 'kakao': 20,
+  'zitrone': 20, 'zitronensaft': 20, 'orange': 43, 'orangensaft': 50, 'apfel': 36, 'ananas': 58, 'eierlikoer': 60,
+};
+for (const [id, wert] of Object.entries(GI)) ZUTATEN[id].gi = wert;
 
 /**
  * Beugung der Namen im Fließtext der Arbeitsschritte: Nominativ → [Akkusativ, Dativ], nur wo die Form abweicht.

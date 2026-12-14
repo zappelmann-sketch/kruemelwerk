@@ -77,6 +77,10 @@ export default {
     glutenfrei: { ok: true, hinweis: 'Mit glutenfreier Mehlmischung gelingt Shortbread sehr gut, denn es soll ohnehin nicht elastisch sein.' },
     milchfrei: { ok: true, hinweis: 'Mit Backmargarine gelingt es, aber die Butter ist hier der Geschmack. Etwas Vanillemark gleicht das ein wenig aus.' },
     zuckerarm: { ok: true, hinweis: 'Erythrit vorher fein mahlen. Das Shortbread wird etwas krümeliger und bleibt heller.' },
+    nussmehl: { ok: false, hinweis: 'Shortbread besteht fast nur aus Butter und Mehl. Mit gemahlenen Mandeln wird die Platte fettig, bräunt in der langen Backzeit und zerfällt, wenn du die Finger schneidest.' },
+    vollkorn: { ok: false, hinweis: 'Shortbread lebt vom zarten, sandigen Schmelz und der blassen Farbe. Mit Dinkelvollkornmehl wird es dunkel, kernig und fester, und der Buttergeschmack tritt zurück.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker vorher fein, sonst knirscht das Shortbread. Es wird karamellig und bräunlich, backe es 10 Grad kühler und beurteile es am festen Griff, nicht an der Farbe.' },
+    olivenoel: { ok: false, hinweis: 'Butter ist beim Shortbread die Hauptzutat und der ganze Geschmack. Olivenöl lässt sich nicht cremig rühren, und die Finger werden ölig statt zart und buttrig.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'kinderleicht', 'lange-haltbar'],
 };

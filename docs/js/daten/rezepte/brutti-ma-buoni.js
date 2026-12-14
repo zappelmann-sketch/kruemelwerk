@@ -76,6 +76,7 @@ export default {
     milchfrei: { ok: true, hinweis: 'Das Rezept kommt ganz ohne Butter und Milch aus.' },
     zuckerarm: { ok: false, hinweis: 'Der Zucker bildet mit dem Eiweiß das Gerüst und karamellisiert beim Abrösten. Erythrit kann beides nicht, die Häufchen halten nicht zusammen.' },
     eifrei: { ok: false, hinweis: 'Das Eiweiß hält die Nüsse zusammen. Ohne Ei gibt es kein Baiser.' },
+    natursuess: { ok: false, hinweis: 'Mit Kokosblütenzucker wird das Baiser weich und wenig standfest, und beim Abrösten im Topf setzt die Masse schneller an und wird bitter. Den richtigen Punkt erkennst du an der Farbe nicht mehr.' },
   },
   tags: ['ohne-ausstecher', 'resteverwertung', 'lange-haltbar'],
 };

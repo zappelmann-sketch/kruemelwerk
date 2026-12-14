@@ -81,6 +81,7 @@ export default {
     milchfrei: { ok: true, hinweis: 'Das Rezept kommt ganz ohne Butter und Milch aus.' },
     zuckerarm: { ok: true, hinweis: 'Nur mit Puder-Erythrit (fein gemahlen), erst in den ganz steifen Schnee geben. Der Eischnee bleibt weicher, die Nüsse tragen die Masse trotzdem; die Makronen werden aber spröder und trockener: 2 bis 3 Minuten kürzer backen. Erythrit kühlt auf der Zunge, und größere Mengen können abführend wirken. Erst ein Probeblech backen.' },
     eifrei: { ok: false, hinweis: 'Der Eischnee ist das Gerüst der Makrone. Ohne Eiweiß halten die Nüsse nicht zusammen.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker fein und lass ihn langsam einrieseln; der Eischnee wird weicher und glänzt weniger. Setze die Häufchen kompakt und lass sie vor dem Backen 30 Minuten antrocknen.' },
   },
   hinweise: ['Auf jeder Makrone sitzt eine ganze Haselnuss. Ganze Nüsse können bei Kindern unter vier Jahren in die Atemwege gelangen – für Kleinkinder die Nuss weglassen.'],
   tags: ['klassiker', 'ohne-ausstecher', 'verschenken'],

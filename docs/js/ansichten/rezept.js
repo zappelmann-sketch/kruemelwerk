@@ -6,7 +6,9 @@ import { REZEPT } from '../daten/rezepte/index.js';
 import { KATEGORIEN, LAENDER, SCHWIERIGKEIT, SCHRITTE, GERAETE } from '../daten/begriffe.js';
 import { posten, mengeTeile, textFuellen, bleche, temperatur, backzeitText, dauer, gewicht, zahl, geld } from '../rechnen/mengen.js';
 import { naehrwerte, allergene } from '../rechnen/naehrwerte.js';
-import { bewerten, STUFEN } from '../rechnen/eignung.js';
+import { bewerten, marken, schrittHinweise, ofenAnpassung, ofenZusatz } from '../rechnen/eignung.js';
+import { kennwerte } from '../rechnen/ernaehrung.js';
+import { PROFIL, TAUSCH } from '../daten/profile.js';
 import { bildTag, bildFarbe, rezeptBild } from '../kern/eigene.js';
 import { kosten } from '../rechnen/kosten.js';
 import { standText } from '../rechnen/einkauf.js';
@@ -17,7 +19,6 @@ const TAGS = {
   klassiker: 'Klassiker', ausstecher: 'Zum Ausstechen', 'ohne-ausstecher': 'Ohne Ausstecher', verschenken: 'Zum Verschenken', schnell: 'Schnell gemacht',
   'ohne-backen': 'Ohne Backen', kinderleicht: 'Kinderleicht', festlich: 'Festlich', 'lange-haltbar': 'Lange haltbar', resteverwertung: 'Resteverwertung', vollkorn: 'Vollkorn',
 };
-const ANPASSUNG = { glutenfrei: 'Glutenfrei backen', milchfrei: 'Ohne Milch backen', zuckerarm: 'Mit weniger Zucker backen', alkoholfrei: 'Ohne Alkohol backen', eifrei: 'Ohne Ei backen' };
 const NAEHR = [
   ['kcal', 'Brennwert', 'kcal', 0], ['fett', 'Fett', 'g', 1], ['ges', 'davon gesättigte Fettsäuren', 'g', 1, true], ['kh', 'Kohlenhydrate', 'g', 1],
   ['zucker', 'davon Zucker', 'g', 1, true], ['ballast', 'Ballaststoffe', 'g', 1], ['eiweiss', 'Eiweiß', 'g', 1], ['salz', 'Salz', 'g', 2],
@@ -34,8 +35,23 @@ export function rechnen(r, stueck) {
   const urteil = bewerten(r, profil);
   const zeilen = posten(r, { stueck, tausch: profil.anpassen ? urteil.tausch : null });
   const kontext = { zeilen, stueck, einstellungen: e };
-  return { e, profil, urteil, zeilen, kontext, naehr: naehrwerte(r, zeilen, stueck), allergene: allergene(zeilen), bleche: bleche(r, stueck, { ofen: e.ofen, gleichzeitig: e.blecheGleichzeitig }) };
+  const naehr = naehrwerte(r, zeilen, stueck);
+  return {
+    e, profil, urteil, zeilen, kontext, naehr, allergene: allergene(zeilen), bleche: bleche(r, stueck, { ofen: e.ofen, gleichzeitig: e.blecheGleichzeitig }),
+    kenn: kennwerte(zeilen, naehr),                              // Anteile der Energie – nach einem Tausch neu gerechnet
+    anpassungen: schrittHinweise(r, urteil.tausch, e),          // { <Schritt ab 0>: [Sätze] } – was sich durch die Tausche an der Arbeit ändert
+    ofenNeu: ofenAnpassung(r, urteil.tausch, e),                 // null oder die niedrigere Backtemperatur, die die Tausche verlangen
+  };
 }
+/** Die Backtemperatur, die gilt: die des Rezepts oder die niedrigere für die getauschten Zutaten (ofenNeu aus rechnen()). */
+export const backTemperatur = (r, d) => (d.ofenNeu && d.ofenNeu.neu) || temperatur(r, d.e);
+/** Kasten „Angepasst“ an einem Schritt (Rezeptseite und Backmodus): die Sätze aus schrittHinweise() für diesen Schritt. */
+export const anpassungHtml = (texte) => (texte && texte.length
+  ? html`<div class="merk merk--tausch">${icon('verlauf')}<div>${texte.map((t, i) => html`<p>${i ? '' : html`<strong>Angepasst für dein Profil:</strong> `}${t}</p>`)}</div></div>` : '');
+/** Derselbe Inhalt zum Vorlesen. */
+export const anpassungText = (texte) => (texte && texte.length ? ` Angepasst für dein Profil: ${texte.join(' ')}` : '');
+/** Marken des Gesundheitsprofils (aus marken()) als HTML; klasse z. B. „marke--bild“ auf Fotos. */
+export const markenHtml = (zeichen, klasse = '') => html`${zeichen.map((m) => html`<span class="marke ${klasse} marke--${m.marke}">${icon(m.icon)} ${m.vor ? html`<span class="nur-vorlesen">${m.vor}</span>` : ''}${m.name}</span>`)}`;
 // art 'n' ({n:2|Stern|Sterne}): Die Wörter stammen aus dem schon maskierten Text – ein zweites esc() machte aus „&“ „&amp;amp;“
 const markiere = (s, art) => `<b class="menge${s.length <= 26 ? ' menge--kurz' : ''}">${art === 'n' ? s : esc(s)}</b>`;
 /** Schritt-Text mit eingesetzten Mengen als fertiges HTML. */
@@ -71,13 +87,15 @@ function schritteHtml(r, d) {
   return html`${r.schritte.map((s, i) => {
     const art = SCHRITTE[s.art] || { name: s.art, icon: 'plaetzchen' };
     const wecker = s.backen && r.ofen ? { name: `${r.name} backen`, minuten: r.ofen.minuten[0], text: `Backwecker: ${backzeitText(r)}` } : s.timer ? { ...s.timer, text: `Wecker stellen: ${dauer(s.timer.minuten)}` } : null;
+    const anders = d.anpassungen[i];
     return html`<li class="schritt" id="schritt-${i + 1}">
       <span class="schritt-nr" aria-hidden="true">${i + 1}</span>
       <div class="schritt-koerper">
         <div class="schritt-kopf"><h3><span class="nur-vorlesen">Schritt ${i + 1}: </span>${s.titel}</h3>
           <span class="schritt-art">${icon(art.icon)} ${art.name}${s.minuten ? html` · etwa ${dauer(s.minuten)}` : ''}</span></div>
         <p class="schritt-text">${schrittHtml(s.text, r, d.kontext)}</p>
-        ${wecker || s.tipp || s.warnung ? html`<div class="schritt-zusatz">
+        ${wecker || s.tipp || s.warnung || anders ? html`<div class="schritt-zusatz">
+          ${anpassungHtml(anders)}
           ${s.backen && r.ofen && d.bleche.durchgaenge > 1 ? html`<p class="klein leise" style="margin:0">${zahl(d.bleche.bleche)} Bleche in ${zahl(d.bleche.durchgaenge)} Backdurchgängen – den Wecker für ${d.bleche.parallel > 1 ? 'jeden Durchgang' : 'jedes Blech'} neu stellen.</p>` : ''}
           ${wecker ? html`<button type="button" class="knopf knopf--klein" data-wecker="${i}" data-minuten="${wecker.minuten}" data-name="${wecker.name}">${icon('wecker')} ${wecker.text}</button>` : ''}
           ${s.tipp ? html`<div class="merk merk--tipp">${icon('lampe')}<p><strong>Tipp:</strong> ${s.tipp}</p></div>` : ''}
@@ -145,7 +163,8 @@ function naehrHtml(r, d, stueck) {
       <div class="kennzahl"><b>${zahl(n.zusatzzucker, 1)} g</b><span>zugesetzter Zucker je Stück</span></div>
     </div>
     ${n.unvollstaendig.length ? html`<div class="hinweis hinweis--achtung" style="margin-top:var(--s3)">${icon('warnung')}<div><p><strong>Die Zahlen sind zu niedrig.</strong> Für ${n.unvollstaendig.join(', ')} sind keine Nährwerte hinterlegt – diese ${n.unvollstaendig.length === 1 ? 'Zutat zählt' : 'Zutaten zählen'} mit 0.${r.eigen ? html` Du kannst sie unter <a href="#/eigene">Meine Rezepte</a> nachtragen.` : ''}</p></div></div>` : ''}
-    <p class="klein leise" style="margin-top:var(--s3)">Berechnet aus den Zutaten (Durchschnittswerte). Je nach Produkt und Stückgröße weichen die Werte ab.</p>`;
+    ${n.unvollstaendig.length || !(d.kenn.kcal > 0) ? '' : html`<p class="klein rz-energie"><strong>Woher die Energie kommt:</strong> rund ${zahl(Math.round(d.kenn.kh))} % aus Kohlenhydraten, ${zahl(Math.round(d.kenn.fett))} % aus Fett und ${zahl(Math.round(d.kenn.eiweiss))} % aus Eiweiß. Nach diesen Anteilen ordnet Krümelwerk Ernährungsweisen wie Low Carb oder Low Fat ein.</p>`}
+    <p class="klein leise" style="margin-top:var(--s3)">Berechnet aus den Zutaten (Durchschnittswerte)${d.zeilen.some((z) => z.getauscht) ? ' – mit den Zutaten, die für dein Gesundheitsprofil getauscht sind' : ''}. Je nach Produkt und Stückgröße weichen die Werte ab.</p>`;
 }
 
 function allergenHtml(d) {
@@ -160,13 +179,19 @@ function allergenHtml(d) {
 }
 
 function gesundheitHtml(r, d) {
-  const teile = d.urteil.hinweise.map((h) => html`<div class="hinweis hinweis--${{ ok: 'ok', tausch: 'ok', achtung: 'achtung', nein: 'nein' }[h.stufe] || ''}">${icon({ ok: 'haken', tausch: 'verlauf', achtung: 'warnung', nein: 'kreuz' }[h.stufe] || 'info')}<div><p><strong>${h.titel}</strong></p><p>${h.text}</p></div></div>`);
+  // Je eingeschaltetem Profil ein Kasten. Der Titel sagt bei Ernährungsweisen, ob das Rezept von Haus aus passt oder erst mit
+  // Anpassung; eine unsichere Einordnung (Schätzung, Grenzfall, fehlende Angaben) bekommt immer ihr eigenes Schild.
+  const teile = d.urteil.hinweise.map((h) => html`<div class="hinweis hinweis--${{ ok: 'ok', tausch: 'ok', achtung: 'achtung', nein: 'nein' }[h.stufe] || ''}">${icon({ ok: 'haken', tausch: 'verlauf', achtung: 'warnung', nein: 'kreuz' }[h.stufe] || 'info')}<div><p><strong>${h.titel}</strong></p>
+    ${h.unsicher ? html`<p class="rz-unsicher"><span class="marke marke--achtung">${icon('frage')} Einordnung unsicher</span></p>` : ''}<p>${h.text}</p></div></div>`);
   for (const h of r.hinweise || []) teile.push(html`<div class="hinweis">${icon('info')}<div><p>${h}</p></div></div>`);
-  const anp = Object.entries(r.anpassung || {}).filter(([id]) => ANPASSUNG[id]);
+  // Tauscharten der Ernährungsweisen: Was gelingt, steht immer da; ein „gelingt hier nicht“ nur, wenn es eine eingeschaltete Weise betrifft.
+  const gefragt = new Set(d.profil.aktiv.flatMap((id) => (PROFIL[id] ? [...(PROFIL[id].tausch || []), ...(PROFIL[id].zielArten || [])] : [])));
+  const anp = Object.entries(r.anpassung || {}).filter(([id, a]) => TAUSCH[id] && a && (a.ok || !TAUSCH[id].weise || gefragt.has(id)));
   return html`
     ${teile.length ? html`<div class="stapel">${teile}</div>` : ''}
-    ${anp.length ? html`<div class="stapel stapel--eng" style="margin-top:var(--s3)">${anp.map(([id, a]) => html`<details class="klappe"><summary><span>${icon(a.ok ? 'haken' : 'kreuz')} ${ANPASSUNG[id]}${a.ok ? '' : ' – hier nicht zu empfehlen'}</span></summary><div class="klappe-inhalt"><p>${a.hinweis}</p></div></details>`)}</div>` : ''}
-    ${d.profil.aktiv.length ? '' : html`<p class="klein leise" style="margin-top:var(--s3)">Allergie, Unverträglichkeit oder Diabetes? Im <a href="#/profil">Gesundheitsprofil</a> stellst du es einmal ein – Krümelwerk prüft dann jedes Rezept und schlägt passende Zutaten vor.</p>`}`;
+    ${anp.length ? html`<h3 class="rz-tausch-titel">Was sich an diesem Rezept tauschen lässt</h3>
+    <div class="stapel stapel--eng">${anp.map(([id, a]) => html`<details class="klappe"><summary><span>${icon(a.ok ? 'haken' : 'kreuz')} ${TAUSCH[id].name}${a.ok ? '' : ' – hier nicht zu empfehlen'}</span></summary><div class="klappe-inhalt"><p>${a.hinweis}</p></div></details>`)}</div>` : ''}
+    ${d.profil.aktiv.length ? '' : html`<p class="klein leise" style="margin-top:var(--s3)">Allergie, Unverträglichkeit, Diabetes oder eine Ernährungsweise wie Low Carb oder vegan? Im <a href="#/profil">Gesundheitsprofil</a> stellst du es einmal ein – Krümelwerk prüft dann jedes Rezept und schlägt passende Zutaten vor.</p>`}`;
 }
 
 export async function zeigen(ort, { teile, frage }) {
@@ -182,7 +207,7 @@ export async function zeigen(ort, { teile, frage }) {
   let d = rechnen(r, stueck);
   const land = LAENDER[r.land];
   const fremd = land.sprache !== 'de' ? roh(` lang="${land.sprache}"`) : '';
-  const s = d.profil.aktiv.length ? STUFEN[d.urteil.stufe] : null;
+  const zeichen = d.profil.aktiv.length ? marken(d.urteil) : [];
   const fav = lesen('favoriten').includes(r.id);
   const schnell = [...new Set([...SCHNELL, r.ergibt.stueck])].sort((a, b) => a - b);
   const o = r.ofen;
@@ -196,7 +221,7 @@ export async function zeigen(ort, { teile, frage }) {
         <h1 class="rz-titel" tabindex="-1"${fremd}>${r.name}</h1>
         ${r.untertitel ? html`<p class="rz-unter">${r.untertitel}</p>` : ''}
         <div class="rz-marken">
-          ${s ? html`<span class="marke marke--${s.marke}">${icon(s.icon)} ${s.name}</span>` : ''}
+          ${markenHtml(zeichen)}
           ${r.eigen ? html`<span class="marke marke--gold">${icon('notiz')} Eigenes Rezept</span>` : ''}
           <span class="marke">${SCHWIERIGKEIT[r.schwierigkeit]}</span>
           ${r.kinder ? html`<span class="marke">${icon('kind')} Kinder können mithelfen</span>` : ''}
@@ -222,7 +247,7 @@ export async function zeigen(ort, { teile, frage }) {
       <div class="rz-zeit">${icon('haende')}<div><b>${dauer(r.zeiten.arbeit)}</b><span>Arbeitszeit</span></div></div>
       ${r.zeiten.ruhe ? html`<div class="rz-zeit">${icon('sanduhr')}<div><b>${dauer(r.zeiten.ruhe)}</b><span>Ruhen &amp; Kühlen</span></div></div>` : ''}
       ${o ? html`<div class="rz-zeit">${icon('flamme')}<div><b>${backzeitText(r)}</b><span>Backzeit je Blech</span></div></div>
-      <div class="rz-zeit">${icon('thermometer')}<div><b id="rz-temp">${roh(esc(temperatur(r, d.e)).replace('-/', '-/<wbr>'))}</b><span>${o.schiene || 'mittlere Schiene'}</span></div></div>` : html`<div class="rz-zeit">${icon('schneeflocke')}<div><b>Ohne Backen</b><span>bleibt der Ofen kalt</span></div></div>`}
+      <div class="rz-zeit">${icon('thermometer')}<div><b id="rz-temp">${roh(esc(backTemperatur(r, d)).replace('-/', '-/<wbr>'))}</b><span>${d.ofenNeu ? `${ofenZusatz(d.ofenNeu)} · ` : ''}${o.schiene || 'mittlere Schiene'}</span></div></div>` : html`<div class="rz-zeit">${icon('schneeflocke')}<div><b>Ohne Backen</b><span>bleibt der Ofen kalt</span></div></div>`}
       <div class="rz-zeit">${icon('kalender')}<div><b>${r.lagerung.tage >= 14 ? `${Math.round(r.lagerung.tage / 7)} Wochen` : `${r.lagerung.tage} Tage`}</b><span>haltbar</span></div></div>
     </div>
 
@@ -353,7 +378,7 @@ export async function zeigen(ort, { teile, frage }) {
         teil('../teile/vorlesen.js', (m) => m.umschalten([
           `${r.name}. ${r.untertitel}. Für ${zahl(stueck)} Stück brauchst du:`,
           ...d.zeilen.map((p) => { const t = mengeTeile(p.z, p.menge, { mass: p.mass, loeffel: d.e.loeffel !== false, lang: true }); return `${t.zahl} ${t.name}.`; }),
-          ...r.schritte.map((s, i) => `Schritt ${i + 1}: ${s.titel}. ${textFuellen(s.text, r, d.kontext)}`),
+          ...r.schritte.map((s, i) => `Schritt ${i + 1}: ${s.titel}. ${textFuellen(s.text, r, d.kontext)}${anpassungText(d.anpassungen[i])}`),
         ], { knopf: b, sprache: 'de-DE' }), 'Vorlesen steht in diesem Browser nicht zur Verfügung.');
       }
     }),

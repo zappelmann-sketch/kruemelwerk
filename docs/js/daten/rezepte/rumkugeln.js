@@ -66,6 +66,8 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen und Schokolade und Streusel mit dem Hinweis „vegan“ wählen. Die Masse wird etwas weicher: länger kühlen.' },
     zuckerarm: { ok: false, hinweis: 'Schokolade, Puderzucker und Streusel bringen viel Zucker mit. Mit Erythrit statt Puderzucker knirscht die Masse, und zuckerarm werden die Kugeln trotzdem nicht.' },
     alkoholfrei: { ok: true, hinweis: 'Den Rum durch die gleiche Menge Orangensaft ersetzen. Die Kugeln schmecken dann fruchtig-schokoladig statt nach Rum, werden etwas weicher und halten sich im Kühlschrank nur etwa eine Woche. Rum-Aroma enthält oft selbst Alkohol – Etikett prüfen.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker sehr fein und siebe ihn, sonst knirscht er in der ungebackenen Masse. Er passt gut zu Rum und Schokolade, und die dunkle Masse verrät ihn nicht.' },
+    olivenoel: { ok: false, hinweis: 'Die Masse ist eine Buttercreme mit Schokolade und wird nur durch die Butter im Kühlschrank formbar. Mit Olivenöl bleibt sie weich und ölig und schmilzt in der Hand.' },
   },
   hinweise: ['Rumkugeln werden nicht erhitzt: Der Alkohol bleibt vollständig darin, in jeder Kugel steckt gut ein Milliliter Rum. Nicht für Kinder, in Schwangerschaft und Stillzeit oder für alle, die auf Alkohol verzichten – dafür die Variante mit Orangensaft nehmen.'],
   tags: ['klassiker', 'ohne-backen', 'ohne-ausstecher', 'schnell', 'verschenken'],

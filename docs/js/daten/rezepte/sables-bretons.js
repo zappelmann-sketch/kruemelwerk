@@ -86,6 +86,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Mit Backmargarine aus dem Block und Haferdrink zum Bestreichen gelingen sie, schmecken aber nicht nach Butter – und gerade die macht Sablés aus.' },
     zuckerarm: { ok: true, hinweis: 'Erythrit vorher fein mahlen. Die Sablés bräunen weniger und werden etwas sandiger; der Eigelbanstrich sorgt trotzdem für Farbe.' },
     eifrei: { ok: false, hinweis: 'Die Eigelb geben den dicken Sablés Farbe, Geschmack und Halt. Ohne sie wird ein anderes Gebäck daraus.' },
+    nussmehl: { ok: true, hinweis: 'Mit gemahlenen Mandeln werden die Sablés noch mürber und nussiger, laufen aber breiter und bräunen früher. Backe die Scheiben in Dessertringen oder Muffinmulden und lass sie ganz auf dem Blech auskühlen.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl wird der Teig fester, kühle die Rollen eine halbe Stunde länger. Die Sablés werden kerniger und nussiger, der Buttergeschmack bleibt.' },
+    natursuess: { ok: true, hinweis: 'Kokosblütenzucker passt gut zur salzigen Butter und schmeckt nach Karamell. Die Sablés werden dunkler und bräunen früher, schau ab der dreizehnten Minute nach.' },
+    olivenoel: { ok: false, hinweis: 'Sablés bretons leben vom Buttergeschmack und von der festen Butter, die die Teigrollen schnittfest macht. Mit Olivenöl lassen sie sich nicht schneiden und laufen breit.' },
   },
   tags: ['ohne-ausstecher', 'kinderleicht', 'verschenken'],
 };

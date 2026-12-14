@@ -91,6 +91,8 @@ export default {
     milchfrei: { ok: false, hinweis: 'Die Creme besteht zum größten Teil aus Butter. Mit Margarine wird sie weich und schmeckt flach.' },
     zuckerarm: { ok: false, hinweis: 'Der Puderzucker gibt den Mandelböden ihren Halt, der Zucker bindet die Eigelbcreme. Mit Erythrit werden die Böden brüchig und die Creme körnig.' },
     eifrei: { ok: false, hinweis: 'Eischnee trägt die Böden, Eigelb bindet die Creme. Ohne Ei gelingt keines von beiden.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker fein und hebe ihn mit den Mandeln behutsam unter, die Böden werden bräunlich und etwas flacher. Schlage die Eigelbcreme, bis sich der Zucker ganz gelöst hat.' },
+    olivenoel: { ok: false, hinweis: 'Die Creme ist eine Buttercreme. Olivenöl lässt sich nicht aufschlagen und bleibt bei Zimmertemperatur flüssig, sodass die Kuppeln unter der Schokolade nicht halten.' },
   },
   hinweise: [
     'Die Creme enthält Eigelb, das nur im Wasserbad erhitzt wird. Nimm ganz frische Eier und schlage die Masse, bis sie wirklich 75 °C erreicht. Für Schwangere, Kleinkinder, ältere und abwehrgeschwächte Menschen lieber eine Creme ohne Ei nehmen: weiche Butter mit Puderzucker, Kakao und Kaffee aufschlagen.',

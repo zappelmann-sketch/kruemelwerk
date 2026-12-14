@@ -108,6 +108,7 @@ main { flex: 1; min-width: 0; }
 .filter-zeile { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: center; }
 .filter-zeile .auswahl { width: auto; min-width: 9.5rem; flex: 1 1 9.5rem; max-width: 15rem; min-height: var(--ziel); padding-block: .4rem; }
 .treffer { margin: 0 0 var(--s3); font-weight: 650; color: var(--tinte-2); }
+.st-konflikt { margin-bottom: var(--s4); max-width: 52rem; }
 .rezeptliste { display: grid; gap: var(--s5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr)); margin: 0; padding: 0; list-style: none; }
 .rezeptliste > li { display: flex; }
 .rezeptliste .rezeptkarte { flex: 1; }
@@ -225,6 +226,10 @@ main { flex: 1; min-width: 0; }
 .merk--tipp .icon { color: var(--gold-tief); }
 .merk--warnung { background: var(--nein-hauch); color: var(--tinte); }
 .merk--warnung .icon { color: var(--nein); }
+/* Was sich durch getauschte Zutaten an einem Schritt ändert (Gesundheitsprofil) */
+.merk--tausch { background: var(--info-hauch); color: var(--tinte); border: 1px solid var(--info); }
+.merk--tausch .icon { color: var(--info); }
+.merk p + p { margin-top: .4rem; }
 @media (max-width: 34rem) { .schritt { grid-template-columns: 2.4rem minmax(0, 1fr); gap: 0 var(--s3); padding: var(--s3); } .schritt-nr { width: 2.4rem; height: 2.4rem; font-size: 1.1rem; } }
 
 .zettel-liste { margin: 0; padding-left: 1.2rem; }
@@ -235,6 +240,9 @@ main { flex: 1; min-width: 0; }
 .naehr-wahl button::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--ziel); transform: translateY(-50%); }
 .allergen-liste { display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
 .rz-block { margin-top: var(--s6); }
+.rz-unsicher { margin: 0 0 var(--s2); }
+.rz-tausch-titel { margin: var(--s4) 0 var(--s2); font-family: var(--schrift); font-size: 1rem; font-weight: 700; letter-spacing: 0; }
+.rz-energie { margin: var(--s3) 0 0; }
 .rz-block > h2 { display: flex; align-items: center; gap: .6rem; }
 .rz-block > h2 .icon { color: var(--gold-tief); width: 1.5rem; height: 1.5rem; }
 .rz-zwei { display: grid; gap: var(--s5); }

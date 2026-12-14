@@ -88,6 +88,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Der Teig wird weicher: 30 Minuten länger kühlen und die ausgestochenen Bleche vor dem Backen kalt stellen.' },
     zuckerarm: { ok: true, hinweis: 'Puderzucker im Teig und zum Bestäuben durch fein gemahlenes Erythrit ersetzen und einen Fruchtaufstrich ohne Zuckerzusatz nehmen. Der Aufstrich wird nicht so fest wie Gelee: erst am Tag des Servierens füllen.' },
     eifrei: { ok: true, hinweis: 'Das Eigelb durch einen Esslöffel kalte Milch ersetzen. Der Teig wird noch zarter, lässt sich aber genauso dünn ausrollen.' },
+    nussmehl: { ok: false, hinweis: 'So dünn ausgerollt und mit Loch ausgestochen hält ein Teig aus gemahlenen Mandeln nicht. Die Deckel laufen breit, bräunen zu schnell und zerbrechen beim Zusammensetzen.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl wird der Teig brüchiger und das Gebäck kerniger und dunkler. Knete einen Esslöffel kaltes Wasser ein, lass ihn länger kühlen und rolle ihn lieber 4 mm dick aus.' },
+    natursuess: { ok: true, hinweis: 'Der dünne Teig bräunt mit Kokosblütenzucker noch schneller, backe die Plätzchen deshalb 15 Grad kühler und bleib am Ofen. Die bestäubten Deckel werden braun statt weiß, das Gelee leuchtet trotzdem.' },
+    olivenoel: { ok: false, hinweis: 'Spitzbuben brauchen einen kalten, festen Mürbeteig, der sich dünn ausrollen und sauber ausstechen lässt. Mit Olivenöl wird er weich und ölig, und die Wellenränder verlaufen.' },
   },
   tags: ['klassiker', 'ausstecher', 'verschenken', 'festlich'],
 };

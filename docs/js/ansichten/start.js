@@ -6,18 +6,27 @@ import { bildTag, bildFarbe } from '../kern/eigene.js';
 import { BILDER } from '../daten/bildnachweise.js';
 import { KATEGORIEN, LAENDER, SCHWIERIGKEIT } from '../daten/begriffe.js';
 import { kennzahlen, glaetten, passtZuSuche } from '../rechnen/kennzahlen.js';
-import { bewerten, STUFEN } from '../rechnen/eignung.js';
+import { bewerten, marken, widersprueche } from '../rechnen/eignung.js';
 import { dauer, zahl } from '../rechnen/mengen.js';
 
 // Die Filter bleiben erhalten, solange die App offen ist – wer aus einem Rezept zurückkommt, findet seine Auswahl wieder.
-const filter = { text: '', kategorie: '', land: '', art: '', sortierung: 'empfohlen', favoriten: false, passend: false, eigene: false };
+const filter = { text: '', kategorie: '', land: '', art: '', sortierung: 'empfohlen', favoriten: false, eignung: '', eigene: false };
+
+// Filter nach dem Gesundheitsprofil (nur sichtbar, wenn dort etwas eingeschaltet ist). „passend“ ist derselbe Schalter wie
+// „Auf der Startseite nur Passendes zeigen“ im Profil; die beiden feineren Stufen gelten, solange die App offen ist.
+const EIGNUNG = {
+  '': ['Profil: alles zeigen', () => true],
+  passend: ['Profil: nur Passendes', (u) => u.stufe !== 'nein'],
+  geeignet: ['Profil: von Haus aus', (u) => u.ursprung === 'geeignet'],
+  anpassen: ['Profil: mit Anpassung', (u) => u.ursprung === 'anpassen'],
+};
 
 // Wegweiser am Ende der Startseite: Adresse, Stimmungsbild, Titel, ein Satz dazu.
 const WEGE = [
   ['#/plan', 'stimmung-backen', 'Backtag planen', 'Mehrere Sorten, ein Zeitplan: Bleche, Reihenfolge im Ofen und Uhrzeiten.'],
   ['#/einkauf', 'stimmung-zutaten', 'Einkaufen mit Liste', 'Alle Zutaten zusammengezählt, mit Richtpreisen und Märkten in der Nähe.'],
   ['#/ofen', 'stimmung-blech', 'Wecker und Ofen', 'Backwecker, die bimmeln, und eine Kamera, die auf die Bräunung achtet.'],
-  ['#/profil', 'stimmung-gewuerze', 'Backen, das dir bekommt', 'Allergien, Diabetes, vegan: Rezepte nach deinem Profil, mit Tauschvorschlägen.'],
+  ['#/profil', 'stimmung-gewuerze', 'Backen, das dir bekommt', 'Allergien, Diabetes, Keto oder vegan: Rezepte nach deinem Profil, mit Tauschvorschlägen.'],
   ['#/familie', 'stimmung-teller', 'Für die Familie backen', 'Wünsche per Link sammeln und in den Backplan übernehmen.'],
   ['#/tagebuch', 'stimmung-dose', 'Backtagebuch', 'Festhalten, was aus dem Ofen kam – mit Sternen, Notizen und Orden.'],
 ];
@@ -72,13 +81,12 @@ const stufe = (n) => html`<span class="stufe" aria-hidden="true">${[1, 2, 3].map
 
 function karte(r, k, favoriten, profil) {
   const land = LAENDER[r.land];
-  const urteil = profil.aktiv.length ? bewerten(r, profil) : null;
-  const s = urteil ? STUFEN[urteil.stufe] : null;
+  const zeichen = profil.aktiv.length ? marken(bewerten(r, profil)) : [];
   const fav = favoriten.includes(r.id);
   return html`<li><article class="rezeptkarte">
     <div class="rezeptkarte-bild bildflaeche"${bildFarbe(r.id)}>${icon('plaetzchen')}${bildTag(r.id)}</div>
     <div class="rezeptkarte-oben">
-      ${s ? html`<span class="marke marke--bild marke--${s.marke}">${icon(s.icon)} ${s.name}</span>` : html`<span></span>`}
+      <span class="rezeptkarte-marken">${zeichen.map((m) => html`<span class="marke marke--bild marke--${m.marke}">${icon(m.icon)} ${m.vor ? html`<span class="nur-vorlesen">${m.vor}</span>` : ''}${m.name}</span>`)}</span>
       <button type="button" class="herz" data-herz="${r.id}" aria-pressed="${fav}" aria-label="${r.name} als Lieblingsrezept merken">${icon('herz')}</button>
     </div>
     <div class="rezeptkarte-inhalt">
@@ -105,7 +113,7 @@ function auswahl() {
     if (filter.art && !ARTEN[filter.art][1](r, k)) return false;
     if (filter.favoriten && !favoriten.includes(r.id)) return false;
     if (filter.eigene && !r.eigen) return false;
-    if (filter.passend && profil.aktiv.length && ['nein'].includes(bewerten(r, profil).stufe)) return false;
+    if (filter.eignung && profil.aktiv.length && !EIGNUNG[filter.eignung][1](bewerten(r, profil))) return false;
     if (worte.length && !passtZuSuche(k.suchtext + ' ' + LAENDER[r.land].name + ' ' + KATEGORIEN[r.kategorie].lang, worte)) return false;
     return true;
   });
@@ -115,9 +123,9 @@ function auswahl() {
   return { liste, favoriten, profil };
 }
 
-const aktiveFilter = () => !!(filter.text || filter.kategorie || filter.land || filter.art || filter.favoriten || filter.passend || filter.eigene);
+const aktiveFilter = () => !!(filter.text || filter.kategorie || filter.land || filter.art || filter.favoriten || filter.eignung || filter.eigene);
 
-export async function zeigen(ort) {
+export async function zeigen(ort, { frage = {} } = {}) {
   // Länder für die Auswahl: Deutschland, Österreich und die Schweiz vorn, der Rest nach dem Alphabet
   const VORN = ['DE', 'AT', 'CH'];
   const laender = [...new Set(REZEPTE.map((r) => r.land))].sort((a, b) => (VORN.indexOf(a) + 1 || 9) - (VORN.indexOf(b) + 1 || 9) || LAENDER[a].name.localeCompare(LAENDER[b].name, 'de'));
@@ -125,7 +133,15 @@ export async function zeigen(ort) {
   const hatEigene = REZEPTE.length > EINGEBAUT;
   if (!hatEigene) filter.eigene = false;
   const profilAn = lesen('profil.aktiv').length > 0;
-  filter.passend = profilAn && !!lesen('profil.nurPassende');   // derselbe Schalter wie in „Mein Profil“
+  // Aus dem Gesundheitsprofil führt „Auf der Startseite zeigen“ mit ?profil=geeignet|anpassen|passend direkt in die gefilterte Liste.
+  const wunsch = profilAn && frage.profil && Object.hasOwn(EIGNUNG, frage.profil) ? frage.profil : '';
+  if (wunsch) {
+    filter.eignung = wunsch;
+    if (!lesen('profil.nurPassende')) setzen('profil.nurPassende', true);
+    // Der Wunsch gilt einmal: Wer danach den Filter ändert und neu lädt, soll nicht wieder hier landen.
+    history.replaceState(history.state, '', `${location.pathname}${location.search}#/`);
+  } else if (!profilAn || !lesen('profil.nurPassende')) filter.eignung = '';
+  else if (!filter.eignung) filter.eignung = 'passend';
   ort.innerHTML = html`
   <section class="buehne" aria-labelledby="start-titel">
     <div class="huelle buehne-innen">
@@ -161,9 +177,10 @@ export async function zeigen(ort) {
         <select class="auswahl" data-wahl="sortierung" aria-label="Sortierung">${Object.entries(SORTIERUNG).map(([id, s]) => html`<option value="${id}"${filter.sortierung === id ? roh_sel : ''}>${id === 'empfohlen' ? 'Sortierung: empfohlen' : s[0]}</option>`)}</select>
         <button type="button" class="chip" data-schalter="favoriten" aria-pressed="${filter.favoriten}">${icon('herz')} Lieblinge</button>
         ${hatEigene ? html`<button type="button" class="chip" data-schalter="eigene" aria-pressed="${filter.eigene}">${icon('notiz')} Meine Rezepte</button>` : ''}
-        ${profilAn ? html`<button type="button" class="chip" data-schalter="passend" aria-pressed="${filter.passend}">${icon('herzpuls')} Passt zu meinem Profil</button>` : ''}
+        ${profilAn ? html`<select class="auswahl" data-wahl="eignung" aria-label="Gesundheitsprofil">${Object.entries(EIGNUNG).map(([id, e]) => html`<option value="${id}"${filter.eignung === id ? roh_sel : ''}>${e[0]}</option>`)}</select>` : ''}
       </div>
     </div>
+    <div id="konflikt"></div>
     <p class="treffer" id="treffer" role="status"></p>
     <ul class="rezeptliste" id="liste" role="list"></ul>
     <div id="nichts" hidden></div>
@@ -184,16 +201,22 @@ export async function zeigen(ort) {
     </ul>
   </section>`;
 
-  const liste = $('#liste', ort), treffer = $('#treffer', ort), nichts = $('#nichts', ort);
+  const liste = $('#liste', ort), treffer = $('#treffer', ort), nichts = $('#nichts', ort), konflikt = $('#konflikt', ort);
   let erstes = true;
   function zeichnen() {
     const a = auswahl();
     liste.innerHTML = html`${a.liste.map(({ r, k }) => karte(r, k, a.favoriten, a.profil))}`;
     const n = a.liste.length;
     treffer.textContent = n === REZEPTE.length ? `${n} Rezepte` : n === 1 ? `1 Rezept von ${REZEPTE.length}` : `${n} Rezepte von ${REZEPTE.length}`;
+    // Widerspricht sich die Auswahl im Gesundheitsprofil, stünde sonst an jedem Rezept unerklärt „passt nicht“.
+    const hart = a.profil.aktiv.length ? widersprueche(a.profil).find((k) => k.art === 'leer' || k.art === 'widerspruch') : null;
+    konflikt.innerHTML = hart ? html`<div class="hinweis hinweis--nein st-konflikt">${icon('warnung')}<div><p><strong>${hart.titel}.</strong> ${hart.text}</p>
+      <p><a class="knopf knopf--klein" href="#/profil">${icon('herzpuls')} Zum Gesundheitsprofil</a></p></div></div>` : '';
     nichts.hidden = n > 0;
     nichts.innerHTML = n ? '' : html`<div class="leer">${icon('lupe')}<h3>Dazu gibt es noch kein Rezept</h3>
-      <p>${filter.favoriten && !a.favoriten.length ? 'Du hast noch keine Lieblingsrezepte. Tippe bei einem Rezept auf das Herz.' : 'Versuch es mit einem anderen Begriff oder nimm einen Filter heraus.'}</p>
+      <p>${filter.favoriten && !a.favoriten.length ? 'Du hast noch keine Lieblingsrezepte. Tippe bei einem Rezept auf das Herz.'
+    : filter.eignung && a.profil.aktiv.length ? html`Zu deinem Gesundheitsprofil gibt es in dieser Auswahl kein Rezept, das ${{ passend: 'passt', geeignet: 'von Haus aus passt', anpassen: 'sich anpassen lässt' }[filter.eignung]}. Stell den Filter „Profil“ um oder sieh im <a href="#/profil">Gesundheitsprofil</a> nach, was dort eingeschaltet ist.`
+      : 'Versuch es mit einem anderen Begriff oder nimm einen Filter heraus.'}</p>
       <button type="button" class="knopf knopf--haupt" data-zurueck>Alle Rezepte zeigen</button></div>`;
     if (!erstes) ansagen(treffer.textContent);
     erstes = false;
@@ -203,16 +226,16 @@ export async function zeigen(ort) {
   const chipsSetzen = () => { for (const b of ort.querySelectorAll('[data-kat]')) b.setAttribute('aria-pressed', String(b.dataset.kat === filter.kategorie)); };
   const ab = [
     an(ort, 'click', '[data-kat]', (e, b) => { filter.kategorie = b.dataset.kat; chipsSetzen(); zeichnen(); }),
-    an(ort, 'click', '[data-schalter]', (e, b) => {
-      const f = b.dataset.schalter; filter[f] = !filter[f]; b.setAttribute('aria-pressed', String(filter[f]));
-      if (f === 'passend') setzen('profil.nurPassende', filter.passend);
-      zeichnen();
+    an(ort, 'click', '[data-schalter]', (e, b) => { const f = b.dataset.schalter; filter[f] = !filter[f]; b.setAttribute('aria-pressed', String(filter[f])); zeichnen(); }),
+    an(ort, 'change', '[data-wahl]', (e, s) => {
+      filter[s.dataset.wahl] = s.value;
+      // Der Profil-Filter gehört zum Schalter „nur Passendes zeigen“ im Gesundheitsprofil; das Abo auf „profil“ zeichnet dann neu.
+      if (s.dataset.wahl === 'eignung') setzen('profil.nurPassende', !!s.value); else zeichnen();
     }),
-    an(ort, 'change', '[data-wahl]', (e, s) => { filter[s.dataset.wahl] = s.value; zeichnen(); }),
     an(ort, 'input', '#such', entprellen((e, i) => { filter.text = i.value; zeichnen(); }, 160)),
     an(ort, 'submit', '[data-suche]', (e) => { e.preventDefault(); filter.text = $('#such', ort).value; zeichnen(); $('#liste-titel', ort).scrollIntoView({ block: 'start' }); }),
     an(ort, 'click', '[data-zurueck]', () => {
-      Object.assign(filter, { text: '', kategorie: '', land: '', art: '', favoriten: false, passend: false, eigene: false });
+      Object.assign(filter, { text: '', kategorie: '', land: '', art: '', favoriten: false, eignung: '', eigene: false });
       if (lesen('profil.nurPassende')) setzen('profil.nurPassende', false);
       $('#such', ort).value = ''; for (const s of ort.querySelectorAll('[data-wahl]')) s.value = filter[s.dataset.wahl];
       for (const b of ort.querySelectorAll('[data-schalter]')) b.setAttribute('aria-pressed', 'false');
@@ -228,7 +251,8 @@ export async function zeigen(ort) {
     abonnieren('profil', zeichnen),
     abonnieren('eigene.rezepte', zeichnen),
   ];
-  return { titel: 'Krümelwerk', aufraeumen: () => ab.forEach((f) => f()), aktiveFilter };
+  // Wer mit einem Profil-Wunsch kommt, will die Liste sehen, nicht die Bühne: Der Router scrollt dorthin und setzt den Fokus.
+  return { titel: 'Krümelwerk', aufraeumen: () => ab.forEach((f) => f()), aktiveFilter, zu: wunsch ? $('#liste-titel', ort) : null };
 }
 
 const roh_sel = html` selected`;

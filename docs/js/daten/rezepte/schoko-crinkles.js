@@ -82,6 +82,9 @@ export default {
     milchfrei: { ok: true, hinweis: 'Der Teig ist mit Öl schon ohne Butter. Nimm eine Zartbitterschokolade ohne Milchbestandteile – das Etikett verrät es.' },
     zuckerarm: { ok: true, hinweis: 'Erythrit im Teig und fein gemahlen zum Wälzen. Die Risse fallen etwas schwächer aus, und die Schokolade bringt weiter Zucker mit.' },
     eifrei: { ok: false, hinweis: 'Die Eier lassen den Teig aufgehen und reißen. Ohne sie bleiben die Crinkles flach und glatt.' },
+    nussmehl: { ok: true, hinweis: 'Mit gemahlenen Mandeln werden die Crinkles saftiger und flacher. Kühle den Teig am besten über Nacht, setze die Kugeln mit mehr Abstand und lass sie ganz auf dem Blech auskühlen, warm zerbrechen sie leicht.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl gelingen die Crinkles gut, der Kakao verdeckt die dunklere Farbe. Sie gehen etwas weniger auf und werden kerniger; lass den Teig über Nacht ruhen, dann quillt die Kleie.' },
+    natursuess: { ok: false, hinweis: 'Ihr Reiz ist der schneeweiße Mantel, der beim Backen aufreißt. Kokosblütenzucker wird braun, zieht Feuchtigkeit und verschwindet auf dem dunklen Teig, und die Eimasse wird beim Aufschlagen weniger luftig.' },
   },
   tags: ['kinderleicht', 'ohne-ausstecher', 'verschenken'],
 };

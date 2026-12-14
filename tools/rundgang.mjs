@@ -16,6 +16,9 @@
 //   node tools/rundgang.mjs --bericht C:/pfad/datei.json alle Befunde als JSON
 //   node tools/rundgang.mjs --ziel 44                    zusätzlich: bedienbare Elemente unter 44 × 44 Pixel melden
 //   node tools/rundgang.mjs --ohne-axe                   ohne Barriere-Prüfung (schneller)
+//   node tools/rundgang.mjs --profil keto,lowfat,vegan   mit diesem Gesundheitsprofil statt „laktose, diabetes“ (Kennungen aus
+//                                                        daten/profile.js) – so kommen Widerspruchs-Kasten, Marken „mit Anpassung“
+//                                                        und „unsicher“ und die angepassten Schritte in die Prüfung
 //   node tools/rundgang.mjs --basis https://…/kruemelwerk/  die veröffentlichte App prüfen statt der Dateien aus docs/
 //   node tools/rundgang.mjs --name a --port 9390         eigene Kennung und eigener Port, wenn mehrere Rundgänge gleichzeitig laufen
 //
@@ -32,7 +35,9 @@ const AXE_DATEI = path.join(HIER, 'vendor', 'axe.min.js');
 const { EIGENES_REZEPT, EIGENE_ZUTATEN } = await import('./beispiel-eigenes.mjs');
 
 const ROUTEN = [
-  '#/', '#/rezept/zimtsterne', '#/rezept/zimtsterne?stueck=250', '#/rezept/cantuccini', '#/rezept/zimtsterne/backen',
+  '#/', '#/?profil=anpassen',                                                              // Startseite, auch mit dem Filter „Profil: mit Anpassung“
+  '#/rezept/zimtsterne', '#/rezept/zimtsterne?stueck=250', '#/rezept/cantuccini', '#/rezept/zimtsterne/backen',
+  '#/rezept/vanillekipferl', '#/rezept/vanillekipferl/backen',                             // ein Rezept mit Freigaben für jede Anpassung
   '#/rezept/chokladbollar', '#/rezept/chokladbollar/backen',                               // ein Rezept ohne Backen
   '#/rezept/baerentatzen',                                                                 // ein Rezept mit KI-Bild statt Foto
   '#/rezept/mein-omas-nusskipferl', '#/rezept/mein-omas-nusskipferl/backen',               // ein eigenes Rezept (siehe beispiel-eigenes.mjs)
@@ -55,15 +60,15 @@ const VARIANTEN = {
 };
 
 // Ein gefüllter Zustand, damit die Ansichten etwas zu zeigen haben (Backplan, Liste, Tagebuch, Profil).
-const zustand = (einstellungen = {}) => ({
+const zustand = (einstellungen = {}, profil = null) => ({
   v: 1,
   einstellungen: { thema: 'hell', vorspann: false, ...einstellungen },
-  profil: { aktiv: ['laktose', 'diabetes'], nurPassende: false, anpassen: true },
+  profil: { aktiv: profil || ['laktose', 'diabetes'], nurPassende: false, anpassen: true },
   favoriten: ['zimtsterne', 'vanillekipferl', EIGENES_REZEPT.id],
   plan: [{ id: 'p1', rezept: 'zimtsterne', stueck: 60 }, { id: 'p2', rezept: 'vanillekipferl', stueck: 100 }, { id: 'p3', rezept: 'cantuccini', stueck: 40 },
     { id: 'p4', rezept: EIGENES_REZEPT.id, stueck: 40 }, { id: 'p5', rezept: 'chokladbollar', stueck: 36 }],
   eigene: { rezepte: [EIGENES_REZEPT], zutaten: EIGENE_ZUTATEN, entwurf: null },
-  liste: { eigene: [{ id: 'e1', text: 'Backpapier', menge: '1 Rolle' }], abgehakt: { butter: true }, vorrat: {}, markt: 'aldi', laden: null },
+  liste: { eigene: [{ id: 'e1', text: 'Backpapier', menge: '1 Rolle' }], abgehakt: { butter: true, ei: true, 'eigen:e1': true }, vorrat: {}, markt: 'aldi', laden: null },   // Ei steht bei jedem Profil auf der Liste: So wird eine abgehakte Zeile immer mitgeprüft
   tagebuch: [
     { id: 't1', rezept: 'zimtsterne', stueck: 60, datum: '2026-12-06T15:00:00.000Z', notiz: 'Der Guss war etwas zu dünn – nächstes Mal 10 g mehr Puderzucker.', sterne: 4 },
     { id: 't2', rezept: 'vanillekipferl', stueck: 100, datum: '2026-12-12T10:00:00.000Z', notiz: '', sterne: 5 },
@@ -152,7 +157,7 @@ function schalter() {
   return o;
 }
 
-async function variantePruefen(name, v, { routen, axeQuelle, bilder, port, kennung, ziel, basis = '' }) {
+async function variantePruefen(name, v, { routen, axeQuelle, bilder, port, kennung, ziel, basis = '', profil = null }) {
   const befunde = [];
   const b = await launch({ name: `${kennung}-${name}`, port, width: v.b, height: v.h, mobile: !!v.mobil });
   const { page } = b;
@@ -161,7 +166,7 @@ async function variantePruefen(name, v, { routen, axeQuelle, bilder, port, kennu
     // selbst könnte ihr erstes Speichern ihn gleich wieder überschreiben.
     await page.goto(basis + 'vendor/QRCODE-LICENSE.txt');
     await page.waitFor("document.readyState === 'complete'", 30000);
-    await page.eval(`localStorage.setItem('kruemelwerk.v1', ${JSON.stringify(JSON.stringify(zustand(v.einstellungen)))})`);
+    await page.eval(`localStorage.setItem('kruemelwerk.v1', ${JSON.stringify(JSON.stringify(zustand(v.einstellungen, profil)))})`);
     let nr = 0;
     for (const route of routen) {
       const fehlerVorher = page.errors.length, fehltVorher = page.missing.length;
@@ -231,8 +236,10 @@ async function main() {
   // --basis https://…/kruemelwerk/ prüft die veröffentlichte App statt der Dateien aus docs/
   const basis = o.basis ? String(o.basis).replace(/\/?$/, '/') : '';
   if (basis) console.log(`Geprüft wird ${basis}`);
+  const profil = o.profil ? String(o.profil).split(',').map((x) => x.trim()).filter(Boolean) : null;
+  if (profil) console.log(`Gesundheitsprofil: ${profil.join(', ')}`);
   let port = Number(o.port) || 9380;
-  for (const name of varianten) alle.push(...await variantePruefen(name, VARIANTEN[name], { routen, axeQuelle, bilder: o.bilder, port: port++, kennung: o.name || 'rundgang', ziel: Number(o.ziel) || 0, basis }));
+  for (const name of varianten) alle.push(...await variantePruefen(name, VARIANTEN[name], { routen, axeQuelle, bilder: o.bilder, port: port++, kennung: o.name || 'rundgang', ziel: Number(o.ziel) || 0, basis, profil }));
   clearTimeout(notbremse);
   const mit = alle.filter((b) => b.probleme.length);
   if (o.bericht) { fs.mkdirSync(path.dirname(path.resolve(o.bericht)), { recursive: true }); fs.writeFileSync(o.bericht, JSON.stringify(alle, null, 1)); }

@@ -86,6 +86,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Den Teig 30 Minuten länger kühlen, damit die Zacken scharf bleiben.' },
     zuckerarm: { ok: true, hinweis: 'Zucker im Teig und Puderzucker zum Bestäuben durch fein gemahlenes Erythrit ersetzen und als Füllung einen Fruchtaufstrich ohne Zuckerzusatz nehmen. Er wird nicht so fest wie Gelee: erst am Tag des Servierens stapeln.' },
     eifrei: { ok: true, hinweis: 'Das Ei durch 3 Esslöffel kalte Milch ersetzen. Der Teig wird etwas mürber und bricht leichter, die Sterne also vorsichtig mit der Palette heben.' },
+    nussmehl: { ok: false, hinweis: 'Dünn ausgerollte Sterne mit feinen Zacken, die dazu noch gestapelt werden, hält ein Teig aus gemahlenen Mandeln nicht. Sie laufen breit, bräunen schnell und brechen.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl wird der Teig brüchiger und das Gebäck dunkler. Knete einen Esslöffel kaltes Wasser ein, lass ihn länger kühlen und rolle ihn eher 4 mm dick aus, damit die kleinen Zacken halten.' },
+    natursuess: { ok: true, hinweis: 'Der dünne Teig bräunt mit Kokosblütenzucker noch schneller, backe die Sterne deshalb 15 Grad kühler und bleib dabei. Der Zucker zum Bestäuben wird braun statt weiß, das rote Gelee leuchtet trotzdem.' },
+    olivenoel: { ok: false, hinweis: 'Die feinen Sterne brauchen einen kalten, festen Mürbeteig. Mit Olivenöl wird er weich und ölig, lässt sich nicht dünn ausrollen, und die Zacken verlaufen.' },
   },
   tags: ['klassiker', 'ausstecher', 'festlich', 'verschenken'],
 };

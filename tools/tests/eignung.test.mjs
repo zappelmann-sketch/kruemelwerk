@@ -58,7 +58,7 @@ describe('Profil-Daten', () => {
 
 describe('bewerten: Grundregeln', () => {
   test('ohne Profil (oder ohne Rezept) immer „passt“ ohne Tausch und Hinweise', () => {
-    for (const r of REZEPTE) assert.deepEqual(bewerten(r, p([])), { stufe: 'ok', tausch: {}, vorschlag: {}, hinweise: [], grund: '' });
+    for (const r of REZEPTE) assert.deepEqual(bewerten(r, p([])), { stufe: 'ok', ursprung: 'geeignet', unsicher: false, tausch: {}, vorschlag: {}, hinweise: [], grund: '' });
     assert.equal(bewerten(REZEPT.zimtsterne, undefined).stufe, 'ok');
     assert.equal(bewerten(null, p('glutenfrei')).stufe, 'ok');
     assert.equal(bewerten(REZEPT.zimtsterne, p(['gibt-es-nicht'])).stufe, 'ok');

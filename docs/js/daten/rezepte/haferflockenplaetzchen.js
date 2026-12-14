@@ -77,6 +77,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Die Flocken lassen sich darin genauso rösten, das Butteraroma fehlt aber etwas.' },
     zuckerarm: { ok: true, hinweis: 'Das Rezept ist schon zuckerärmer als üblich. Den braunen Zucker kannst du durch Erythrit ersetzen; die Taler bräunen dann weniger und werden eher mürbe als knusprig.' },
     eifrei: { ok: false, hinweis: 'Das Ei hält die Haferflocken zusammen. Ohne Ei zerfallen die Taler beim Abheben vom Blech.' },
+    nussmehl: { ok: true, hinweis: 'Mit gemahlenen Mandeln statt Dinkelmehl halten die Taler etwas weniger zusammen. Lass den Teig 15 Minuten quellen und die Plätzchen ganz auf dem Blech fest werden.' },
+    vollkorn: { ok: true, hinweis: 'Hier merkst du Dinkelvollkornmehl kaum, die Taler werden nur eine Spur kerniger. Lass den Teig ein paar Minuten länger quellen, dann hält er gut zusammen.' },
+    natursuess: { ok: true, hinweis: 'Kokosblütenzucker passt gut zu den gerösteten Flocken. Die Taler bräunen früher; nimm sie heraus, sobald die Ränder goldbraun sind, sonst werden sie bitter.' },
+    olivenoel: { ok: true, hinweis: 'Röste die Haferflocken genauso in mildem Olivenöl, sie werden nussig, nur weniger buttrig. Die Taler bleiben eine Spur weicher; lass sie ganz auf dem Blech fest werden.' },
   },
   tags: ['ohne-ausstecher', 'kinderleicht', 'schnell'],
 };

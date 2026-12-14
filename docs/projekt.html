@@ -130,7 +130,7 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
 <header class="kopf"><div class="innen">
   <p class="ober">Ship It Adventure · Advent 2026 · Aufgabe 3 „Web-App: Kochen &amp; Backen“</p>
   <h1>Krümelwerk <em>Die Plätzchen-Werkstatt</em></h1>
-  <p class="lead">101 Weihnachtsplätzchen aus 31 Ländern – aufs Gramm genau umgerechnet für 20, 100 oder 1000 Stück – und eine Eingabemaske für deine eigenen Rezepte. Mit Einkaufsliste und Preisen, Backplan, Backwecker, Ofenkamera, Gesundheitsprofilen und Krümel, der Schritt für Schritt durchs Rezept führt. Läuft im Browser am Rechner und am Handy, ohne Installation und ohne Konto.</p>
+  <p class="lead">101 Weihnachtsplätzchen aus 31 Ländern – aufs Gramm genau umgerechnet für 20, 100 oder 1000 Stück – und eine Eingabemaske für deine eigenen Rezepte. Mit Einkaufsliste und Preisen, Backplan, Backwecker, Ofenkamera, Gesundheitsprofilen samt zehn Ernährungsweisen und Krümel, der Schritt für Schritt durchs Rezept führt. Läuft im Browser am Rechner und am Handy, ohne Installation und ohne Konto.</p>
   <div class="knoepfe">
     <a class="knopf knopf--gold" href="index.html">App öffnen</a>
     <a class="knopf knopf--rand" href="nachweis/protokoll.html">KI-Nachweis</a>
@@ -168,7 +168,7 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
       <h3>Womit gebaut wurde</h3>
       <ul>
         <li>Claude Code in VS Code, Modell Claude Fable 5.2 als Leitung</li>
-        <li><span data-z="agenten">36</span> Agenten mit Claude Sonnet 5.5 und Claude Opus 5.5, nie mehr als vier gleichzeitig</li>
+        <li><span data-z="agenten">40</span> Agenten mit Claude Sonnet 5.5 und Claude Opus 5.5, nie mehr als vier gleichzeitig</li>
         <li>ChatGPT (OpenAI, Desktop-App mit Codex) für 19 Rezeptbilder, in der App als „KI-Bild“ gekennzeichnet</li>
         <li>reines HTML, CSS und JavaScript – kein Framework, kein Build-Schritt</li>
         <li>Node.js und Microsoft Edge im kopflosen Betrieb für Tests, axe-core für die Barriere-Prüfung</li>
@@ -178,7 +178,7 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
     <div class="karte">
       <span class="schild">Freiwillig · Vorgehen</span>
       <h3>In drei Sätzen</h3>
-      <p>Ein eingesprochener Prompt hat die Richtung vorgegeben, ein zweiter hat eigene Rezepte und 101 Sorten gebracht. Die KI hat recherchiert, ein Handbuch und den Rechenkern geschrieben, Rezepte und Ansichten mit Agenten gebaut und alles in einem Code-Review und im kopflosen Browser geprüft. Den eigenen Verbrauch hat sie dabei selbst gemessen und sich für das nächste Zeitfenster selbst geweckt. <a href="#entstehung">Mehr dazu</a></p>
+      <p>Ein eingesprochener Prompt hat die Richtung vorgegeben, ein zweiter hat eigene Rezepte und 101 Sorten gebracht, ein dritter die zehn Ernährungsweisen. Die KI hat recherchiert, ein Handbuch und den Rechenkern geschrieben, Rezepte und Ansichten mit Agenten gebaut und alles in einem Code-Review und im kopflosen Browser geprüft. Den eigenen Verbrauch hat sie dabei selbst gemessen und sich für das nächste Zeitfenster selbst geweckt. <a href="#entstehung">Mehr dazu</a></p>
     </div>
   </div>
 </div></section>
@@ -190,8 +190,8 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
   <ul class="zahlen">
     <li><b>101</b>Rezepte mit Bild</li>
     <li><b>31</b>Länder</li>
-    <li><b>122</b>Zutaten mit Nährwerten</li>
-    <li><b>17</b>Gesundheitsprofile</li>
+    <li><b>124</b>Zutaten mit Nährwerten</li>
+    <li><b>25</b>Gesundheitsprofile, zehn davon Ernährungsweisen</li>
     <li><b>8</b>Handelsketten mit Richtpreisen</li>
     <li><b>16</b>Orden, zwei davon geheim</li>
   </ul>
@@ -251,8 +251,20 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
       <div class="text"><h3>Ofenkamera</h3><p>Handy vor die Ofenscheibe stellen: Die App misst die Bräunung im Kamerabild und meldet sich, wenn die Plätzchen so weit sind. Das Bild bleibt auf dem Gerät.</p><p class="mehr"><a href="index.html#/ofen/kamera">Kamera ausprobieren</a></p></div>
     </article>
     <article class="bildkarte">
-      <figure><img src="bilder/projekt/profil.webp" width="1280" height="800" loading="lazy" alt="Gesundheitsprofil mit Schaltern für Allergien und Ernährungsweisen und einer Übersicht, wie viele Rezepte dazu passen."></figure>
-      <div class="text"><h3>Backen, das dir bekommt</h3><p>Diabetes, Zöliakie, Laktose, Nüsse, vegan und mehr: Die App zeigt je Rezept, was passt, was mit einem Tausch passt und warum. Nährwerte je Stück, Broteinheiten, Allergene nach LMIV – als Information, nicht als ärztlicher Rat.</p><p class="mehr"><a href="index.html#/profil">Zum Profil</a></p></div>
+      <figure><img src="bilder/projekt/profil.webp" width="1280" height="800" loading="lazy" alt="Gesundheitsprofil mit Schaltern für Allergien und einer Übersicht, wie viele der 101 Rezepte passen, erst mit Anpassung passen oder nicht passen."></figure>
+      <div class="text"><h3>Backen, das dir bekommt</h3><p>Diabetes, Zöliakie, Laktose, Nüsse und mehr: 25 Profile, frei kombinierbar. Die App zeigt je Rezept, was von Haus aus passt, was erst mit Anpassung passt und warum. Nährwerte je Stück, Broteinheiten, Allergene nach LMIV – als Information, nicht als ärztlicher Rat.</p><p class="mehr"><a href="index.html#/profil">Zum Profil</a></p></div>
+    </article>
+    <article class="bildkarte">
+      <figure><img src="bilder/projekt/weisen.webp" width="1280" height="800" loading="lazy" alt="Abschnitt Ernährungsweisen im Gesundheitsprofil: Karten für Keto, Low Carb, Low Fat, High Protein, vegetarisch und vegan; bei Keto ist das Kriterium mit seiner Grundlage aufgeklappt."></figure>
+      <div class="text"><h3>Zehn Ernährungsweisen</h3><p>Keto, Low Carb, Low Fat, High Protein, vegetarisch, vegan, Paleo, mediterran, Low GI und vollwertig – einzeln oder kombiniert. Jede hat ein festes Kriterium mit Grundlage zum Aufklappen, und jedes Rezept wird aus seinen Zutaten und Nährwerten eingeordnet. Wo ein Wert nur geschätzt ist, steht „Einordnung unsicher“.</p><p class="mehr"><a href="index.html#/profil">Ernährungsweisen ansehen</a></p></div>
+    </article>
+    <article class="bildkarte">
+      <figure><img src="bilder/projekt/anpassung.webp" width="1280" height="800" loading="lazy" alt="Rezept Vanillekipferl für das Profil Keto: Gemahlene Mandeln statt Mehl und Erythrit statt Puderzucker sind als „getauscht“ markiert; die Schritte nennen die neuen Mengen und einen Hinweis zum Backen."></figure>
+      <div class="text"><h3>Tauschen statt verzichten</h3><p>Passt ein Rezept nicht, schlägt die App Ersatzzutaten vor – mit Mengen, neu gerechneten Nährwerten und angepassten Schritten bis hin zur Backtemperatur. Getauscht wird nur, wo das einzelne Rezept es backtechnisch verträgt; sonst sagt die App offen „passt nicht“.</p><p class="mehr"><a href="index.html#/rezept/vanillekipferl">Beispiel: Vanillekipferl</a></p></div>
+    </article>
+    <article class="bildkarte">
+      <figure><img src="bilder/projekt/widerspruch.webp" width="1280" height="800" loading="lazy" alt="Gesundheitsprofil mit Keto, Low Fat und vegan zugleich: Ein Kasten meldet „Deine Auswahl widerspricht sich“, erklärt den Widerspruch zwischen Keto und Low Fat und bietet an, eines davon auszuschalten."></figure>
+      <div class="text"><h3>Widersprüche erkennen</h3><p>Keto und Low Fat zugleich? Die App merkt, wenn sich eine Auswahl ausschließt oder kein Rezept übrig lässt, nennt den Grund und bietet an, eines davon auszuschalten. Alles andere lässt sich frei kombinieren – auch mit Allergien und Unverträglichkeiten.</p><p class="mehr"><a href="index.html#/profil">Selbst ausprobieren</a></p></div>
     </article>
     <article class="bildkarte">
       <figure><img src="bilder/projekt/familie.webp" width="1280" height="800" loading="lazy" alt="Familien-Bestellservice: drei Schritte von der Theke über den Link bis zur Bestellung, darunter „Ich backe“ und „Ich möchte bestellen“."></figure>
@@ -306,9 +318,9 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
     <div class="karte">
       <h3>So wurde geprüft</h3>
       <ul class="haken">
-        <li><b>1.419 Tests</b> für den Rechenkern: Mengen, Nährwerte, Eignung, Einkauf, Kosten, Backplan, eigene Rezepte.</li>
+        <li><b>1.485 Tests</b> für den Rechenkern: Mengen, Nährwerte, Eignung, Ernährungsweisen, Einkauf, Kosten, Backplan, eigene Rezepte.</li>
         <li><b>Rezeptprüfer:</b> Felder, Platzhalter, Teigbilanz – 101 Rezepte ohne Fehler.</li>
-        <li><b>Rundgang:</b> 36 Adressen in sechs Varianten (Desktop, Handy, dunkel, Kontrast, Schrift 160 %, 320 Pixel) – 216 Seitenaufrufe ohne Befund, mit axe-core.</li>
+        <li><b>Rundgang:</b> 39 Adressen in sechs Varianten (Desktop, Handy, dunkel, Kontrast, Schrift 160 %, 320 Pixel) – 234 Seitenaufrufe ohne Befund, mit axe-core; dazu ein zweiter Durchgang mit eingeschalteten Ernährungsweisen.</li>
         <li><b>Tastaturprüfung:</b> 34 Prüfungen von Sprunglink bis Eingabemaske.</li>
         <li><b>Nicht automatisch prüfbar:</b> Kamera, Standort, Vorlesen, Ton und Sprachbefehle brauchen ein echtes Gerät.</li>
       </ul>
@@ -330,12 +342,12 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
   <h2>So ist es entstanden</h2>
   <p class="intro">Die App wurde mit Claude Code gebaut; 19 Rezeptbilder hat ChatGPT beigesteuert. Der Nutzer hat die Richtung eingesprochen und der KI das Feld überlassen; die Zahlen unten kommen direkt aus den Sitzungsprotokollen.</p>
   <ul class="zahlen">
-    <li><b data-z="prompts">9</b>Eingaben des Nutzers</li>
-    <li><b data-z="agenten">36</b>Agenten</li>
-    <li><b data-z="anfragen">3.128</b>Anfragen an die KI</li>
-    <li><b data-z="werkzeuge">4.359</b>Werkzeugaufrufe</li>
-    <li><b data-z="ausgabe">6,6 Mio.</b>Token geschrieben</li>
-    <li><b data-z="kosten">422 $</b>rechnerische Kosten</li>
+    <li><b data-z="prompts">11</b>Eingaben des Nutzers</li>
+    <li><b data-z="agenten">40</b>Agenten</li>
+    <li><b data-z="anfragen">3.407</b>Anfragen an die KI</li>
+    <li><b data-z="werkzeuge">4.688</b>Werkzeugaufrufe</li>
+    <li><b data-z="ausgabe">7,4 Mio.</b>Token geschrieben</li>
+    <li><b data-z="kosten">492 $</b>rechnerische Kosten</li>
   </ul>
   <ol class="schritte">
     <li><b>Ein Prompt</b>Am 13. Dezember um 19:16 Uhr spricht der Nutzer seinen Auftrag ein: eine professionelle Plätzchen-App mit Rechner, Einkaufsliste, Wecker, Gesundheitsfiltern, Maskottchen und Barrierefreiheit. Ein Nachtrag erlaubt Agenten, höchstens vier gleichzeitig.</li>
@@ -346,6 +358,7 @@ footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
     <li><b>Code-Review und Prüfung</b>Vier Agenten lesen den ganzen Code gegen und beheben mehrere Dutzend Fehler. Danach läuft jede Ansicht im kopflosen Edge durch sechs Varianten, bis es keinen Befund mehr gibt.</li>
     <li><b>Zweiter Auftrag</b>Am Tag danach wünscht sich der Nutzer eigene Rezepte und 101 statt 36 Sorten. Sechs Agenten schreiben 65 weitere Rezepte, zwei lesen gegen, zwei suchen Fotos. Für 19 Sorten findet sich kein freies Foto; gezeichnete Ersatzbilder lehnt der Nutzer ab, er will nur realistische Bilder. Claude schreibt daraufhin eine Auftragsdatei mit einem Bildprompt je Sorte, ChatGPT erzeugt die 19 Bilder; in der App tragen sie das Kennzeichen „KI-Bild“. Die Eingabemaske baut ein Agent nach einem Vertrag der Leitung. Ein Review findet 23 Schwachstellen – allen voran: Die App darf nie „passt“ sagen, wenn ihr Angaben fehlen. Sie sind behoben und mit Tests abgesichert.</li>
     <li><b>Nachbessern nach dem Test des Nutzers</b>Am Handy zeigt die Marktsuche nur „Der Kartendienst ist gerade überlastet“. Die Ursache: Die kostenlose Overpass-API war voll, und die App kannte keinen zweiten Weg. Jetzt springt eine Ersatzsuche ein, sobald Overpass ausfällt oder länger als 2,5 Sekunden braucht (Photon für die Märkte, Nominatim für die Öffnungszeiten), und der Standort wird zuerst genau über GPS bestimmt, sonst grob über WLAN und Funkzelle. Geprüft ist das in 17 Fällen mit nachgestelltem Standort und gezielt gestörten Diensten.</li>
+    <li><b>Dritter Auftrag</b>Am Abend des 14. Dezember kommt eine ausformulierte Anforderung: zehn Ernährungsweisen von Keto bis vollwertig, mit Mehrfachauswahl, Ersatzzutaten, neu gerechneten Nährwerten und der Erkennung widersprüchlicher Kombinationen. Die Leitung liest zuerst die vorhandene Regel-Engine und baut die Ernährungsweisen als weitere Profile hinein, statt etwas Zweites danebenzustellen. Vier Agenten beurteilen für jedes der 101 Rezepte, welcher Tausch backtechnisch gelingt: Von 698 geprüften Tauschen sind 419 freigegeben, alle anderen bietet die App nicht an. Jedes Kriterium steht mit seiner Grundlage in der App, und wo ein Wert nur geschätzt ist, steht „Einordnung unsicher“. 66 neue Tests sichern die Regeln ab.</li>
     <li><b>Haushalten</b>Der Nutzer hatte ein Budget je Fünf-Stunden-Fenster vorgegeben. Die KI hat ihren Verbrauch selbst gemessen, rechtzeitig pausiert und sich per Wecker für das nächste Fenster selbst geweckt.</li>
   </ol>
   <div class="tabelle" tabindex="0" role="region" aria-labelledby="kosten-titel">

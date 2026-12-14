@@ -4,6 +4,7 @@ import { html, roh, icon, an, $, melden, ansagen, fragen, stil } from '../kern/d
 import { lesen, setzen, abonnieren } from '../kern/speicher.js';
 import { REZEPT, REZEPTE } from '../daten/rezepte/index.js';
 import { temperatur, backzeitText, dauer, zahl } from '../rechnen/mengen.js';
+import { bewerten, ofenAnpassung, ofenZusatz } from '../rechnen/eignung.js';
 import { farbeFuerStufe, rgbZuHex } from '../rechnen/braeunung.js';
 import * as wecker from '../teile/wecker.js';
 
@@ -389,7 +390,10 @@ export async function zeigen(ort) {
   }
 
   // ───────── Demo-Ofen ─────────
-  const sollTemp = (r) => (e().ofen === 'umluft' ? (r.ofen.umluft ?? r.ofen.ober - 20) : r.ofen.ober);
+  // Sind fürs Gesundheitsprofil Zutaten getauscht, backt das Rezept kühler – der Demo-Ofen bekommt dieselbe Temperatur wie Rezept und Backmodus
+  const angepasst = (r, ofenart) => { const p = lesen('profil'); return p && (p.aktiv || []).length ? ofenAnpassung(r, bewerten(r, p).tausch, { ofen: ofenart, grad: e().grad }) : null; };
+  const tempText = (r, ofenart) => { const o = angepasst(r, ofenart); return (o && o.neu) || temperatur(r, { ofen: ofenart, grad: e().grad }); };
+  const sollTemp = (r) => (e().ofen === 'umluft' ? (r.ofen.umluft ?? r.ofen.ober - 20) : r.ofen.ober) - ((angepasst(r, e().ofen) || {}).grad || 0);
   function demoAuswahlZeichnen() {
     const plan = planRezepte().filter((r) => r.ofen);
     const rest = mitOfen.filter((r) => !plan.includes(r));
@@ -401,7 +405,7 @@ export async function zeigen(ort) {
     const r = REZEPT[demo.rezept];
     const x = e();
     const aktiv = demo.zustand !== 'aus';
-    $('[data-demo-soll]', ort).innerHTML = html`${icon('senden')}<span>Geht an den Ofen: <b>${temperatur(r, { ofen: aktiv ? demo.modus : x.ofen, grad: x.grad })}</b>, ${r.ofen.schiene || 'mittlere Schiene'}, Backzeit ${backzeitText(r)}</span>`;
+    $('[data-demo-soll]', ort).innerHTML = html`${icon('senden')}<span>Geht an den Ofen: <b>${tempText(r, aktiv ? demo.modus : x.ofen)}</b>${angepasst(r, aktiv ? demo.modus : x.ofen) ? ` (${ofenZusatz(angepasst(r, aktiv ? demo.modus : x.ofen))})` : ''}, ${r.ofen.schiene || 'mittlere Schiene'}, Backzeit ${backzeitText(r)}</span>`;
     const stufe = SCHRITTE.findIndex(([z]) => z === demo.zustand);
     $('[data-demo-schritte]', ort).innerHTML = html`${SCHRITTE.map(([z, ic, text], i) => html`<li class="of-schritt${i < stufe ? ' of-schritt--fertig' : ''}"${i === stufe ? roh(' aria-current="step"') : ''}>${icon(i < stufe ? 'haken' : ic)}<span>${text}${i < stufe ? html`<span class="nur-vorlesen"> – erledigt</span>` : ''}</span></li>`)}`;
     const heiss = demo.zustand === 'heiss' || demo.zustand === 'backt';
@@ -535,7 +539,7 @@ export async function zeigen(ort) {
     if (!r || !r.ofen) return;
     Object.assign(demo, { zustand: 'gesendet', modus: e().ofen, soll: sollTemp(r), t: 0, verlauf: [{ t: 0, temp: demo.temp }], heissBei: null, licht: true });
     demoZeichnen();
-    status(`Gesendet: ${temperatur(r, { ofen: demo.modus, grad: e().grad })} für ${r.name}. Der Demo-Ofen bestätigt …`, { laut: true });
+    status(`Gesendet: ${tempText(r, demo.modus)} für ${r.name}. Der Demo-Ofen bestätigt …`, { laut: true });
     kurveStellen();
     gesendetUhr = setTimeout(() => {
       demo.zustand = 'heizt';

@@ -85,6 +85,8 @@ export default {
     glutenfrei: { ok: true, hinweis: 'Von Natur aus ohne Weizen. Bei Zöliakie ein Kichererbsenmehl mit Glutenfrei-Siegel kaufen, weil es im Werk mit Weizen in Berührung kommen kann.' },
     milchfrei: { ok: true, hinweis: 'Statt Butterschmalz Backmargarine aus dem Block weich aufschlagen. Der Teig wird weicher: Er braucht dann eine Nacht im Kühlschrank, und die Plätzchen schmecken weniger nussig.' },
     zuckerarm: { ok: false, hinweis: 'Der Puderzucker hält den zarten Teig zusammen. Mit Erythrit zerfallen die Plätzchen und schmecken kühlend.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker sehr fein und siebe ihn, die Masse wird beim Schlagen aber nicht weiß. Die Plätzchen werden bräunlich und karamellig, richte dich nach der Zeit statt nach der Farbe und schau ab der dreizehnten Minute nach.' },
+    olivenoel: { ok: false, hinweis: 'Der zarte Schmelz entsteht aus festem Butterschmalz, das lange weiß geschlagen wird. Olivenöl lässt sich nicht aufschlagen: Der Teig wird ölig, lässt sich nicht ausstechen und überdeckt Rose und Kardamom.' },
   },
   tags: ['ausstecher', 'festlich', 'verschenken'],
 };

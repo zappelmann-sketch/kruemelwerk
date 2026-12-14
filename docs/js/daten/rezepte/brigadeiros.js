@@ -69,6 +69,7 @@ export default {
     glutenfrei: { ok: true, hinweis: 'Brigadeiros enthalten kein Mehl. Nur die Schokostreusel auf „glutenfrei“ prüfen.' },
     milchfrei: { ok: false, hinweis: 'Gezuckerte Kondensmilch ist die Grundlage. Pflanzliche Sorten verhalten sich beim Einkochen anders und werden nicht zuverlässig fest.' },
     zuckerarm: { ok: false, hinweis: 'Die Masse besteht fast nur aus gezuckerter Kondensmilch. Ohne ihren Zucker wird sie nicht fest.' },
+    olivenoel: { ok: true, hinweis: 'Mit mildem Olivenöl dickt die Masse genauso ein, glänzt etwas weniger und schmeckt nicht nach Butter. Fette auch Teller und Hände mit ein paar Tropfen Öl ein.' },
   },
   tags: ['ohne-backen', 'kinderleicht', 'verschenken'],
 };

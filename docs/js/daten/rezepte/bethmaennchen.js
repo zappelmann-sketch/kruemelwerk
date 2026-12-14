@@ -87,6 +87,7 @@ export default {
     milchfrei: { ok: true, hinweis: 'Die Milch im Anstrich durch Haferdrink oder Wasser ersetzen. Sonst enthalten Bethmännchen keine Milch.' },
     zuckerarm: { ok: false, hinweis: 'Marzipanrohmasse besteht zu rund einem Drittel aus Zucker, der sich nicht ersetzen lässt. Mit Erythrit statt Puderzucker spart man nur einen kleinen Teil.' },
     eifrei: { ok: true, hinweis: 'Statt des Eiweißes einen Esslöffel Wasser oder Rosenwasser je Eiweiß unterkneten. Zum Bestreichen Haferdrink mit einer Prise Zucker nehmen – die Bethmännchen glänzen dann etwas weniger.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker so fein wie Puderzucker, sonst wird die Marzipanmasse körnig. Sie wird beige und bräunt schneller; nimm die Bethmännchen heraus, sobald die Mandeln zart golden sind.' },
   },
   hinweise: ['Ganze Mandelhälften können bei Kindern unter vier Jahren in die Atemwege gelangen. Für Kleinkinder die Kugeln ohne Mandeln formen.'],
   tags: ['klassiker', 'ohne-ausstecher', 'verschenken', 'festlich'],

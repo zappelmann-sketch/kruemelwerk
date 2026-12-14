@@ -59,6 +59,7 @@ export default {
     glutenfrei: { ok: true, hinweis: 'Marzipankartoffeln enthalten kein Mehl. Nur Marzipanrohmasse und Kakao auf „glutenfrei“ prüfen.' },
     milchfrei: { ok: true, hinweis: 'Das Rezept kommt ohne Butter und Milch aus.' },
     zuckerarm: { ok: false, hinweis: 'Die Marzipanrohmasse besteht schon zu rund einem Drittel aus Zucker. Mit Erythrit statt Puderzucker wird die Masse bröselig und knirscht.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker sehr fein und siebe ihn, sonst knirscht er im ungebackenen Marzipan. Die Masse wird dunkler und leicht karamellig, unter dem Kakao sieht man davon nichts.' },
   },
   tags: ['klassiker', 'ohne-backen', 'ohne-ausstecher', 'kinderleicht', 'schnell', 'verschenken'],
 };

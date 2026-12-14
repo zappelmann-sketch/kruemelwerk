@@ -93,6 +93,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen und eine Kuvertüre mit dem Hinweis „vegan“ nehmen.' },
     zuckerarm: { ok: false, hinweis: 'Der Nussguss braucht Puderzucker, um im Ofen eine trockene, knusprige Haube zu bilden. Mit Erythrit bleibt er weich und läuft.' },
     eifrei: { ok: false, hinweis: 'Der Guss ist aus Eiweiß gerührt und lässt sich nicht ersetzen.' },
+    nussmehl: { ok: false, hinweis: 'Die schmalen Stangen werden aus einer Teigplatte geschnitten und einzeln aufs Blech gehoben. Ganz ohne Mehl ist der Nussteig so weich und brüchig, dass sie dabei zerbrechen und im Ofen breitlaufen.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl wird der Nussteig trockener, knete einen Esslöffel kaltes Wasser unter. Die Stangen werden kerniger und dunkler.' },
+    natursuess: { ok: false, hinweis: 'Der Nussguss ist fast reines Baiser. Mit Kokosblütenzucker wird der Eischnee weich, der Guss läuft von den schmalen Stangen und wird im Ofen dunkel, bevor er trocken ist.' },
+    olivenoel: { ok: false, hinweis: 'Der Mürbeteig mit kalter Butter wird ausgerollt und in schmale Stangen geschnitten. Mit Olivenöl wird er dafür zu weich, die Stangen brechen beim Umsetzen und laufen breit.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'verschenken'],
 };

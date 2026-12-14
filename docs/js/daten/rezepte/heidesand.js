@@ -86,6 +86,10 @@ export default {
     milchfrei: { ok: false, hinweis: 'Das Aroma entsteht, wenn das Milcheiweiß der Butter bräunt. Backmargarine lässt sich nicht bräunen – der Teig gelingt zwar, aber ohne das, was Heidesand ausmacht.' },
     zuckerarm: { ok: true, hinweis: 'Zucker im Teig durch fein gemahlenes Erythrit ersetzen, für den Rand grobes Erythrit nehmen. Die Taler bleiben heller und fühlen sich auf der Zunge leicht kühl an.' },
     eifrei: { ok: true, hinweis: 'Der Teig enthält kein Ei.' },
+    nussmehl: { ok: false, hinweis: 'Ohne Ei hält nur das Mehl den butterreichen Teig zusammen. Mit gemahlenen Mandeln bröseln die Rollen beim Schneiden, und die Taler laufen im Ofen fettig breit.' },
+    vollkorn: { ok: true, hinweis: 'Dinkelvollkornmehl passt gut zum Nussaroma der braunen Butter, der Heidesand wird aber kerniger und etwas dunkler. Rühre einen Esslöffel Milch mehr unter und kühle die Rollen über Nacht.' },
+    natursuess: { ok: true, hinweis: 'Kokosblütenzucker verstärkt das Karamellaroma der braunen Butter, und der Rand glitzert braun. Weil der Teig schon Farbe hat, backst du nach der Uhr und bleibst ab der elften Minute am Ofen.' },
+    olivenoel: { ok: false, hinweis: 'Heidesand lebt vom Aroma gebräunter Butter, die wieder fest werden muss, damit sich die Rollen schneiden lassen. Mit Olivenöl bleibt der Teig weich, und das Nussaroma fehlt.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'verschenken'],
 };

@@ -84,6 +84,8 @@ export default {
     milchfrei: { ok: false, hinweis: 'Sahne und Butter bilden den Karamell. Mit Pflanzensahne und Margarine trennt sich die Masse leicht, und die Florentiner werden fettig und weich.' },
     zuckerarm: { ok: false, hinweis: 'Florentiner sind gebackener Karamell. Erythrit karamellisiert nicht: Die Masse verläuft nicht und bleibt hell und krümelig.' },
     eifrei: { ok: true, hinweis: 'Florentiner enthalten von Natur aus kein Ei.' },
+    natursuess: { ok: false, hinweis: 'Florentiner sind gekochter Karamell. Kokosblütenzucker verbrennt dabei früher, und weil die Masse schon braun ist, erkennst du den richtigen bernsteinfarbenen Moment nicht mehr.' },
+    olivenoel: { ok: false, hinweis: 'Butter und Sahne binden den Karamell zu einer glatten Masse. Mit Olivenöl setzt sich das Fett beim Kochen und Backen ab, und die Florentiner werden ölig statt knackig.' },
   },
   hinweise: ['Florentiner enthalten Honig. Honig ist für Babys unter einem Jahr nicht geeignet.'],
   tags: ['klassiker', 'ohne-ausstecher', 'festlich', 'verschenken'],

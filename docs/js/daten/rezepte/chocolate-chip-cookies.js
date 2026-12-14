@@ -81,6 +81,10 @@ export default {
     glutenfrei: { ok: true, hinweis: 'Mit glutenfreier Mehlmischung gelingen sie gut. Den Teig dann mindestens eine Stunde kühlen, damit die Mischung quellen kann.' },
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen und eine Zartbitterschokolade ohne Milchbestandteile nehmen. Die Cookies laufen etwas breiter – den Teig gut kühlen.' },
     zuckerarm: { ok: false, hinweis: 'Der braune Zucker macht die Cookies innen weich und zäh. Mit Erythrit werden sie trocken und krümelig, und die Schokolade bringt ohnehin viel Zucker mit.' },
+    nussmehl: { ok: false, hinweis: 'Der Teig enthält viel weiche Butter. Mit gemahlenen Mandeln statt Mehl laufen die Cookies zu dünnen, fettigen Fladen und zerbrechen warm.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl werden die Cookies kerniger, etwas fester und laufen weniger breit. Kühle den Teig eine Stunde, damit das Mehl quellen kann, und nimm sie heraus, solange die Mitte weich aussieht.' },
+    natursuess: { ok: true, hinweis: 'Kokosblütenzucker macht die Cookies dunkler und karamelliger, sie laufen etwas weniger breit. Die Ränder bräunen schneller, schau deshalb schon nach neun Minuten nach.' },
+    olivenoel: { ok: true, hinweis: 'Verrühre mildes Olivenöl, Zucker und Eier nur glatt, schaumig wird es nicht. Kühle den Teig eine Stunde; die Cookies werden flacher und zäher und schmecken leicht fruchtig statt buttrig.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'kinderleicht'],
 };

@@ -84,6 +84,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block und Milch durch Haferdrink ersetzen. Den Teig 30 Minuten länger kühlen.' },
     zuckerarm: { ok: true, hinweis: 'Erythrit vorher fein mahlen. Die Plätzchen bräunen weniger, der Eigelbanstrich sorgt trotzdem für Glanz. Erythrit kühlt leicht auf der Zunge.' },
     eifrei: { ok: true, hinweis: 'Die Eier im Teig durch 4 Esslöffel Milch ersetzen und mit Milch statt Eigelb bestreichen. Die Mailänderli werden etwas fester und glänzen weniger.' },
+    nussmehl: { ok: false, hinweis: 'Mit gemahlenen Mandeln statt Mehl wird der butterreiche Rührteig so weich und fettig, dass Sterne und Tannenbäume im Ofen breitlaufen und ihre Spitzen verlieren. Warm brechen die Plätzchen beim Abheben.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl wird der Teig trockener: Rühre einen Esslöffel Milch unter und kühle ihn eine halbe Stunde länger. Die Mailänderli werden etwas dunkler und kerniger, der Eigelbglanz bleibt.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker fein, dann wird die Buttermasse beim Rühren cremig. Die Mailänderli werden bräunlich und leicht karamellig und bräunen früher, schau ab der neunten Minute nach.' },
+    olivenoel: { ok: false, hinweis: 'Mailänderli sind ausgestochenes Buttergebäck. Mit Olivenöl lässt sich der Teig nicht ausrollen und ausstechen, die Formen zerlaufen, und der typische Buttergeschmack fehlt.' },
   },
   tags: ['klassiker', 'ausstecher', 'kinderleicht', 'verschenken'],
 };

@@ -87,6 +87,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Die Rollen 30 Minuten länger kühlen, damit die Kugeln nicht breit laufen.' },
     zuckerarm: { ok: true, hinweis: 'Puderzucker im Teig und zum Bestäuben durch fein gemahlenes Erythrit ersetzen. Fürs Auge einen Fruchtaufstrich ohne Zuckerzusatz nehmen; er wird nicht ganz so fest, also erst am Tag des Servierens füllen.' },
     eifrei: { ok: true, hinweis: 'Die Eigelb durch je einen Esslöffel kalte Milch ersetzen. Der Teig wird noch mürber und reißt beim Eindrücken leichter.' },
+    nussmehl: { ok: true, hinweis: 'Mit gemahlenen Mandeln wird der Teig weicher und das Gebäck nussig zart. Kühle die Kugeln mit Mulde vor dem Backen 15 Minuten, backe sie etwas kühler und drücke die Mulden warm nur ganz sanft nach.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl werden die Engelsaugen kerniger und etwas dunkler. Gib einen Esslöffel kaltes Wasser in den Teig und kühle ihn 30 Minuten länger, dann reißen die Mulden kaum ein.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker fein, im Teig fällt er kaum auf. Zum Bestäuben gibt er nur einen hellbraunen Hauch und zieht rasch ein; du kannst das Bestäuben auch weglassen.' },
+    olivenoel: { ok: false, hinweis: 'Die Kugeln brauchen kalte, feste Butter, damit sie rund bleiben und die Mulde halten. Mit Olivenöl wird der Teig ölig und bröselig, die Ränder reißen beim Eindrücken, und das Butteraroma fehlt.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'kinderleicht', 'verschenken'],
 };

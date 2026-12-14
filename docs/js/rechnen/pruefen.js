@@ -7,7 +7,7 @@ import { posten, textFuellen, bleche } from './mengen.js';
 import { naehrwerte, allergene } from './naehrwerte.js';
 
 export const TAGS = ['klassiker', 'ausstecher', 'ohne-ausstecher', 'verschenken', 'schnell', 'ohne-backen', 'kinderleicht', 'festlich', 'lange-haltbar', 'resteverwertung', 'vollkorn'];
-export const ANPASSUNGEN = ['glutenfrei', 'milchfrei', 'zuckerarm', 'alkoholfrei', 'eifrei'];
+export const ANPASSUNGEN = ['glutenfrei', 'milchfrei', 'zuckerarm', 'alkoholfrei', 'eifrei', 'nussmehl', 'vollkorn', 'natursuess', 'olivenoel'];
 const PFLICHT = ['id', 'name', 'untertitel', 'land', 'kategorie', 'schwierigkeit', 'geschichte', 'ergibt', 'zeiten', 'zutaten', 'geraete', 'schritte', 'omasTipps', 'pannen', 'lagerung'];
 const PFLICHT_EIGEN = ['id', 'name', 'land', 'kategorie', 'schwierigkeit', 'ergibt', 'zeiten', 'zutaten', 'geraete', 'schritte', 'lagerung'];
 

@@ -83,6 +83,10 @@ export default {
     milchfrei: { ok: false, hinweis: 'Butterschmalz ist Milchfett. Wie in Spanien üblich gelingen sie mit Schweineschmalz genauso – dann ist das Gebäck allerdings nicht mehr vegetarisch. Backmargarine enthält Wasser und macht die Polvorones härter.' },
     zuckerarm: { ok: true, hinweis: 'Den Puderzucker in Teig und zum Bestäuben durch fein gemahlenes Erythrit ersetzen. Die Polvorones werden etwas sandiger und fühlen sich auf der Zunge kühl an.' },
     eifrei: { ok: true, hinweis: 'Polvorones enthalten von Haus aus kein Ei.' },
+    nussmehl: { ok: false, hinweis: 'Polvorones halten nur durch das geröstete Mehl zusammen. Aus gemahlenen Mandeln allein wird der fettreiche Teig ölig, läuft im Ofen breit und zerfällt beim Abheben.' },
+    vollkorn: { ok: false, hinweis: 'Ihr Reiz ist, dass sie auf der Zunge zu feinem Staub zerfallen. Geröstetes Dinkelvollkornmehl macht sie dunkler, kerniger und fester, der zarte Schmelz geht verloren.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker sehr fein, die Polvorones werden dunkler und karamellig. Der Zucker zum Bestäuben wird braun und zieht Feuchtigkeit, bestäube sie erst kurz vor dem Einwickeln.' },
+    olivenoel: { ok: true, hinweis: 'In Andalusien backt man Mantecados auch mit Olivenöl. Verrühre das Öl nur mit Zucker und Zimt, statt aufzuschlagen, drücke den Teig fest zusammen und kühle die Platte länger, bevor du ausstichst.' },
   },
   tags: ['klassiker', 'ausstecher', 'verschenken', 'lange-haltbar'],
 };

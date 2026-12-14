@@ -79,6 +79,7 @@ export default {
   lagerung: { ort: 'In einer Blechdose, kühl und trocken. Nicht mit knusprigem Gebäck zusammen lagern.', tage: 28, reife: 1, einfrieren: 'Gebacken bis zu 3 Monate, zwischen Backpapier geschichtet.' },
   anpassung: {
     zuckerarm: { ok: true, hinweis: 'Nur mit Puder-Erythrit (fein gemahlen), körniger löst sich im Baiser nicht. Baiser und Glasur werden weniger standfest, die Sterne spröder und trockener: zwei Minuten kürzer backen. Erythrit kühlt auf der Zunge, und größere Mengen können abführend wirken. Erst ein Probeblech backen.' },
+    natursuess: { ok: false, hinweis: 'Die schneeweiße Baiserhaube macht den Zimtstern aus. Mit Kokosblütenzucker wird sie braun und so weich, dass sie von den Zacken läuft, und der Teig klebt noch stärker.' },
   },
   hinweise: ['Die Menge Zimt ist für Erwachsene unbedenklich. Kleinkinder sollten von Zimtsternen mit Cassia-Zimt nur wenige Stück am Tag essen.'],
   tags: ['klassiker', 'ausstecher', 'verschenken'],

@@ -83,6 +83,10 @@ export default {
     glutenfrei: { ok: false, hinweis: 'Im Teig stecken Weizenmehl und Hartweizengrieß. Wer es trotzdem versuchen möchte: Mehl durch eine glutenfreie Mehlmischung und den Grieß durch feinen Maisgrieß ersetzen, das Kichererbsenmehl bleibt. Die Plätzchen werden sandiger.' },
     milchfrei: { ok: true, hinweis: 'Statt Butterschmalz Backmargarine aus dem Block weich aufschlagen. Die Plätzchen laufen etwas breiter und schmecken weniger nussig – den Teig 20 Minuten kalt stellen.' },
     zuckerarm: { ok: false, hinweis: 'Der Puderzucker macht zusammen mit dem Ghee die mürbe, aufgerissene Oberfläche aus. Mit Erythrit bleiben die Plätzchen glatt und schmecken kühlend.' },
+    nussmehl: { ok: false, hinweis: 'Ohne Weizenmehl fehlt dem butterschmalzreichen Teig der Halt. Mit gemahlenen Mandeln laufen die Kugeln breit, werden ölig und reißen nicht zur typischen Kuppel auf.' },
+    vollkorn: { ok: true, hinweis: 'Nankhatai mit Vollkornmehl kennt man auch in Indien. Mit Dinkelvollkornmehl bröselt der Teig eher, knete einen Esslöffel Milch unter; sie werden goldbraun, nussiger und etwas kerniger.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker fein, die Creme wird beim Schlagen aber nicht weiß. Die Nankhatai werden goldbraun und karamellig und bräunen unten früher, schau ab der dreizehnten Minute nach.' },
+    olivenoel: { ok: false, hinweis: 'Die Mürbe entsteht hier aus aufgeschlagenem, festem Butterschmalz. Olivenöl lässt sich nicht aufschlagen: Der Teig wird ölig, und die Kugeln laufen breit, statt aufzureißen.' },
   },
   tags: ['ohne-ausstecher', 'kinderleicht', 'verschenken'],
 };

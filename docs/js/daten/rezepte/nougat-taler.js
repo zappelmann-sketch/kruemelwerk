@@ -91,6 +91,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Viele Nougatsorten enthalten Milchpulver: Nougat und Kuvertüre mit dem Hinweis „vegan“ wählen.' },
     zuckerarm: { ok: false, hinweis: 'Nougat besteht etwa zur Hälfte aus Zucker und lässt sich nicht durch Erythrit ersetzen.' },
     eifrei: { ok: true, hinweis: 'Das Ei durch 3 Esslöffel kalte Milch ersetzen. Der Teig wird mürber und bricht leichter, mit dem Nougat halten die Taler aber gut zusammen.' },
+    nussmehl: { ok: false, hinweis: 'Der Nussteig wird dünn ausgerollt und als Doppeldecker gefüllt. Ganz ohne Mehl lässt er sich nicht mehr so dünn ausrollen, die Taler zerbrechen beim Abheben und verbrennen schnell.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl wird der Nussteig trockener: Gib einen Esslöffel kaltes Wasser dazu und rolle ihn zwischen Backpapier aus. Die Taler werden dunkler, backe sie darum nach Zeit statt nach Farbe.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker fein: Der Teig wird dunkler und karamellig, das passt gut zum Nougat. Er bräunt aber noch früher, schau schon ab der sechsten Minute nach.' },
+    olivenoel: { ok: false, hinweis: 'Der Mürbeteig mit kalter Butter wird dünn ausgerollt und ausgestochen. Mit Olivenöl wird er dafür zu weich, die Taler zerlaufen und tragen die Nougatfüllung nicht.' },
   },
   tags: ['ausstecher', 'festlich', 'verschenken'],
 };

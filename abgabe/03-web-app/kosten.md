@@ -2,11 +2,11 @@
 
 Automatisch aus den Sitzungsprotokollen von Claude Code erzeugt (`node tools/protokoll.mjs`).
 
-Zeitraum: 13.12.2026, 19:16 bis 14.12.2026, 19:46 Uhr
+Zeitraum: 13.12.2026, 19:16 bis 14.12.2026, 22:09 Uhr
 
 | Wer | Modell | Anfragen | Eingabe | Cache geschrieben | Cache gelesen | Ausgabe | Kosten |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Leitung | Claude Fable 5.2 | 853 | 1.760 | 4.357.369 | 195.653.483 | 1.927.246 | 185,95 $ |
+| Leitung | Claude Fable 5.2 | 1.092 | 2.242 | 5.909.403 | 252.190.695 | 2.524.617 | 245,99 $ |
 | Agent „bilder“ | Claude Sonnet 5.5 | 95 | 190 | 191.019 | 12.142.173 | 40.976 | 2,10 $ |
 | Agent „preise“ | Claude Sonnet 5.5 | 51 | 102 | 236.222 | 7.719.533 | 64.223 | 2,00 $ |
 | Agent „gesundheit“ | Claude Sonnet 5.5 | 12 | 24 | 128.697 | 878.159 | 24.590 | 0,66 $ |
@@ -43,7 +43,11 @@ Zeitraum: 13.12.2026, 19:16 bis 14.12.2026, 19:46 Uhr
 | Agent „lektor-c“ | Claude Opus 5.5 | 31 | 62 | 269.509 | 4.744.388 | 61.731 | 3,53 $ |
 | Agent „lektor-d“ | Claude Opus 5.5 | 44 | 88 | 271.814 | 6.696.661 | 66.971 | 4,04 $ |
 | Agent „zeichner“ | Claude Opus 5.5 | 42 | 86 | 386.708 | 9.656.304 | 191.833 | 7,70 $ |
-| **Summe** | | **3.128** | **6.400** | **18.574.093** | **626.292.494** | **6.596.593** | **422,15 $** |
+| Agent „tausch-a1“ | Claude Opus 5.5 | 9 | 18 | 165.846 | 799.774 | 57.230 | 2,13 $ |
+| Agent „tausch-a2“ | Claude Opus 5.5 | 12 | 24 | 278.473 | 897.298 | 66.814 | 2,91 $ |
+| Agent „tausch-a3“ | Claude Opus 5.5 | 10 | 20 | 251.695 | 849.319 | 53.300 | 2,49 $ |
+| Agent „tausch-a4“ | Claude Opus 5.5 | 9 | 18 | 249.899 | 638.807 | 55.689 | 2,49 $ |
+| **Summe** | | **3.407** | **6.962** | **21.072.040** | **686.014.904** | **7.426.997** | **492,22 $** |
 
 Alle Zahlen sind Token. „Kosten“ ist der Listenpreis der Anthropic-API für genau diesen Verbrauch – gearbeitet wurde in Claude Code,
 abgerechnet wird dort über das Abo des Nutzers, nicht nach dieser Tabelle. Der Betrag zeigt, was dieselbe Arbeit über die API gekostet hätte.

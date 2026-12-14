@@ -82,6 +82,10 @@ export default {
     glutenfrei: { ok: false, hinweis: 'Hauchdünn geschnitten zerbröselt glutenfreier Teig schon am Messer. Dickere Scheiben gelingen, werden aber hart statt knusprig.' },
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Die Rollen über Nacht gut durchkühlen, dann schneiden sie sich genauso.' },
     zuckerarm: { ok: false, hinweis: 'Zucker und Sirup machen den Teig formbar und die Kekse knusprig. Mit Erythrit hält der Teig nicht zusammen.' },
+    nussmehl: { ok: false, hinweis: 'Hier muss das Mehl Butter und Sirup binden, damit die Rolle schnittfest wird. Mit gemahlenen Mandeln zerfallen die dünnen Scheiben und laufen im Ofen zu fettigen Fladen.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl werden die Brunkager kerniger und dunkler, die Bräunung siehst du schlechter. Schneide die Scheiben gut 4 mm dick und backe nach Zeit statt nach Farbe.' },
+    natursuess: { ok: true, hinweis: 'Kokosblütenzucker löst sich in der warmen Butter langsamer, rühre deshalb geduldig. Die dünnen Kekse bräunen damit noch schneller: Backe sie 10 Grad kühler und bleib ab der siebten Minute am Ofen.' },
+    olivenoel: { ok: false, hinweis: 'Die Rollen werden nur durch die kalte Butter so fest, dass du sie hauchdünn schneiden kannst. Mit Olivenöl bleibt der Teig weich, die Scheiben verformen sich und laufen im Ofen breit.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'lange-haltbar', 'verschenken'],
 };

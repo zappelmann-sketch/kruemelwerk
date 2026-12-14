@@ -100,6 +100,7 @@ export default {
     milchfrei: { ok: true, hinweis: 'Das Rezept kommt ohne Butter und Milch aus. Wähle eine Zartbitter-Kuvertüre mit dem Hinweis „vegan“, denn viele Sorten können Milchspuren enthalten.' },
     zuckerarm: { ok: false, hinweis: 'Der Zucker stabilisiert den Eischaum, und Marzipan, Zitronat und Orangeat bestehen großenteils aus Zucker. Mit Erythrit wird die Masse flüssiger und die Lebkuchen trocken – das gelingt nicht verlässlich.' },
     eifrei: { ok: false, hinweis: 'Die Eier binden die mehlfreie Masse und lockern sie. Ohne sie zerfällt sie beim Backen.' },
+    natursuess: { ok: true, hinweis: 'Mit Kokosblütenzucker wird die Masse dunkler und schmeckt nach Karamell; schlage sie die vollen acht Minuten, damit sich der Zucker löst. Für die Glasur mahlst du ihn fein, sie trocknet hellbraun statt weiß auf.' },
   },
   hinweise: ['Lebkuchengewürz enthält meist Cassia-Zimt und damit Cumarin. Kleinkinder sollten nicht mehr als einen Lebkuchen am Tag essen.'],
   tags: ['klassiker', 'ohne-ausstecher', 'verschenken', 'festlich'],

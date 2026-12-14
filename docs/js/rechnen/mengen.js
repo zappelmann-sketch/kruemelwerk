@@ -141,6 +141,17 @@ export function temperatur(rezept, { ofen = 'ober', grad = 'C' } = {}, ober = nu
   return `${g(basis)} Ober-/Unterhitze`;
 }
 
+/**
+ * Die Backtemperatur des Rezepts, um einige Grad abgesenkt – für den Ofen des Nutzers („160 °C Ober-/Unterhitze“).
+ * null, wo sich das nicht in Grad sagen lässt: am Gasherd (dort gibt es nur Stufen) und bei Rezepten ohne Ofen.
+ */
+export function temperaturKuehler(rezept, { ofen = 'ober', grad = 'C' } = {}, absenkung = 0) {
+  const o = rezept.ofen;
+  if (!o || ofen === 'gas' || !(o.ober > 0)) return null;
+  const g = (c) => (grad === 'F' ? `${fahrenheit(c)} °F` : `${c} °C`);
+  return ofen === 'umluft' ? `${g((o.umluft ?? o.ober - 20) - absenkung)} Umluft` : `${g(o.ober - absenkung)} Ober-/Unterhitze`;
+}
+
 export function backzeitText(rezept) {
   const [a, b] = rezept.ofen.minuten;
   return a === b ? `${a} Minuten` : `${a} bis ${b} Minuten`;

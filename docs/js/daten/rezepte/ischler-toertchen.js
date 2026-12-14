@@ -94,6 +94,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen und eine Kuvertüre mit dem Hinweis „vegan“ wählen. Der Teig wird weicher: 30 Minuten länger kühlen.' },
     zuckerarm: { ok: false, hinweis: 'Den Puderzucker im Teig kann fein gemahlenes Erythrit ersetzen, doch Konfitüre und Kuvertüre bestehen zu einem großen Teil aus Zucker. Wirklich zuckerarm werden Ischler Törtchen nicht.' },
     eifrei: { ok: true, hinweis: 'Das Eigelb durch einen Esslöffel kalte Milch ersetzen. Der Teig wird noch zarter, lässt sich aber genauso ausrollen.' },
+    nussmehl: { ok: false, hinweis: 'Der Teig wird sehr dünn ausgerollt und mit Wellenrand ausgestochen. Aus gemahlenen Mandeln allein reißt er dabei, die Taler verlaufen im Ofen und brechen beim Zusammensetzen.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl wird der Mandelteig kerniger und bricht leichter. Kühle ihn länger, rolle ihn zwischen zwei Bögen Backpapier aus und hebe die Taler erst kalt vom Blech.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker fein, damit der dünne Teig glatt bleibt. Die Taler bräunen früher, bleib ab der achten Minute am Ofen; unter Konfitüre und Schokolade passt das Karamellige gut.' },
+    olivenoel: { ok: false, hinweis: 'Der Mandelmürbteig muss kalt und fest sein, damit er sich dünn ausrollen und mit Wellenrand ausstechen lässt. Mit Olivenöl bleibt er weich und ölig und reißt.' },
   },
   tags: ['klassiker', 'ausstecher', 'verschenken', 'festlich'],
 };

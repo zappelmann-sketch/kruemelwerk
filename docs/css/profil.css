@@ -13,6 +13,8 @@
 /* ───────── Zahlenleiste (nur Handy, klebt unter dem Kopf) ───────── */
 .pf-leiste { position: sticky; top: var(--kopf-h); z-index: 15; margin: 0 calc(-1 * clamp(1rem, .5rem + 2.5vw, 2.5rem)) var(--s4); padding: var(--s2) clamp(1rem, .5rem + 2.5vw, 2.5rem); background: var(--grund); background: color-mix(in srgb, var(--grund) 92%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--linie); }
 .pf-leiste[hidden] { display: none; }
+.pf-leiste-warn { display: flex; align-items: center; gap: .55rem; width: 100%; min-height: var(--ziel); margin-top: var(--s2); padding: .3rem .8rem; border: 1.5px solid var(--achtung); border-radius: var(--r-m); background: var(--achtung-hauch); color: var(--tinte); font-size: .9rem; font-weight: 650; line-height: 1.3; text-align: left; }
+.pf-leiste-warn .icon { flex: none; width: 1.2rem; height: 1.2rem; color: var(--achtung); }
 
 /* ───────── Spalten ───────── */
 .pf-spalten { display: grid; gap: var(--s6); align-items: start; }
@@ -26,23 +28,51 @@
 .pf-gruppe-kopf h2 { margin: 0 0 var(--s1); font-size: clamp(1.3rem, 1.15rem + .6vw, 1.6rem); }
 .pf-gruppe-text { clear: both; margin: 0 0 var(--s3); font-size: .92rem; color: var(--tinte-2); }
 .pf-karten { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); margin: 0; padding: 0; list-style: none; }
-.pf-karten > li { display: flex; }
-.pf-karte {
-  flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "symbol name schalter" "symbol info info"; gap: .15rem var(--s3); align-items: center; align-content: start;
-  padding: var(--s3) var(--s3) var(--s3) var(--s4); border: 1.5px solid var(--linie); border-radius: var(--r-l);
-  background: var(--flaeche); box-shadow: var(--schatten-1); cursor: pointer;
+/* Der Rahmen sitzt am Listeneintrag: oben der Schalter (das <label>), darunter bei den Ernährungsweisen die Klappe mit dem Kriterium. */
+.pf-karten > li {
+  display: flex; flex-direction: column; min-width: 0; border: 1.5px solid var(--linie); border-radius: var(--r-l);
+  background: var(--flaeche); box-shadow: var(--schatten-1); container-type: inline-size;
   transition: border-color var(--dauer), background-color var(--dauer), box-shadow var(--dauer);
 }
-.pf-karte:hover { border-color: var(--tanne); }
-.pf-karte:has(input:checked) { border-color: var(--tanne); background: var(--tanne-hauch); box-shadow: inset 0 0 0 1px var(--tanne); }
+.pf-karten > li:has(> .pf-karte:hover) { border-color: var(--tanne); }
+.pf-karten > li:has(input:checked) { border-color: var(--tanne); background: var(--tanne-hauch); box-shadow: inset 0 0 0 1px var(--tanne); }
+.pf-karte {
+  flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "symbol name schalter" "symbol info info"; gap: .15rem var(--s3); align-items: center; align-content: start;
+  padding: var(--s3) var(--s3) var(--s3) var(--s4); border-radius: inherit; cursor: pointer;
+}
 .pf-symbol { grid-area: symbol; align-self: start; width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border-radius: 50%; background: var(--gold-hauch); color: var(--gold-tief); transition: background-color var(--dauer), color var(--dauer); }
 .pf-symbol .icon { width: 1.35rem; height: 1.35rem; }
 .pf-karte:has(input:checked) .pf-symbol { background: var(--tanne); color: var(--auf-tanne); }
 .pf-karte-text { display: contents; }
-.pf-karte-name { grid-area: name; font-weight: 700; line-height: 1.3; }
-.pf-karte-info { grid-area: info; font-size: .86rem; line-height: 1.45; color: var(--tinte-2); }
+.pf-karte-name { grid-area: name; font-weight: 700; line-height: 1.3; overflow-wrap: break-word; hyphens: auto; }
+.pf-karte-info { grid-area: info; font-size: .86rem; line-height: 1.45; color: var(--tinte-2); overflow-wrap: break-word; hyphens: auto; }
+/* Schmale Karte (kleines Fenster mit großer Schrift): Symbol und Schalter oben, Name und Text darunter über die ganze Breite –
+   sonst bliebe dem Namen zwischen beiden nur Platz für zwei Buchstaben je Zeile. rem wächst mit der Schriftgröße mit. */
+@container (max-width: 16rem) {
+  .pf-karte { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "symbol schalter" "name name" "info info"; row-gap: var(--s2); }
+}
 .pf-schalter { grid-area: schalter; min-height: 0; }
-[data-thema="kontrast"] .pf-karte:has(input:checked) { border-width: 3px; }
+[data-thema="kontrast"] .pf-karten > li:has(input:checked) { border-width: 3px; }
+.pf-gruppe-fuss { margin: var(--s3) 0 0; max-width: 46rem; }
+
+/* „Wonach Krümelwerk einordnet“: die Klappe aus den Bausteinen, flach in die Karte gesetzt */
+details.pf-mehr { border: 0; border-top: 1px dashed var(--linie-stark); border-radius: 0 0 var(--r-l) var(--r-l); background: none; }
+details.pf-mehr > summary { padding: .3rem var(--s3) .3rem var(--s4); border-radius: 0 0 var(--r-l) var(--r-l); font-size: .86rem; color: var(--tinte-2); }
+details.pf-mehr > .klappe-inhalt { padding: 0 var(--s4) var(--s3); font-size: .86rem; line-height: 1.5; }
+details.pf-mehr > .klappe-inhalt p { margin: 0 0 var(--s2); }
+details.pf-mehr > .klappe-inhalt p:last-child { margin-bottom: 0; }
+.pf-mehr-quelle { color: var(--tinte-2); }
+
+/* ───────── Widersprüche in der Auswahl ───────── */
+/* Den Platz für Kopf und Zähler-Leiste hält die Ansicht selbst frei (scroll-padding-top, siehe profil.js). */
+.pf-konflikte { scroll-margin-top: var(--s2); }
+.pf-konflikte:empty { display: none; }
+.pf-konflikt h2 { display: flex; align-items: center; gap: .55rem; font-size: 1.3rem; margin-bottom: var(--s3); }
+.pf-konflikt h2 .icon { flex: none; color: var(--achtung); }
+.pf-konflikt-liste { margin: 0; padding: 0; list-style: none; }
+.pf-konflikt-liste p { font-size: .95rem; }
+.pf-konflikt-liste p:first-child { margin-bottom: .3rem; }
+.pf-konflikt-knoepfe { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); }
 
 /* ───────── Seite: Optionen und Übersicht ───────── */
 .pf-optionen h2, .pf-bilanz h2 { font-size: 1.3rem; margin-bottom: var(--s3); }
@@ -51,6 +81,10 @@
 .pf-zurueck { margin-top: var(--s4); }
 
 .pf-fuer { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: 0 0 var(--s3); font-size: .85rem; font-weight: 600; color: var(--tinte-2); }
+.pf-ursprung { margin: 0 0 var(--s3); }
+.pf-zeigen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: 0 0 var(--s4); font-size: .88rem; font-weight: 600; color: var(--tinte-2); }
+.pf-zeigen > span { flex: 1 0 100%; }
+.pf-wie { font-weight: 700; color: var(--tinte); }
 .pf-balken { display: flex; gap: 2px; height: .7rem; margin-bottom: var(--s3); border-radius: var(--r-voll); overflow: hidden; background: var(--grund-2); }
 .pf-balken-teil { display: block; height: 100%; min-width: 4px; }
 .pf-balken-teil--ok { background: var(--ok); }
@@ -66,7 +100,7 @@
 .pf-zahl .icon { width: 1.1rem; height: 1.1rem; color: var(--z); stroke-width: 2.2; }
 .pf-zahl b { font-family: var(--schrift-titel); font-size: 1.45rem; font-weight: 600; line-height: 1.1; color: var(--z); font-variant-numeric: tabular-nums lining-nums; }
 .pf-zahlen--leiste { margin: 0; gap: var(--s1); }
-.pf-zahlen--leiste .pf-zahl { display: flex; align-items: center; justify-content: center; gap: .3rem; padding: .3rem .25rem; }
+.pf-zahlen--leiste .pf-zahl { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 .3rem; min-width: 0; padding: .3rem .25rem; }
 .pf-zahlen--leiste .pf-zahl b { font-size: 1.05rem; }
 @media (max-width: 26rem) { .pf-zahlen--leiste .pf-zahl span { display: none; } }
 
@@ -125,6 +159,6 @@
 }
 
 @media print {
-  .pf-leiste, .pf-optionen, .pf-schalter, .pf-hilfen .feld { display: none !important; }
+  .pf-leiste, .pf-optionen, .pf-schalter, .pf-zeigen, .pf-konflikt-knoepfe, .pf-hilfen .feld { display: none !important; }
   .pf-seite { position: static; max-height: none; overflow: visible; }
 }

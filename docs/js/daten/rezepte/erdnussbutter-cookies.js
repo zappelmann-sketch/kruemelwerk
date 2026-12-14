@@ -83,6 +83,10 @@ export default {
     glutenfrei: { ok: true, hinweis: 'Mit glutenfreier Mehlmischung gelingen sie sehr gut, weil die Erdnussbutter den Teig zusammenhält. Das Backpulver auf „glutenfrei“ prüfen.' },
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Den Geschmack trägt ohnehin die Erdnussbutter.' },
     zuckerarm: { ok: false, hinweis: 'Der Zucker macht den Teig mürbe und hält ihn zusammen; mit Erythrit werden die Cookies sandig und zerfallen. Auch die Erdnussbutter bringt Zucker mit.' },
+    nussmehl: { ok: true, hinweis: 'Mit gemahlenen Mandeln werden die Cookies weicher und laufen etwas breiter. Kühle den Teig eine Stunde, drücke die Kugeln nur leicht flach und lass sie ganz auf dem Blech auskühlen, warm brechen sie.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl werden die Cookies kerniger und etwas fester. Lass den Teig 15 Minuten länger kühlen, damit die Kleie quillt, und nimm sie heraus, solange die Mitte noch weich ist.' },
+    natursuess: { ok: true, hinweis: 'Kokosblütenzucker passt gut zur Erdnuss und schmeckt nach Karamell. Die Cookies werden dunkler, richte dich nach der Zeit statt nach der Farbe; der Zuckermantel wird braun und knusprig.' },
+    olivenoel: { ok: true, hinweis: 'Verrühre ein mildes Olivenöl mit Erdnussbutter und Zucker nur glatt, cremig wird es nicht. Kühle den Teig eine Stunde, dann lässt er sich gut formen; die Erdnuss bleibt im Geschmack vorn.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'kinderleicht'],
 };

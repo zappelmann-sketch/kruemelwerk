@@ -93,6 +93,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Der Teig wird etwas weicher – die geformten Plätzchen vor dem Backen 10 Minuten kalt stellen.' },
     zuckerarm: { ok: false, hinweis: 'Der Zuckersirup macht dieses Gebäck aus. Mit Erythrit kristallisiert er beim Abkühlen aus.' },
     eifrei: { ok: true, hinweis: 'Das Ei im Teig durch 3 Esslöffel Milch ersetzen und die Plätzchen statt mit Eigelb mit Milch bestreichen. Sie bräunen dann etwas weniger.' },
+    nussmehl: { ok: false, hinweis: 'Şekerpare müssen stundenlang Sirup aufsaugen, ohne zu zerfallen. Das schafft nur das Gerüst aus Mehl, mit gemahlenen Mandeln werden sie im Sirup matschig und brechen.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl werden die Şekerpare kerniger und dunkler. Lass den Teig eine halbe Stunde quellen und backe sie die volle Zeit, auch wenn sie früher braun aussehen, sonst zerfallen sie im Sirup.' },
+    natursuess: { ok: true, hinweis: 'Mit Kokosblütenzucker wird der Sirup dunkel und schmeckt karamellig statt hell nach Zitrone. Backe die Plätzchen 10 Grad kühler und ein paar Minuten länger, damit sie durchbacken, ohne zu dunkel zu werden.' },
+    olivenoel: { ok: true, hinweis: 'Verrühre Olivenöl, Puderzucker und Ei nur glatt, statt sie aufzuschlagen. Der Teig wird weicher, lass ihn die vollen 15 Minuten ruhen und forme die Kugeln mit leicht angefeuchteten Händen.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'festlich'],
 };

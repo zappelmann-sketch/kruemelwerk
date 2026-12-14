@@ -88,6 +88,9 @@ export default {
   anpassung: {
     glutenfrei: { ok: false, hinweis: 'Der feste, lange ruhende Printenteig braucht den Weizenkleber. Mit glutenfreier Mehlmischung zerbröseln die Streifen beim Schneiden und nach dem Lagern.' },
     zuckerarm: { ok: false, hinweis: 'Rübensirup und Kandis sind Geschmack, Farbe und Struktur der Printe. Ohne sie gelingt kein Printenteig.' },
+    nussmehl: { ok: false, hinweis: 'Printen brauchen Mehl, damit die Pottasche eine feine Krume bilden kann. Mit gemahlenen Mandeln bindet der Sirup nicht, der Teig bleibt klebrig, und die Streifen laufen im Ofen flach.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl wird der zähe Teig noch fester: Knete einen Esslöffel Wasser mehr unter. Die Printen werden dunkler, richte dich deshalb nach Backzeit und fester Oberfläche statt nach der Farbe.' },
+    natursuess: { ok: true, hinweis: 'Kokosblütenzucker passt mit seinem Karamellton gut zu Rübensirup und Gewürzen. Die knackigen Kandiskörnchen fehlen dann, und der Glanz bleibt leicht klebrig: gut trocknen lassen und Backpapier zwischen die Lagen.' },
   },
   hinweise: [
     'Printen zählen zu den dunkleren Gebäcken mit mehr Acrylamid. Deshalb wird hier mit Pottasche statt Hirschhornsalz gelockert und nicht heißer als 180 °C gebacken.',

@@ -79,6 +79,9 @@ export default {
     glutenfrei: { ok: true, hinweis: 'Statt Mehl die gleiche Menge Speisestärke nehmen; die Masse hält damit genauso. Marzipanrohmasse auf „glutenfrei“ prüfen.' },
     milchfrei: { ok: true, hinweis: 'Brenten enthalten weder Butter noch Milch.' },
     zuckerarm: { ok: false, hinweis: 'Marzipanrohmasse und Puderzucker machen den größten Teil der Masse aus. Mit Erythrit bröselt sie und nimmt das Bild nicht sauber an.' },
+    nussmehl: { ok: true, hinweis: 'Mit gemahlenen Mandeln statt Mehl wird die Masse weicher und etwas öliger. Knete sie nur kurz, kühle sie eine Stunde und lass die Brenten unbedingt über Nacht trocknen, damit das Bild scharf bleibt.' },
+    vollkorn: { ok: true, hinweis: 'Das wenige Mehl fällt als Dinkelvollkornmehl kaum auf, die Masse bekommt nur feine Pünktchen und wird eine Spur fester. Knete bei Bedarf einen Teelöffel Rosenwasser mehr unter.' },
+    natursuess: { ok: false, hinweis: 'Brenten leben vom goldenen Relief auf heller Fläche. Kokosblütenzucker färbt die Masse braun, und zu Hause gemahlen bleibt er gröber als Puderzucker, sodass das Bild unscharf wird.' },
   },
   tags: ['klassiker', 'festlich', 'verschenken'],
 };

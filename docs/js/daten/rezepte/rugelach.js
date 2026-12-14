@@ -96,6 +96,10 @@ export default {
     milchfrei: { ok: false, hinweis: 'Frischkäse und Butter machen diesen Teig aus. Ohne sie wird es ein anderes Gebäck.' },
     zuckerarm: { ok: true, hinweis: 'Den Zucker in Teig, Füllung und zum Bestreuen durch Erythrit ersetzen. Die Konfitüre bringt weiter Zucker mit; eine Sorte mit weniger Zucker läuft beim Backen leichter aus.' },
     eifrei: { ok: true, hinweis: 'Das Ei dient nur zum Bestreichen. Mit Milch gelingt es genauso, die Hörnchen glänzen dann etwas weniger.' },
+    nussmehl: { ok: false, hinweis: 'Der Frischkäseteig wird dünn ausgerollt und zu Hörnchen aufgerollt. Aus gemahlenen Mandeln wird er so weich und brüchig, dass er beim Aufrollen reißt und im Ofen breitläuft.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl wird der Frischkäseteig fester und etwas brüchiger: Lass ihn am besten über Nacht ruhen und rolle ihn zwischen Backpapier aus. Die Rugelach werden nussiger und dunkler.' },
+    natursuess: { ok: true, hinweis: 'Mit Kokosblütenzucker in Teig, Füllung und Zimtzucker schmecken die Rugelach nach Karamell und bräunen früher. Schau ab der sechzehnten Minute nach und lege bei Bedarf Backpapier darüber.' },
+    olivenoel: { ok: false, hinweis: 'Der Frischkäseteig braucht feste Butter, damit er sich ausrollen und aufrollen lässt und im Ofen mürbe wird. Mit Olivenöl wird er schmierig, und die Hörnchen zerlaufen.' },
   },
   tags: ['festlich', 'verschenken', 'ohne-ausstecher'],
 };

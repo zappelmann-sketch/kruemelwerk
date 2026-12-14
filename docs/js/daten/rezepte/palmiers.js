@@ -72,6 +72,7 @@ export default {
     glutenfrei: { ok: false, hinweis: 'Blätterteig wird aus Weizenmehl gemacht. Fertiger glutenfreier Blätterteig ist selten zu bekommen und blättert deutlich weniger auf.' },
     milchfrei: { ok: true, hinweis: 'Viele Blätterteige aus dem Kühlregal werden mit Pflanzenfett hergestellt und sind milchfrei. Butter-Blätterteig enthält dagegen Milch – das Etikett sagt es.' },
     zuckerarm: { ok: false, hinweis: 'Der Zucker karamellisiert und hält die Lagen zusammen. Erythrit karamellisiert nicht: Die Palmiers bleiben blass und fallen auseinander.' },
+    natursuess: { ok: false, hinweis: 'Palmiers leben von Zucker, der im heißen Ofen zu glänzendem Karamell schmilzt. Kokosblütenzucker schmilzt schlechter, verbrennt früher und wird bitter, und die Öhrchen bleiben klebrig statt knusprig.' },
   },
   tags: ['schnell', 'ohne-ausstecher', 'kinderleicht'],
 };

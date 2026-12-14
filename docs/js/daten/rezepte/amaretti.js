@@ -77,6 +77,7 @@ export default {
   lagerung: { ort: 'In einer gut schließenden Dose, kühl und trocken. Getrennt von knusprigem Gebäck.', tage: 14, reife: 1, einfrieren: 'Gebacken bis zu 2 Monate. Vor dem Servieren noch einmal mit Puderzucker bestäuben.' },
   anpassung: {
     zuckerarm: { ok: true, hinweis: 'Nur mit Puder-Erythrit (fein gemahlen), auch zum Wälzen. Die Amaretti bleiben heller, reißen weniger auf und werden spröder und trockener. Erythrit kühlt auf der Zunge, im Puderzucker-Mantel besonders spürbar, und größere Mengen können abführend wirken. Erst ein Probeblech backen.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker für Teig und Hülle fein. Die Amaretti werden karamellbraun, und die weiße, rissige Puderzuckerkruste fällt weg; nimm sie heraus, sobald die Oberfläche trocken ist.' },
   },
   hinweise: ['Bittermandel-Aroma ist unbedenklich. Echte Bittermandeln dagegen nur in sehr kleinen Mengen und nie roh an Kinder geben.'],
   tags: ['ohne-ausstecher', 'kinderleicht', 'verschenken'],

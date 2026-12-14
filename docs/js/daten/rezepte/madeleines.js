@@ -81,6 +81,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Geschmolzene Backmargarine statt Butter nehmen und die Form damit einfetten. Der feine Buttergeschmack fehlt dann; die Zitronenschale gleicht etwas aus.' },
     zuckerarm: { ok: false, hinweis: 'Der Zucker stabilisiert den Eischaum und sorgt für die goldbraune Kruste. Mit Erythrit wird der Schaum weniger stabil, und die Madeleines bleiben blass und werden trocken.' },
     eifrei: { ok: false, hinweis: 'Die aufgeschlagenen Eier sind das Gerüst des Teigs. Ohne Ei gibt es keinen Buckel und keine luftige Krume.' },
+    nussmehl: { ok: false, hinweis: 'Madeleines bekommen Krume und Buckel aus Mehl und aufgeschlagenen Eiern. Mit gemahlenen Mandeln wird der Teig schwer und fettig, der Buckel bleibt aus, und die Küchlein kleben in der Form.' },
+    vollkorn: { ok: false, hinweis: 'Madeleines sind eine luftige Eiermasse. Die Kleie im Dinkelvollkornmehl drückt den Schaum zusammen, die Küchlein werden dicht und dunkel, und der typische Buckel bleibt flach.' },
+    natursuess: { ok: true, hinweis: 'Schlage Eier und Kokosblütenzucker zwei, drei Minuten länger, bis sich der Zucker gelöst hat; die Masse wird nicht ganz so hell. Die Madeleines bräunen früher, sieh ab der siebten Minute nach.' },
+    olivenoel: { ok: true, hinweis: 'Olivenöl und Zitrone passen gut zusammen; die Madeleines werden saftiger, schmecken aber nicht mehr nach Butter. Pinsle auch die Form sorgfältig mit Öl aus und bemehle sie wie gewohnt.' },
   },
   tags: ['ohne-ausstecher', 'kinderleicht'],
 };

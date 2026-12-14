@@ -80,6 +80,8 @@ export default {
     milchfrei: { ok: true, hinweis: 'Die Butter durch einen Esslöffel neutrales Öl ersetzen. Der Teig gelingt damit genauso.' },
     zuckerarm: { ok: false, hinweis: 'Der Zucker bindet die Mandeln und bildet die rissige Kruste. Mit Erythrit werden die Ghriba sandig und reißen nicht schön auf.' },
     eifrei: { ok: false, hinweis: 'Die Eier halten den mehlfreien Teig zusammen und lassen ihn aufgehen. Ohne Ei zerfallen die Plätzchen.' },
+    natursuess: { ok: true, hinweis: 'Der Teig gelingt mit Kokosblütenzucker gut und schmeckt nach Karamell. Der Mantel wird aber braun statt weiß, und die Risse zeichnen sich weniger ab; wälze die Kugeln trotzdem zweimal.' },
+    olivenoel: { ok: true, hinweis: 'Den Löffel geschmolzene Butter ersetzt du ohne Weiteres durch mildes Olivenöl und rührst es genauso unter die Eier. An den Ghriba merkst du kaum einen Unterschied.' },
   },
   tags: ['ohne-ausstecher', 'verschenken', 'kinderleicht'],
 };

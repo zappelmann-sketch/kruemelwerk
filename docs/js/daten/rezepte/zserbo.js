@@ -96,6 +96,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter in Teig und Glasur durch Backmargarine aus dem Block ersetzen, die Milch durch Haferdrink. In Ungarn wird Zserbó ohnehin oft mit Margarine gebacken. Auf eine Zartbitterschokolade ohne Milchbestandteile achten.' },
     zuckerarm: { ok: true, hinweis: 'Zucker in Teig und Nussfüllung durch Erythrit ersetzen; die Hefe arbeitet auch ohne Zucker, nur etwas langsamer. Die Konfitüre bringt weiter Zucker mit. Fruchtaufstrich mit weniger Zucker ist dünner und weicht die Teigplatten stärker auf.' },
     eifrei: { ok: true, hinweis: 'Die beiden Eigelb durch zwei Esslöffel Milch ersetzen. Der Teig wird etwas weniger mürbe, lässt sich aber genauso ausrollen.' },
+    nussmehl: { ok: false, hinweis: 'Zserbó ist ein Hefeteig. Ohne das Klebergerüst aus Mehl geht nichts auf, und die dünnen Platten aus gemahlenen Mandeln lassen sich weder ausrollen noch schichten.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl braucht der Teig einen Schuss Milch mehr und eine halbe Stunde länger Ruhe. Die Platten reißen leichter, rolle sie deshalb auf Backpapier aus und stürze sie in die Form.' },
+    natursuess: { ok: true, hinweis: 'Kokosblütenzucker passt mit seiner Karamellnote gut zu Walnuss und Aprikose, und die Hefe verträgt ihn. Der Deckel bräunt schneller, lege deshalb schon nach 20 Minuten Backpapier darauf.' },
+    olivenoel: { ok: false, hinweis: 'Für die vier dünnen Platten wird Butter wie bei Mürbeteig ins Mehl gerieben. Mit Olivenöl wird der Teig ölig und reißt beim Umlegen, und die Schokoladenglasur bleibt weich.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'festlich', 'verschenken'],
 };

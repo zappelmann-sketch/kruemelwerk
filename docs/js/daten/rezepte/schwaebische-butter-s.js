@@ -81,6 +81,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block und die Milch im Eigelb durch Haferdrink ersetzen. Der Teig wird weicher: 30 Minuten länger kühlen.' },
     zuckerarm: { ok: true, hinweis: 'Zucker im Teig durch fein gemahlenes Erythrit ersetzen und statt Hagelzucker gehobelte Mandeln aufstreuen. Die S bräunen weniger, also nach Zeit backen.' },
     eifrei: { ok: true, hinweis: 'Die Eigelb im Teig durch 2 Esslöffel kalte Milch ersetzen und die S mit Milch statt Eigelb bestreichen. Sie glänzen dann weniger, und der Hagelzucker hält etwas schlechter.' },
+    nussmehl: { ok: false, hinweis: 'Ohne Mehl reißen die dünnen Stränge beim Biegen, und der butterreiche Teig aus gemahlenen Mandeln läuft im Ofen so breit, dass vom S nur ein flacher, dunkler Fladen bleibt.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl werden die S kerniger und dunkler. Knete einen Esslöffel Milch mehr ein und lass den Teig eine halbe Stunde länger kühlen, dann reißen die Stränge beim Rollen nicht.' },
+    natursuess: { ok: true, hinweis: 'Der Teig gelingt mit Kokosblütenzucker gut, statt weißer Hagelzuckerperlen gibt es aber eine braune, karamellige Kruste. Backe die S 10 Grad kühler und schau ab der achten Minute nach, die Enden dunkeln schnell.' },
+    olivenoel: { ok: false, hinweis: 'Butter-S leben vom Butteraroma, und mit Olivenöl wird der Mürbeteig so weich und ölig, dass sich die Stränge weder sauber rollen noch zum S legen lassen.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'kinderleicht', 'verschenken'],
 };

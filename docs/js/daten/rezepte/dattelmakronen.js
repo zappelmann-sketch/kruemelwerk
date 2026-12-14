@@ -80,6 +80,7 @@ export default {
     milchfrei: { ok: true, hinweis: 'Das Rezept kommt ganz ohne Butter und Milch aus.' },
     zuckerarm: { ok: false, hinweis: 'Datteln bestehen zu rund zwei Dritteln aus Zucker. Mit Erythrit statt Zucker wird der Eischnee weniger standfest – zuckerarm werden die Makronen so trotzdem nicht.' },
     eifrei: { ok: false, hinweis: 'Der Eischnee hält Datteln und Mandeln zusammen. Ohne Eiweiß gibt es keine Makrone.' },
+    natursuess: { ok: false, hinweis: 'Hier trägt der Eischnee allein die schweren Datteln und Mandeln. Mit Kokosblütenzucker wird er weich und wenig standfest, die Häufchen sacken zusammen und laufen über den Oblatenrand.' },
   },
   tags: ['ohne-ausstecher', 'verschenken', 'resteverwertung'],
 };

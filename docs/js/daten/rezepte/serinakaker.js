@@ -80,6 +80,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Den Teig 30 Minuten länger kühlen.' },
     zuckerarm: { ok: true, hinweis: 'Im Teig fein gemahlenes Erythrit nehmen. Hagelzucker gibt es nicht als Erythrit: Bestreue die Plätzchen dann nur mit gehackten Mandeln.' },
     eifrei: { ok: true, hinweis: 'Das Ei im Teig durch 3 Esslöffel Milch ersetzen und die Plätzchen mit Milch statt Eiweiß bestreichen. Der Belag hält etwas schlechter.' },
+    nussmehl: { ok: false, hinweis: 'Bei so viel Butter laufen die Plätzchen mit gemahlenen Mandeln statt Mehl breit und fettig auseinander. Das Gabelmuster verschwindet, und hell bleiben sie auch nicht.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl werden die Serinakaker kerniger und dunkler. Lass den Teig eine halbe Stunde länger kühlen, damit die Kleie quellen kann, und knete einen Esslöffel Milch ein, wenn er bröselt.' },
+    natursuess: { ok: true, hinweis: 'Mit Kokosblütenzucker werden die Plätzchen karamellig und bräunlich, statt weißer Hagelzuckerperlen bildet sich eine braune Kruste. Nimm sie heraus, sobald die Ränder fest sind.' },
+    olivenoel: { ok: false, hinweis: 'Serinakaker sind schlichtes Buttergebäck. Mit Olivenöl fehlt genau das Aroma, das sie ausmacht, und der Biss wird ölig-sandig statt knusprig.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'kinderleicht', 'schnell'],
 };

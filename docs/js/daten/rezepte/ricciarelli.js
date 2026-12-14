@@ -84,6 +84,7 @@ export default {
     milchfrei: { ok: true, hinweis: 'Das Rezept kommt ganz ohne Butter und Milch aus.' },
     zuckerarm: { ok: false, hinweis: 'Der Puderzucker bindet Mandeln und Eiweiß und bildet die rissige Kruste. Mit Erythrit kristallisiert der Teig anders aus, und die Ricciarelli werden sandig statt weich.' },
     eifrei: { ok: false, hinweis: 'Der Eischnee hält den mehlfreien Teig zusammen und lässt ihn leicht aufgehen. Ohne Ei zerfallen die Rauten.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker sehr fein: Die Ricciarelli werden bräunlich und karamellig, die Kruste braun statt weiß und weniger rissig. Lass den Teig die ganze Nacht ruhen und die Rauten gut antrocknen.' },
   },
   tags: ['ohne-ausstecher', 'verschenken', 'festlich'],
 };

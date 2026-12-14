@@ -93,6 +93,8 @@ export default {
     milchfrei: { ok: false, hinweis: 'Butter, Sahne und Butterkekse bringen Milch in alle drei Schichten. Ein milchfreier Nachbau braucht für jede davon Ersatz und ist nicht erprobt.' },
     zuckerarm: { ok: false, hinweis: 'Die Vanillecreme besteht zum größten Teil aus Puderzucker. Mit Erythrit wird sie körnig und schmeckt kühlend.' },
     eifrei: { ok: true, hinweis: 'Statt der Eier je Ei 3 Esslöffel Milch in die warme Schokoladenbutter rühren. Der Boden wird etwas bröseliger, hält nach dem Kühlen aber gut.' },
+    natursuess: { ok: false, hinweis: 'Die Vanillecreme besteht zum größten Teil aus Puderzucker und wird nicht gebacken. Mit Kokosblütenzucker wird sie braun und körnig und schmeckt nach Karamell statt nach Vanille.' },
+    olivenoel: { ok: false, hinweis: 'Die Vanillecreme ist eine Buttercreme und muss im Kühlschrank fest werden. Mit Olivenöl bleibt sie weich, und die drei Schichten lassen sich nicht sauber schneiden.' },
   },
   hinweise: ['Das Ei im Boden wird nur im Wasserbad erhitzt, nicht gebacken. Nimm ganz frische Eier und rühre, bis die Masse eindickt und mindestens 70 °C erreicht. Für Schwangere, Kleinkinder, ältere und abwehrgeschwächte Menschen lieber die Variante ohne Ei wählen.'],
   tags: ['ohne-backen', 'klassiker', 'verschenken'],

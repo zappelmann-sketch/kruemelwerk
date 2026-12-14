@@ -89,6 +89,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Geschmolzene Backmargarine statt Butterschmalz und Butter, Wasser statt Milch. Der Teig wird etwas weniger mürbe.' },
     zuckerarm: { ok: true, hinweis: 'Den Zucker im Teig kannst du durch Erythrit ersetzen. Die Datteln bringen aber selbst viel Zucker mit.' },
     glutenfrei: { ok: false, hinweis: 'Der Teig besteht fast nur aus Weizengrieß. Dafür gibt es keinen Ersatz, der sich genauso prägen lässt.' },
+    nussmehl: { ok: true, hinweis: 'Der Grieß trägt den Teig, gemahlene Mandeln statt Mehl machen ihn nur etwas mürber und nussiger. Pudere das Model damit nur hauchdünn aus, sonst bleiben Krümel im Muster.' },
+    vollkorn: { ok: true, hinweis: 'Das wenige Mehl im Grießteig fällt als Dinkelvollkornmehl kaum auf, der Teig wird eine Spur kerniger. Bröselt er beim Zusammendrücken noch, träufle einen Teelöffel Milch mehr dazu.' },
+    natursuess: { ok: true, hinweis: 'Bei so wenig Zucker im Teig merkst du Kokosblütenzucker kaum, er passt gut zur Dattelfüllung. Die Plätzchen werden eine Spur dunkler, das Muster bleibt gut zu sehen.' },
+    olivenoel: { ok: true, hinweis: 'Reibe den Grieß genauso mit mildem Olivenöl ein, statt Butterschmalz zu schmelzen. Der Teig wird etwas weicher und weniger buttrig, Rosenwasser und Datteln kommen dafür klarer heraus.' },
   },
   tags: ['festlich', 'ohne-ausstecher', 'verschenken'],
 };

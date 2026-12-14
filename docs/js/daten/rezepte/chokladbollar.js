@@ -70,6 +70,8 @@ export default {
     glutenfrei: { ok: true, hinweis: 'Ausdrücklich glutenfreie Haferflocken nehmen. Ob Hafer bei Zöliakie vertragen wird, bitte ärztlich klären.' },
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen und für Kinder Haferdrink statt Milch nehmen. Die Kugeln werden etwas weicher: länger kühlen.' },
     zuckerarm: { ok: true, hinweis: 'Den Zucker durch Erythrit ersetzen. Die Körnchen knirschen wie beim Original, auf der Zunge fühlt sich Erythrit aber leicht kühl an. Vanillezucker durch etwas Vanillemark ersetzen.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker fein, denn in der kalten Masse löst er sich nicht auf. Die Kugeln schmecken dann leicht karamellig, was gut zu Kakao und Kaffee passt.' },
+    olivenoel: { ok: false, hinweis: 'Die Kugeln werden nur fest, weil die Butter im Kühlschrank erstarrt. Mit Olivenöl bleibt die Masse schmierig, die Kugeln halten ihre Form nicht und glänzen fettig.' },
   },
   hinweise: ['Die Kugeln enthalten kalten Kaffee und damit etwas Koffein. Für Kinder Milch oder Wasser nehmen.'],
   tags: ['klassiker', 'ohne-backen', 'ohne-ausstecher', 'kinderleicht', 'schnell'],

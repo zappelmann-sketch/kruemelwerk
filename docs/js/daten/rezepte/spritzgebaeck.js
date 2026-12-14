@@ -88,6 +88,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen; sie lässt sich ebenso schaumig schlagen. Eine Kuvertüre mit dem Hinweis „vegan“ wählen, viele Sorten enthalten Milchspuren.' },
     zuckerarm: { ok: true, hinweis: 'Puderzucker durch fein gemahlenes Erythrit ersetzen. Das Gebäck bräunt kaum, also nach Zeit backen. Die Kuvertüre bleibt zuckerhaltig: zuckerreduzierte Kuvertüre nehmen oder das Tauchen weglassen.' },
     eifrei: { ok: true, hinweis: 'Das Ei durch 3 Esslöffel Milch ersetzen. Das Gebäck wird noch zarter und lässt sich genauso gut spritzen, zerbricht aber warm noch leichter.' },
+    nussmehl: { ok: false, hinweis: 'Ohne Mehl reißt der Teig beim Spritzen, und im Ofen laufen die Kringel aus gemahlenen Mandeln breit, sodass die feinen Rillen verschwinden.' },
+    vollkorn: { ok: false, hinweis: 'Dinkelvollkornmehl macht den Teig so fest, dass er kaum noch durch die Sterntülle geht, und die Kleie lässt die feinen Rillen ausfransen.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker fein, sonst knirscht der Teig und verstopft die Tülle. Das Gebäck wird karamellfarben und bräunt früher, backe es 10 Grad kühler und prüfe die Unterseite.' },
+    olivenoel: { ok: false, hinweis: 'Spritzgebäck braucht schaumig geschlagene Butter, die im Kühlschrank wieder fest wird. Mit Olivenöl lässt sich nichts aufschlagen, und die Rillen verlaufen im Ofen.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'verschenken'],
 };

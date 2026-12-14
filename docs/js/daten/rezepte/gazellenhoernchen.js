@@ -85,6 +85,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter in Teig und Füllung durch Backmargarine aus dem Block oder neutrales Öl ersetzen. Das gelingt gut, nur der Buttergeschmack fehlt.' },
     zuckerarm: { ok: false, hinweis: 'Der Zucker macht die Mandelfüllung formbar und hält sie saftig. Mit Erythrit wird sie bröselig und kristallisiert aus.' },
     eifrei: { ok: true, hinweis: 'Das Ei im Teig durch drei Esslöffel Wasser ersetzen und einen Teelöffel mehr Butter nehmen. Der Teig ist dann etwas weniger geschmeidig: ein paar Minuten länger kneten.' },
+    nussmehl: { ok: false, hinweis: 'Der Teig muss elastisch sein und sich hauchdünn ausrollen lassen, das schafft nur Mehl mit Kleber. Mit gemahlenen Mandeln reißt er sofort und lässt sich nicht um die Füllung legen.' },
+    vollkorn: { ok: false, hinweis: 'Der Teig wird so dünn ausgerollt, dass man fast hindurchsieht. Die Kleie im Dinkelvollkornmehl lässt ihn dabei reißen, und die Hörnchen werden dunkel und fest statt hell und zart.' },
+    natursuess: { ok: true, hinweis: 'Kokosblütenzucker steckt nur in der Füllung: Mahle ihn sehr fein, sonst knirscht sie. Sie wird dunkler und leicht karamellig, passt gut zu Zimt und schimmert bräunlich durch den dünnen Teig.' },
+    olivenoel: { ok: true, hinweis: 'Die geschmolzene Butter in Teig und Füllung ersetzt du einfach durch mildes Olivenöl. Am Ergebnis ändert sich kaum etwas, der Teig wird höchstens eine Spur geschmeidiger.' },
   },
   tags: ['festlich', 'verschenken', 'ohne-ausstecher'],
 };

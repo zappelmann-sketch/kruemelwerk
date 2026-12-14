@@ -29,6 +29,8 @@ const LUCIDE = {
   lineal: 'ruler', haende: 'hand', pinsel: 'paintbrush', tanne: 'tree-pine', timer: 'timer', lupe: 'zoom-in', menue: 'menu', ziel: 'target', rakete: 'rocket', wein: 'wine',
   gewicht: 'weight', anhang: 'paperclip', pin: 'pin', daumen: 'thumbs-up', lampe: 'lightbulb', verlauf: 'history', mehr: 'ellipsis', hand: 'pointer', karteort: 'map',
   tuer: 'door-open', luefter: 'fan', 'pfeil-hoch': 'arrow-up', 'pfeil-runter': 'arrow-down', datei: 'file-text', paragraf: 'scale', wlan: 'wifi',
+  // Ernährungsweisen
+  spiegelei: 'egg-fried', kornlos: 'wheat-off', feder: 'feather', hantel: 'dumbbell', knochen: 'bone', traube: 'grape', tacho: 'gauge', keim: 'sprout', salat: 'salad',
 };
 
 fs.mkdirSync(LAGER, { recursive: true });

@@ -91,6 +91,8 @@ export default {
     milchfrei: { ok: true, hinweis: 'Die Schalen enthalten keine Milch. Für die Füllung eine vegane Zartbitterschokolade mit pflanzlicher Schlagcreme auf Hafer- oder Sojabasis aufgießen und die Butter weglassen; die Ganache wird etwas weicher.' },
     zuckerarm: { ok: false, hinweis: 'Puderzucker und Zucker bilden mit dem Eiweiß das Gerüst der Schalen. Mit Erythrit bekommen sie weder die glatte Haut noch das Füßchen.' },
     eifrei: { ok: false, hinweis: 'Die Schalen bestehen zu einem guten Teil aus Eischnee. Rezepte mit Kichererbsenwasser gibt es, sie gelingen aber auch Geübten nicht zuverlässig.' },
+    natursuess: { ok: false, hinweis: 'Macarons brauchen fein gesiebten Puderzucker und einen sehr stabilen Eischnee. Kokosblütenzucker lässt den Schnee einsinken und macht die Masse feucht, die Schalen reißen und bekommen kein Füßchen.' },
+    olivenoel: { ok: true, hinweis: 'Rühre den Löffel mildes Olivenöl genauso unter die warme Ganache. Sie wird etwas weicher und glänzt schön; lass sie ruhig etwas länger anziehen, bevor du spritzt.' },
   },
   tags: ['festlich', 'verschenken', 'ohne-ausstecher'],
 };

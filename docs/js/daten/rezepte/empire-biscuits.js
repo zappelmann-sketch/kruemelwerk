@@ -87,6 +87,10 @@ export default {
     glutenfrei: { ok: true, hinweis: 'Mit glutenfreier Mehlmischung gelingt der Butterteig gut, er ist aber brüchiger: zwischen zwei Bögen Backpapier 5 statt 4 mm dick ausrollen und die Kekse erst kalt bewegen.' },
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Der Teig wird weicher: 30 Minuten länger kühlen.' },
     zuckerarm: { ok: false, hinweis: 'Im Teig ginge fein gemahlenes Erythrit, doch Guss, Konfitüre und Belegkirschen bestehen fast nur aus Zucker. Zuckerarm wird dieses Gebäck nicht.' },
+    nussmehl: { ok: false, hinweis: 'Ohne Ei und mit so viel Butter hält ein Teig aus gemahlenen Mandeln nicht zusammen. Die dünnen Kreise laufen im Ofen breit und zerbrechen, wenn du sie mit Konfitüre zusammensetzt.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl schmecken die Biscuits kerniger, fast wie ein Vollkornkeks. Knete einen Esslöffel kaltes Wasser unter und kühle den Teig eine Stunde, dann reißt er beim Ausrollen nicht.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker für Teig und Guss fein. Die Kekse werden karamellig und bräunen früher, bleib ab der achten Minute am Ofen; der Guss trocknet hellbraun statt weiß.' },
+    olivenoel: { ok: false, hinweis: 'Der Teig lebt von fester Butter: Mit Olivenöl wird er zu weich, um ihn dünn auszurollen und sauber auszustechen, und der feine Buttergeschmack der Biscuits fehlt.' },
   },
   tags: ['klassiker', 'ausstecher', 'festlich'],
 };

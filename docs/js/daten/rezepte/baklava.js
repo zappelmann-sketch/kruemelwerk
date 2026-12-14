@@ -93,6 +93,8 @@ export default {
     milchfrei: { ok: true, hinweis: 'Statt Butterschmalz ein neutrales Öl zum Bestreichen nehmen. Die Blätter werden genauso knusprig, nur das buttrige Aroma fehlt.' },
     glutenfrei: { ok: false, hinweis: 'Für hauchdünnen Filoteig gibt es keinen glutenfreien Ersatz, der sich in Lagen schichten lässt.' },
     zuckerarm: { ok: false, hinweis: 'Der Sirup macht die Baklava aus. Mit Erythrit kristallisiert er beim Abkühlen und tränkt nicht.' },
+    natursuess: { ok: true, hinweis: 'Der Sirup wird mit Kokosblütenzucker dunkelbraun und schmeckt nach Karamell, die Baklava sieht dadurch kräftiger aus. Lass ihn nur leise köcheln und schöpfe den Schaum ab.' },
+    olivenoel: { ok: true, hinweis: 'Filoteig lässt sich gut mit mildem Olivenöl bestreichen und wird damit sehr knusprig. Nur das nussige Aroma des Butterschmalzes fehlt, die Pistazien kommen dafür klarer heraus.' },
   },
   tags: ['festlich', 'ohne-ausstecher', 'verschenken'],
 };

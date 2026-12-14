@@ -83,6 +83,7 @@ export default {
     milchfrei: { ok: true, hinweis: 'Der Teig kommt ohne Butter aus. Nimm eine Zartbitterschokolade mit dem Hinweis „vegan“, dann ist auch keine Milch im Spiel.' },
     zuckerarm: { ok: false, hinweis: 'Der Zucker bindet Mandeln und Eiweiß zu einem formbaren Teig und bildet beim Trocknen die Kruste, die das Muster hält. Mit Erythrit zerlaufen die Tatzen oder werden sandig.' },
     eifrei: { ok: false, hinweis: 'Das Eiweiß bindet den mehlfreien Teig. Ohne es zerfallen die Tatzen.' },
+    natursuess: { ok: true, hinweis: 'Schlage den Eischnee mit fein gemahlenem Kokosblütenzucker etwas länger, er bleibt weicher als gewohnt. Lass die Tatzen besonders gründlich trocknen; die Kruste wird dunkler und das Muster etwas weicher.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'verschenken'],
 };

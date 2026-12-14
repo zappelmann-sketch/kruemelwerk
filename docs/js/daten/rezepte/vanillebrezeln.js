@@ -83,6 +83,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block und die Milch in der Glasur durch Haferdrink ersetzen. Den Teig 30 Minuten länger kühlen.' },
     zuckerarm: { ok: true, hinweis: 'Puderzucker in Teig und Glasur durch fein gemahlenes Erythrit ersetzen. Die Glasur trocknet matt und etwas körnig.' },
     eifrei: { ok: true, hinweis: 'Das Ei durch 3 Esslöffel kalte Milch ersetzen. Der Teig wird mürber und reißt beim Schlingen leichter.' },
+    nussmehl: { ok: false, hinweis: 'Lange, dünne Stränge lassen sich aus einem Teig mit gemahlenen Mandeln nicht rollen und schlingen. Sie reißen, und im Ofen laufen die Brezeln breit.' },
+    vollkorn: { ok: false, hinweis: 'Die langen, dünnen Stränge reißen mit Dinkelvollkornmehl beim Schlingen, und der kernige Geschmack überdeckt die feine Vanille dieser hellen Brezeln.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker für Teig und Glasur fein. Die Glasur wird hellbraun statt weiß und trocknet langsamer, und weil die dünnen Stränge früher bräunen, backe sie 10 Grad kühler.' },
+    olivenoel: { ok: false, hinweis: 'Mit Olivenöl wird der Mürbeteig weich und ölig. Lange, dünne Stränge lassen sich daraus nicht rollen und schlingen, und neben der Vanille fehlt das Butteraroma.' },
   },
   tags: ['ohne-ausstecher', 'kinderleicht', 'verschenken'],
 };

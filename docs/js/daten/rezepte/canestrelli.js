@@ -85,6 +85,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Der Teig wird weicher: 30 Minuten länger kühlen.' },
     zuckerarm: { ok: true, hinweis: 'Puderzucker im Teig und zum Bestäuben durch fein gemahlenes Erythrit ersetzen. Der Mantel fühlt sich auf der Zunge leicht kühl an.' },
     eifrei: { ok: false, hinweis: 'Das gekochte Eigelb ist das Besondere an Canestrelli. Ohne es wird ein gewöhnlicher, weniger zarter Mürbeteig daraus.' },
+    nussmehl: { ok: false, hinweis: 'Canestrelli sind schon mit Mehl so mürbe, dass sie warm bei der kleinsten Bewegung brechen. Mit gemahlenen Mandeln zerläuft der butterreiche Teig, und die Blüten mit Loch halten nicht.' },
+    vollkorn: { ok: false, hinweis: 'Canestrelli leben von hellem Teig, der auf der Zunge zergeht. Dinkelvollkornmehl macht sie dunkel, kernig und fester, damit geht genau dieser Reiz verloren.' },
+    natursuess: { ok: false, hinweis: 'Die Blüten sollen hell bleiben und wie verschneit aussehen. Gemahlener Kokosblütenzucker ist braun, zieht Feuchtigkeit und schmilzt auf der Oberfläche, statt als weiße Schicht liegen zu bleiben.' },
+    olivenoel: { ok: false, hinweis: 'Der Teig entsteht aus cremig gerührter Butter und wird dick ausgestochen, Butter ist hier der Geschmack. Mit Olivenöl bleibt er zu weich zum Ausstechen, und der zarte Schmelz fehlt.' },
   },
   tags: ['ausstecher', 'verschenken', 'festlich'],
 };

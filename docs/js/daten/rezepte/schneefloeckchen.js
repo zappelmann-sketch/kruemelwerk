@@ -82,6 +82,10 @@ export default {
     glutenfrei: { ok: true, hinweis: 'Das Mehl durch glutenfreie Mehlmischung ersetzen; die Speisestärke ist ohnehin glutenfrei. Weil der Teig kaum Kleber braucht, gelingen die Schneeflöckchen damit sehr gut.' },
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Die Plätzchen schmecken weniger buttrig; den Teig 30 Minuten länger kühlen.' },
     zuckerarm: { ok: true, hinweis: 'Puderzucker durch fein gemahlenes Erythrit ersetzen. Es kühlt auf der Zunge leicht, die Plätzchen bleiben aber zart.' },
+    nussmehl: { ok: false, hinweis: 'Schneeflöckchen sollen weiß bleiben und zergehen. Mit gemahlenen Mandeln werden sie beige, bräunen schnell und laufen breit, weil der sehr weiche Butterteig keinen Halt mehr hat.' },
+    vollkorn: { ok: false, hinweis: 'Ihr Reiz ist die schneeweiße Farbe und der zarte Schmelz. Mit Dinkelvollkornmehl werden sie dunkel und kernig, damit wären es keine Schneeflöckchen mehr.' },
+    natursuess: { ok: false, hinweis: 'Schneeflöckchen müssen schneeweiß sein. Mit Kokosblütenzucker werden Teig und Puderzuckerschicht braun, und der Karamellgeschmack überdeckt die feine Butter.' },
+    olivenoel: { ok: false, hinweis: 'Das Gebäck lebt von fester, cremig gerührter Butter und ihrem Geschmack. Mit Olivenöl lässt sich der Teig nicht zu Kugeln rollen, und die Schneeflöckchen zerlaufen im Ofen.' },
   },
   tags: ['ohne-ausstecher', 'kinderleicht', 'verschenken'],
 };

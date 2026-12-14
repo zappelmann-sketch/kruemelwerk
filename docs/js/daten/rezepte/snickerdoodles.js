@@ -80,6 +80,10 @@ export default {
     glutenfrei: { ok: true, hinweis: 'Mit glutenfreier Mehlmischung gelingen sie gut; das Backpulver auf „glutenfrei“ prüfen. Den Teig 30 Minuten länger kühlen.' },
     milchfrei: { ok: true, hinweis: 'Mit Backmargarine aus dem Block gelingen sie, schmecken aber weniger buttrig.' },
     zuckerarm: { ok: false, hinweis: 'Der Zucker macht den Teig weich und lässt die Oberfläche aufreißen. Mit Erythrit bleiben die Kekse glatt und trocken, und der Zimtzucker-Mantel schmeckt kühlend.' },
+    nussmehl: { ok: false, hinweis: 'Snickerdoodles brauchen Mehl, um kuppelförmig aufzugehen und aufzureißen. Mit gemahlenen Mandeln und so viel Butter laufen sie flach und fettig auseinander.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl werden die Snickerdoodles kerniger und etwas fester. Lass den Teig eine Stunde kühlen und nimm sie eine Minute früher heraus, damit sie innen weich bleiben.' },
+    natursuess: { ok: true, hinweis: 'Mit Kokosblütenzucker werden die Snickerdoodles karamellig und weicher, die Kruste wird bräunlich statt hell. Richte dich beim Herausnehmen nach den festen Rändern, nicht nach der Farbe.' },
+    olivenoel: { ok: true, hinweis: 'Schlage Eier und Zucker schaumig und lass das Olivenöl einlaufen. Kühle den weichen Teig eine Stunde und setze die Kugeln mit mehr Abstand, sie laufen breiter und schmecken weniger buttrig.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'kinderleicht'],
 };

@@ -89,6 +89,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block und Milch durch Haferdrink ersetzen. Der Teig wird weicher: jede Kühlzeit um 15 Minuten verlängern.' },
     zuckerarm: { ok: true, hinweis: 'Puderzucker durch fein gemahlenes Erythrit ersetzen. Der Teig verhält sich beim Formen gleich, bräunt aber kaum – nach Zeit backen.' },
     eifrei: { ok: true, hinweis: 'Das Eigelb durch einen Esslöffel Milch ersetzen und zum Kleben Milch statt Eiweiß aufpinseln. Die Teile halten etwas schwächer, also besonders fest andrücken.' },
+    nussmehl: { ok: false, hinweis: 'Mit gemahlenen Mandeln statt Mehl hält der Teig keine scharfen Kanten, die dünnen Scheiben laufen breit und bräunen schnell, und das Schachbrettmuster verschwimmt.' },
+    vollkorn: { ok: false, hinweis: 'Dinkelvollkornmehl macht den hellen Teig bräunlich und gesprenkelt. Damit fehlt der klare Kontrast zwischen Hell und Dunkel, von dem dieses Gebäck lebt.' },
+    natursuess: { ok: false, hinweis: 'Mit Kokosblütenzucker wird der helle Teig karamellbraun und bräunt im Ofen früher. Hell und Dunkel lassen sich dann kaum noch unterscheiden, und das Muster geht verloren.' },
+    olivenoel: { ok: false, hinweis: 'Für Schachbrett und Schnecke muss der Teig kalt und kantig formbar sein. Mit Olivenöl bleibt er weich und ölig, und die Linien zwischen Hell und Dunkel verlaufen.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'verschenken'],
 };

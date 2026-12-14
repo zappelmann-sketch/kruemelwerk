@@ -80,6 +80,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen und eine Zartbitterschokolade mit dem Hinweis „vegan“ nehmen. Den Teig 30 Minuten länger kühlen.' },
     zuckerarm: { ok: true, hinweis: 'Erythrit vorher zu feinem Puder mahlen. Die Hälften werden etwas sandiger und bleiben heller; die Schokolade bringt weiterhin Zucker mit.' },
     eifrei: { ok: true, hinweis: 'Baci di dama enthalten kein Ei.' },
+    nussmehl: { ok: false, hinweis: 'Ohne Ei und Mehl hält nichts den butterreichen Nussteig zusammen. Mit gemahlenen Mandeln schmelzen die kleinen Kugeln im Ofen flach und werden fettig statt zu runden Kuppeln.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl werden die Kuppeln kerniger und dunkler, die gerösteten Haselnüsse tragen das gut. Knete einen Teelöffel kaltes Wasser unter, damit die kleinen Kugeln beim Rollen nicht reißen.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker fein, sonst bleiben die kleinen Kuppeln körnig. Sie werden dunkler und schmecken karamellig; nimm sie heraus, sobald der Boden goldgelb ist.' },
+    olivenoel: { ok: false, hinweis: 'Die Kuppeln behalten ihre Form nur, weil die kalte Butter im Teig fest wird. Mit Olivenöl bleibt er weich, und die Kugeln laufen im Ofen flach.' },
   },
   tags: ['ohne-ausstecher', 'verschenken', 'festlich'],
 };

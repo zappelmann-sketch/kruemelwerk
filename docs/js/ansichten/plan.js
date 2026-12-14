@@ -10,7 +10,7 @@ import { bildTag, bildFarbe } from '../kern/eigene.js';
 import { KETTEN } from '../daten/preise.js';
 import { dauer, geld, zahl } from '../rechnen/mengen.js';
 import { kosten, STROM } from '../rechnen/kosten.js';
-import { bewerten, STUFEN } from '../rechnen/eignung.js';
+import { bewerten, marken, ofenAnpassung } from '../rechnen/eignung.js';
 import { glaetten } from '../rechnen/kennzahlen.js';
 import {
   saison, kalender, tagesablauf, alsIcs, vorschlaege, kennwerte, gueltig, tagNr, datumText, datumKurz, nochText, uhrzeit,
@@ -62,7 +62,18 @@ function lage(mitKalender) {
   const heute = heuteText();
   const s = saison(heute);
   const ziel = gueltig(pl.ziel) ? pl.ziel : s.heiligabend;
-  const opt = { ofen: e.ofen, gleichzeitig: e.blecheGleichzeitig };
+  // Sorten, deren Zutaten fürs Gesundheitsprofil getauscht sind und darum kühler backen: { <Rezept>: Grad } – wie im Rezept und im Backmodus
+  const profil = lesen('profil');
+  const kuehler = {};
+  if (profil && (profil.aktiv || []).length) {
+    for (const p of plan) {
+      const r = REZEPT[p.rezept];
+      if (!r.ofen || r.id in kuehler) continue;
+      const o = ofenAnpassung(r, bewerten(r, profil).tausch, e);
+      kuehler[r.id] = (o && o.grad) || 0;
+    }
+  }
+  const opt = { ofen: e.ofen, gleichzeitig: e.blecheGleichzeitig, kuehler };
   const k = mitKalender ? kalender(plan, { heute, ziel: pl.ziel, tage: pl.tage, minuten: pl.minuten, termine: pl.termine || {}, start: pl.start, ...opt }) : null;
   return { e, plan, fremd: roh_.filter((p) => p && !istRezept(p.rezept)), pl, heute, s, ziel, opt, k };
 }
@@ -91,14 +102,15 @@ function summen(L) {
   return s;
 }
 
+const aufzaehlung = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} und ${l[l.length - 1]}`);
+
 // ───────── Teil 1: Meine Sorten ─────────
 
 function eignungMarke(r) {
   const profil = lesen('profil');
   if (!profil || !(profil.aktiv || []).length) return '';
   const u = bewerten(r, profil);
-  const st = STUFEN[u.stufe];
-  return html`<span class="marke marke--${st.marke}" title="${u.grund || 'Passt zu deinem Gesundheitsprofil'}">${icon(st.icon)}<span class="nur-vorlesen">Gesundheitsprofil: </span>${st.name}</span>`;
+  return html`${marken(u).map((m, i) => html`<span class="marke marke--${m.marke}"${i ? '' : html` title="${u.grund || 'Passt zu deinem Gesundheitsprofil'}"`}>${icon(m.icon)}<span class="nur-vorlesen">${i ? '' : 'Gesundheitsprofil: '}${m.vor}</span>${m.name}</span>`)}`;
 }
 function fuerMarke(p) {
   if (!p.fuer && !p.bis) return '';
@@ -397,6 +409,7 @@ function ablaufHtml(L) {
   const kwh = L.e.ofen === 'gas' || !a.ofenzeit ? null : a.vorheizen * STROM.vorheizen + ((L.e.ofen === 'umluft' ? STROM.umluft : STROM.ober) * Math.max(0, a.ofenzeit - a.vorheizen * 15)) / 60;
   const temps = [...new Set(a.temperaturen)];
   const folge = a.temperaturen.filter((t, i) => i === 0 || t !== a.temperaturen[i - 1]);
+  const kuehlere = [...new Set(tag.eintraege.filter((x) => L.opt.kuehler[x.rezept]).map((x) => REZEPT[x.rezept].name))];
   return html`<div class="abschnitt-kopf bp-abschnitt-kopf"><h2 id="bp-ab-t">Tagesablauf: ${datumText(tag.datum)}</h2>
       <button type="button" class="knopf nicht-drucken" data-tun="drucken" data-fokus="drucken">${icon('drucken')} Drucken</button></div>
     <div class="bp-ablauf-wahl nicht-drucken">
@@ -411,6 +424,7 @@ function ablaufHtml(L) {
       <div class="kennzahl"><b>${!a.ofenzeit ? '–' : kwh == null ? 'Gas' : `≈ ${fest(geld(kwh * (Number(L.e.strompreis) || 0)))}`}</b><span>Strom, geschätzt</span></div>
     </div>
     ${temps.length > 1 ? html`<p class="bp-strom">${icon(a.steigend && a.vorheizen === 1 ? 'blitz' : 'thermometer')} ${ofenSatz(a, temps, folge)}</p>` : ''}
+    ${kuehlere.length ? html`<p class="bp-strom">${icon('herzpuls')} Für dein Gesundheitsprofil sind Zutaten getauscht: ${aufzaehlung(kuehlere)} ${kuehlere.length === 1 ? 'backt' : 'backen'} darum kühler als im Rezept – das ist hier eingerechnet.</p>` : ''}
     ${a.ansetzen.length ? html`<p class="bp-strom">${icon('sanduhr')} Heute setzt du ${tag.eintraege.length ? 'außerdem ' : ''}den Teig für ${a.ansetzen.join(', ')} an – er ruht bis zum Backtag.</p>` : ''}
     ${diagrammHtml(a)}
     ${zeitleisteHtml(a)}`;

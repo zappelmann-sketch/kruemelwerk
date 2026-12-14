@@ -94,6 +94,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Geschmack und Form bleiben fast gleich.' },
     zuckerarm: { ok: false, hinweis: 'Honig ist hier Süße, Bindung und Feuchtigkeit zugleich und lässt sich nicht durch Erythrit ersetzen. Der Teig hält sonst nicht zusammen.' },
     eifrei: { ok: true, hinweis: 'Das Ei durch 3 Esslöffel Wasser je Ei ersetzen. Honigteig hält auch ohne Ei; die Lebkuchen werden etwas fester.' },
+    nussmehl: { ok: false, hinweis: 'Honiglebkuchen brauchen die Stärke im Mehl, die den Honig bindet und mit Natron eine lockere Krume bildet. Mit gemahlenen Mandeln bleibt der Teig klebrig, und die Figuren laufen breit.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl werden die Lebkuchen dunkler und herzhafter, das passt gut zum Gewürz. Bröselt der Teig nach dem Ruhen, knete vor dem Ausrollen einen Esslöffel Wasser unter.' },
+    natursuess: { ok: true, hinweis: 'Im Teig schmeckt Kokosblütenzucker nur etwas karamelliger. Die Glasur wird hellbraun und hebt sich wenig ab; mahle den Zucker dafür sehr fein und spritze lieber kräftige Linien.' },
+    olivenoel: { ok: true, hinweis: 'Rühre mildes Olivenöl einfach unter die warme Honigmasse. Bei so wenig Fett und so viel Gewürz merkst du am fertigen Lebkuchen kaum einen Unterschied.' },
   },
   hinweise: [
     'Honig ist für Babys unter einem Jahr nicht geeignet, auch nicht gebacken.',

@@ -77,6 +77,9 @@ export default {
     milchfrei: { ok: true, hinweis: 'Chräbeli enthalten weder Butter noch Milch.' },
     zuckerarm: { ok: false, hinweis: 'Der lange geschlagene Eier-Zucker-Schaum trägt das ganze Gebäck. Mit Erythrit fällt er zusammen.' },
     eifrei: { ok: false, hinweis: 'Ohne den Eischaum gibt es weder Porung noch Füßchen.' },
+    nussmehl: { ok: false, hinweis: 'Chräbeli sind ein Eischaumteig, der beim Trocknen eine Haut bildet und im Ofen auf Füßchen steigt. Ohne Mehl hält die Masse keine Form, und die Füßchen bleiben aus.' },
+    vollkorn: { ok: false, hinweis: 'Feine Porung, helle Oberseite und Füßchen brauchen helles Mehl. Mit Dinkelvollkornmehl wird der Teig schwer und brüchig, die Bögen reißen beim Biegen und steigen kaum.' },
+    natursuess: { ok: false, hinweis: 'Die Eier müssen mit Puderzucker zu einer fast weißen, standfesten Creme aufschlagen. Kokosblütenzucker schlägt sich nicht so auf, die Chräbeli bilden keine trockene Haut und keine Füßchen.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'lange-haltbar', 'verschenken'],
 };

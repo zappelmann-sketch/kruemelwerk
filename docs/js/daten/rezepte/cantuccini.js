@@ -94,6 +94,9 @@ export default {
     milchfrei: { ok: true, hinweis: 'Milch steckt nur in der Eigelbmischung zum Bestreichen. Nimm dafür Haferdrink oder Wasser.' },
     zuckerarm: { ok: true, hinweis: 'Mit Erythrit werden sie etwas heller und härter. Beim zweiten Backen 2 Minuten kürzer.' },
     eifrei: { ok: false, hinweis: 'Ohne Butter und Öl halten allein die Eier den Teig zusammen. Ersatz macht die Rollen brüchig.' },
+    nussmehl: { ok: false, hinweis: 'Ohne Mehl bleibt der Teig eine weiche Mandelpaste: Die Rollen laufen im Ofen breit, und beim Schneiden brechen die Scheiben an den ganzen Mandeln. Knusprig hart werden sie so nicht.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl werden die Cantuccini kerniger und etwas dunkler. Knete einen Esslöffel Wasser unter, falls der Teig bröselt, und schneide die Rollen mit dem Wellenschliffmesser.' },
+    natursuess: { ok: true, hinweis: 'Die Cantuccini werden mit Kokosblütenzucker dunkler und schmecken karamellig. Beim zweiten Backen bräunen sie schneller, prüfe die Schnittflächen deshalb schon nach acht Minuten.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'lange-haltbar', 'verschenken'],
 };

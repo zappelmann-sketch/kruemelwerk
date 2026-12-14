@@ -91,6 +91,10 @@ export default {
     eifrei: { ok: true, hinweis: 'Zum Festkleben und Bestreichen Milch statt Ei nehmen. Die Sterne glänzen dann etwas weniger.' },
     milchfrei: { ok: false, hinweis: 'Butter und Quark sind der Teig. Ersatz blättert kaum – nimm lieber fertigen veganen Blätterteig.' },
     glutenfrei: { ok: false, hinweis: 'Glutenfreier Teig lässt sich nicht falten und blättert nicht auf.' },
+    nussmehl: { ok: false, hinweis: 'Der Quarkblätterteig braucht Mehl mit Kleber, damit er sich falten, dünn ausrollen und zum Stern biegen lässt. Mit gemahlenen Mandeln bricht er und blättert nicht auf.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl blättert der Teig weniger hoch auf und wird kerniger. Kühle ihn nach jedem Falten länger und drücke die Spitzen besonders fest an, denn er ist weniger dehnbar.' },
+    natursuess: { ok: true, hinweis: 'Nur das Bestäuben ändert sich: Fein gemahlener Kokosblütenzucker gibt einen hellbraunen Hauch statt weißem Schnee und zieht schnell ein. Siebe ihn erst direkt vor dem Servieren darüber.' },
+    olivenoel: { ok: false, hinweis: 'Die Blätter entstehen aus Schichten kalter, fester Butter. Olivenöl verbindet sich einfach mit dem Mehl, der Teig blättert nicht auf und lässt sich kaum zu Sternen falten.' },
   },
   tags: ['festlich', 'ohne-ausstecher'],
 };

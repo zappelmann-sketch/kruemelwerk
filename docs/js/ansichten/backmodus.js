@@ -5,9 +5,10 @@ import { lesen, setzen, aendern, neueId } from '../kern/speicher.js';
 import { erlaubt, einwilligen } from '../kern/extern.js';
 import { REZEPT } from '../daten/rezepte/index.js';
 import { SCHRITTE, GERAETE } from '../daten/begriffe.js';
-import { mengeTeile, textFuellen, temperatur, backzeitText, dauer, zahl } from '../rechnen/mengen.js';
+import { mengeTeile, textFuellen, backzeitText, dauer, zahl } from '../rechnen/mengen.js';
 import { ordenStand, neuErreicht } from '../rechnen/orden.js';
-import { rechnen, schrittHtml, gewaehlteMenge, stattText, blechWort } from './rezept.js';
+import { rechnen, schrittHtml, gewaehlteMenge, stattText, blechWort, anpassungHtml, anpassungText, backTemperatur } from './rezept.js';
+import { ofenZusatz } from '../rechnen/eignung.js';
 import { figur } from '../teile/kruemel.js';
 import { kuerzelAn, tipptText } from '../teile/tasten.js';
 import * as wecker from '../teile/wecker.js';
@@ -141,8 +142,9 @@ export async function zeigen(ort, { teile }) {
       <p class="bm-art">${icon(art.icon)} ${art.name}${s.minuten ? html` · etwa ${dauer(s.minuten)}` : ''}</p>
       <h1 tabindex="-1"><span class="nur-vorlesen">Schritt ${i + 1} von ${n}: </span>${s.titel}</h1>
       <p class="bm-text">${schrittHtml(s.text, r, d.kontext)}</p>
+      ${anpassungHtml(d.anpassungen[i])}
       ${s.backen && r.ofen ? html`<div class="bm-ofen">
-        <div>${icon('thermometer')}<span><b>${temperatur(r, d.e)}</b><small>${r.ofen.schiene || 'mittlere Schiene'}</small></span></div>
+        <div>${icon('thermometer')}<span><b>${backTemperatur(r, d)}</b><small>${d.ofenNeu ? `${ofenZusatz(d.ofenNeu)} · ` : ''}${r.ofen.schiene || 'mittlere Schiene'}</small></span></div>
         <div>${icon('timer')}<span><b>${backzeitText(r)}</b><small>je Blech</small></span></div>
         ${b.durchgaenge > 1 ? html`<div>${icon('schichten')}<span><b>${wort} ${blech} von ${zahl(b.durchgaenge)}</b>${b.parallel > 1 ? html`<small>je ${zahl(b.parallel)} Bleche zugleich</small>` : ''}<small>${blech < b.durchgaenge ? html`<button type="button" class="bm-link" data-tun="blech">${b.parallel > 1 ? 'Nächste Bleche einschieben' : 'Nächstes Blech einschieben'}</button>` : b.parallel > 1 ? 'der letzte' : 'das letzte'}</small></span></div>` : ''}
       </div>
@@ -209,7 +211,7 @@ export async function zeigen(ort, { teile }) {
     if (pos < 0) return ['Alles bereit? Du brauchst:', ...d.zeilen.map((p) => { const t = mengeTeile(p.z, p.menge, { mass: p.mass, loeffel, lang: true }); return `${t.zahl} ${t.name}.`; })];
     if (pos >= n) return [`Geschafft. ${zahl(stueck)} Stück ${r.name} sind fertig.`];
     const s = r.schritte[pos];
-    return [`Schritt ${pos + 1} von ${n}: ${s.titel}.`, textFuellen(s.text, r, d.kontext), s.tipp ? `Tipp: ${s.tipp}` : '', s.warnung ? `Achtung: ${s.warnung}` : ''].filter(Boolean);
+    return [`Schritt ${pos + 1} von ${n}: ${s.titel}.`, textFuellen(s.text, r, d.kontext), anpassungText(d.anpassungen[pos]).trim(), s.tipp ? `Tipp: ${s.tipp}` : '', s.warnung ? `Achtung: ${s.warnung}` : ''].filter(Boolean);
   };
   const vortragen = () => vorlesen.umschalten(vortrag(), { knopf: $('[data-tun="vorlesen"]', ort) });
 

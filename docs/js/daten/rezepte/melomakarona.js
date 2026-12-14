@@ -96,6 +96,9 @@ export default {
     glutenfrei: { ok: false, hinweis: 'Mehl und Grieß geben den Plätzchen den Halt, den sie im Sirup brauchen. Glutenfreie Mischungen zerfallen beim Tränken.' },
     zuckerarm: { ok: false, hinweis: 'Der Honigsirup ist das Wesen dieses Gebäcks. Mit Erythrit kristallisiert er beim Abkühlen aus.' },
     alkoholfrei: { ok: true, hinweis: 'Den Weinbrand durch die gleiche Menge Orangensaft ersetzen.' },
+    nussmehl: { ok: false, hinweis: 'Ohne Mehl fehlt dem Ölteig jeder Halt. Aus gemahlenen Mandeln werden die Melomakarona ölig und weich und zerfallen, sobald sie in den Sirup kommen.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl wird der Teig fester: Gib einen Esslöffel Orangensaft mehr dazu. Die Melomakarona werden dunkler und rustikaler und saugen den Sirup gut auf.' },
+    natursuess: { ok: true, hinweis: 'Der Sirup mit Kokosblütenzucker wird dunkel und schmeckt nach Karamell, er schäumt stärker, also schöpfe gründlich ab. Die Plätzchen bräunen früher, schau ab der achtzehnten Minute nach.' },
   },
   hinweise: [
     'Der Sirup enthält Honig. Kinder unter einem Jahr sollen keinen Honig essen.',

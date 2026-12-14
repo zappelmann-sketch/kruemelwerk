@@ -1,5 +1,5 @@
 // Ansichten über die Adresse hinter dem # (z. B. #/rezept/zimtsterne). Jede Ansicht ist ein Modul mit
-//   export async function zeigen(ort, { teile, frage }) → { titel, aufraeumen? }
+//   export async function zeigen(ort, { teile, frage }) → { titel, aufraeumen?, zu? }   (zu: Element, zu dem nach dem Wechsel gescrollt wird)
 // Der Router lädt das Modul erst, wenn es gebraucht wird, setzt Seitentitel und Fokus und merkt sich die Scrollposition.
 import { html, ansagen, bewegungErlaubt } from './dom.js';
 
@@ -113,10 +113,13 @@ async function wechseln() {
   }
   // Scrollposition: beim Zurück- und Vorblättern wiederherstellen, sonst nach oben – auch nach einem Klick auf einen Link.
   // Fokus auf die Überschrift, damit Screenreader wissen, wo sie sind.
+  // Nennt die Ansicht ein Ziel (`zu`: ein Element, z. B. die gefilterte Rezeptliste), geht es dorthin statt an den Seitenanfang.
   const zurueck = perVerlauf && !perKlick && scroll.has(adresse);
+  const sprung = !zurueck && ergebnis && ergebnis.zu instanceof Element ? ergebnis.zu : null;
   window.scrollTo(0, zurueck ? scroll.get(adresse) : 0);
+  if (sprung) sprung.scrollIntoView({ block: 'start' });
   if (letzteAdresse != null) {
-    const h = ort.querySelector('h1');
+    const h = sprung || ort.querySelector('h1');
     if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
     ansagen(`Seite ${titel}`);
   }

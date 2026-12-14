@@ -96,6 +96,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Der Teig wird weicher: 30 Minuten länger kühlen.' },
     zuckerarm: { ok: false, hinweis: 'Marzipanrohmasse und Gelee bestehen zu einem großen Teil aus Zucker, der sich nicht ersetzen lässt. Mit Erythrit im Teig spart man nur einen kleinen Teil.' },
     eifrei: { ok: false, hinweis: 'Das Eiweiß macht die Marzipanmasse spritzfähig und hält den Kranz im Ofen in Form. Ohne Ei läuft er breit.' },
+    nussmehl: { ok: false, hinweis: 'Die dünnen Taler müssen Marzipankranz und Gelee tragen. Aus gemahlenen Mandeln werden sie zu weich und brüchig, laufen unter dem Kranz breit und zerbrechen beim Abheben.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl wird der Mürbeteig trockener: Knete einen Esslöffel kaltes Wasser unter und kühle ihn länger. Die Taler werden dunkler und kerniger, das rote Gelee leuchtet umso mehr.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker fein und rühre die Marzipanmasse eher fest an, damit die Rillen stehen bleiben. Der Kranz wird bräunlich statt golden und bräunt schneller, schau ab der zehnten Minute nach.' },
+    olivenoel: { ok: false, hinweis: 'Für ausgestochene Taler mit scharfen Rändern braucht der Mürbeteig kalte Butter. Mit Olivenöl wird er zu weich, die Taler laufen breit und tragen den Marzipankranz nicht.' },
   },
   tags: ['klassiker', 'ausstecher', 'verschenken', 'festlich'],
 };

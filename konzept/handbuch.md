@@ -65,7 +65,7 @@ Am Ende muss dort „0 Fehler“ stehen; Hinweise bitte ansehen und beheben, wo 
 | `omasTipps` | 2–4 handfeste Kniffe, wie eine erfahrene Großmutter sie weitergibt (Ich-Form erlaubt) |
 | `pannen` | 2–4 `{ problem, loesung }` – was schiefgehen kann und wie man es rettet |
 | `lagerung` | `{ ort, tage, reife?, einfrieren }` – `tage` = Haltbarkeit; `reife` = Tage, nach denen es am besten schmeckt (Lebkuchen!) |
-| `anpassung` | welche Tausche küchentechnisch funktionieren, je `{ ok: true/false, hinweis }`: `glutenfrei` (Mehl → glutenfreie Mischung, Oblaten → glutenfreie), `milchfrei` (Butter → Backmargarine, Milch → Haferdrink), `zuckerarm` (Zucker/Puderzucker → Erythrit 1:1), `alkoholfrei` (Spirituose → Saft/Wasser), `eifrei`. Nur aufführen, was wirklich geprüft gelingt; im Zweifel `ok: false` mit Begründung. Laktosefreie Butter geht immer und braucht keinen Eintrag |
+| `anpassung` | welche Tausche küchentechnisch funktionieren, je `{ ok: true/false, hinweis }`: `glutenfrei` (Mehl → glutenfreie Mischung, Oblaten → glutenfreie), `milchfrei` (Butter → Backmargarine, Milch → Haferdrink), `zuckerarm` (Zucker/Puderzucker → Erythrit 1:1), `alkoholfrei` (Spirituose → Saft/Wasser), `eifrei`; für die Ernährungsweisen außerdem `nussmehl` (Mehl → gemahlene Mandeln), `vollkorn` (helles Mehl → Dinkelvollkornmehl), `natursuess` (Zucker → Kokosblütenzucker) und `olivenoel` (Butter → Olivenöl). Nur aufführen, was wirklich geprüft gelingt; im Zweifel `ok: false` mit Begründung. Laktosefreie Butter geht immer und braucht keinen Eintrag. Der Hinweis sagt in ganzen Sätzen, was sich an Teig, Form und Backen ändert; soll kühler gebacken werden, steht dort „N Grad kühler“ (Zahl für Ober-/Unterhitze) – daraus rechnet die App die Temperatur für jeden Ofen (siehe 4.11) |
 | `hinweise` | optionale Sicherheits- oder Gesundheitshinweise (rohes Ei in ungebackener Glasur, Alkohol, viel Zimt …) |
 | `tags` | nur aus: klassiker, ausstecher, ohne-ausstecher, verschenken, schnell, ohne-backen, kinderleicht, festlich, lange-haltbar, resteverwertung, vollkorn |
 
@@ -119,6 +119,9 @@ export async function zeigen(ort, { teile, frage }) {   // ort = <main>, teile =
   return { titel: 'Titel für den Browser-Tab', aufraeumen: () => ab.forEach((f) => f()) };
 }
 ```
+
+Optional gibt eine Ansicht `zu: <Element>` zurück: Dann scrollt der Router nach dem Wechsel dorthin und setzt den Fokus darauf statt auf die `h1`
+(Beispiel: `#/?profil=anpassen` springt gleich zur gefilterten Rezeptliste). Das Element braucht `tabindex="-1"`.
 
 - Genau **eine `<h1 tabindex="-1">`** je Ansicht (der Router setzt nach dem Wechsel den Fokus darauf), darunter `h2`, `h3` ohne Sprünge.
 - `aufraeumen` beendet alles, was die Ansicht gestartet hat: Ereignisse am `ort` oder `document`, Intervalle, Kamera-Streams,
@@ -178,15 +181,21 @@ verständlichem `message`, der so angezeigt werden kann.
 - `mengen.js`: `posten(rezept, { stueck, tausch })` → Zutatenzeilen `{ k, z, menge (Grundeinheit g/ml/Stück), gramm, mass, hinweis, optional, getauscht }` ·
   `mengeTeile(zutat, menge, { mass, loeffel, lang, kurz })` → `{ zahl: '2½ TL', name: 'Zimt', zusatz: '≈ 6,5 g' }` · `mengeText` ·
   `textFuellen(text, rezept, { zeilen, stueck, einstellungen })` · `bleche(rezept, stueck, { ofen, gleichzeitig })` → `{ bleche, durchgaenge, minuten }` ·
-  `temperatur(rezept, { ofen, grad })` · `backzeitText(rezept)` · `dauer(minuten)` → „1 Std. 20 Min.“ · `geld(1.5)` → „1,50 €“ · `gewicht(g)` · `zahl(n, stellen)`
+  `temperatur(rezept, { ofen, grad })` · `temperaturKuehler(rezept, { ofen, grad }, grade)` → abgesenkte Angabe oder `null` (Gasherd) · `backzeitText(rezept)` · `dauer(minuten)` → „1 Std. 20 Min.“ · `geld(1.5)` → „1,50 €“ · `gewicht(g)` · `zahl(n, stellen)`
 - `naehrwerte.js`: `naehrwerte(rezept, zeilen, stueck)` → `{ gesamt, jeStueck, je100, teiggewicht, fertiggewicht, stueckgewicht, be, ke, zusatzzucker, laktose }` ·
   `allergene(zeilen)` → `{ enthalten: [{ id, name, durch }], spuren }` · `merkmale(zeilen)`
 - `kennzahlen.js`: `kennzahlen(rezept)` → Zahlen der Grundmenge für Listen und Filter (`kcal`, `kh`, `be`, `aktiv`, `ruhe`, `backen`, `gesamt`, `allergene`, `zutaten`)
-- `eignung.js`: `bewerten(rezept, profil)` → `{ stufe: 'ok'|'tausch'|'achtung'|'nein', tausch: { '<zutat>': { zu, faktor, grund } }, hinweise: [{ profil, stufe, titel, text }] }`
-- `ansichten/rezept.js` exportiert `rechnen(rezept, stueck)` (alles für eine Stückzahl inklusive Profil-Tausch), `schrittHtml(text, rezept, kontext)`, `gewaehlteMenge(rezept)`
+- `eignung.js`: `bewerten(rezept, profil)` → `{ stufe: 'ok'|'tausch'|'achtung'|'nein', ursprung: 'geeignet'|'anpassen'|'nein', unsicher, tausch, vorschlag, hinweise: [{ profil, stufe, titel, text, kurz, ursprung, unsicher }], grund }`
+  (`tausch` = `{ '<zutat>': { zu, faktor, grund, text, … } }`, nur gefüllt bei `profil.anpassen`; `vorschlag` immer) · `marken(urteil)` → Marken für Karten und Rezeptkopf
+  („mit Anpassung“, „unsicher“ …) · `uebersicht(profil)` → alle Rezepte nach Stufe, mit `ursprung` und `unsicher` · `widersprueche(profil)` → Auswahl, die sich widerspricht oder
+  nichts übrig lässt · `schrittHinweise(rezept, tausch, einstellungen)` → `{ <Schritt>: [Sätze] }` · `ofenAnpassung(rezept, tausch, einstellungen)` → `null` oder
+  `{ grad, mehrere, ungefaehr, alt, neu, kurz }` · `ofenZusatz(o)` – Einzelheiten in 4.11
+- `ernaehrung.js`: `kennwerte(zeilen, naehr)` → Anteile der Energie (`kh`, `fett`, `eiweiss`), `ges`, `basis`, geschätzter `gi`, `gl` … · `konflikte(aktiv)` · `rufname(id)`
+- `ansichten/rezept.js` exportiert `rechnen(rezept, stueck)` (alles für eine Stückzahl inklusive Profil-Tausch, `anpassungen` und `ofenNeu`), `schrittHtml(text, rezept, kontext)`,
+  `gewaehlteMenge(rezept)`, `anpassungHtml(texte)`/`anpassungText(texte)` (Kasten „Angepasst für dein Profil“ an einem Schritt), `markenHtml(marken)`, `backTemperatur(rezept, d)`
 - Rezepte: `import { REZEPTE, REZEPT } from '../daten/rezepte/index.js'` (Liste und Nachschlagen per Kennung)
 - Weitere Module mit Tests: `einkauf.js` (Liste, `zahlLesen`, `ladenText`, `qrText`), `kosten.js`, `geo.js` (Photon/Overpass auswerten, `overpassFehler`),
-  `strichcode.js` (EAN/UPC inklusive `upcE`, Produktdaten auswerten), `backplan.js` (Backtage, Tagesablauf, Ofenreihenfolge), `familie.js`
+  `strichcode.js` (EAN/UPC inklusive `upcE`, Produktdaten auswerten), `backplan.js` (Backtage, Tagesablauf, Ofenreihenfolge; Option `kuehler: { '<rezept>': Grad }` für Sorten, die fürs Gesundheitsprofil kühler backen), `familie.js`
   (Bestell-Links, `eingangUebernehmen`, `planAnpassen`), `orden.js` (`rezeptVon`, `ordenStand`), `braeunung.js` (Bräunungswächter), `stimme.js`
   (`istOnline`, `stimmeWaehlen`). Antworten fremder Dienste gelten als unzuverlässig: Typen prüfen, Texte kürzen, nie ungeprüft anzeigen.
 
@@ -258,7 +267,8 @@ node tools/tastatur.mjs --name <deinname> --port <port>
 
 `rundgang.mjs` ruft jede Ansicht als Einstiegsseite auf und prüft Konsole, fehlende Dateien, genau eine `h1`, waagerechtes Scrollen, axe-core
 (WCAG 2.2 AA; liegt lokal in `tools/vendor/axe.min.js`) und mit `--ziel 44` die Trefferflächen. Routen **ohne** „#/“ angeben – Git Bash macht aus
-„#/plan“ sonst einen Dateipfad. `tastatur.mjs` prüft Sprunglink, Tastenkürzel, Tab zur Meldung, Dialoge und die Eingabemaske für eigene Rezepte
+„#/plan“ sonst einen Dateipfad. Mit `--profil keto,lowfat,vegan` läuft er mit diesem Gesundheitsprofil statt „laktose, diabetes“ (Widerspruchs-Kasten,
+Marken, angepasste Schritte). `tastatur.mjs` prüft Sprunglink, Tastenkürzel, Tab zur Meldung, Dialoge und die Eingabemaske für eigene Rezepte
 (Tab-Reihenfolge, Zutatenwahl mit Esc, Fehlerliste mit Sprunglinks).
 
 `cdp.mjs` liefert `docs/` selbst aus, startet Edge kopflos mit eigenem Profil, meldet Konsolenfehler und fehlende Dateien und zählt am Ende die
@@ -317,3 +327,32 @@ wie eingebaute. Nur Links für andere Geräte (Backplan-QR) lassen sie weg und s
 - `textFuellen(text, rezept, kontext, markiere)` ruft `markiere(s, 'n')` für `{n:…}`: Diese Wörter stammen aus dem Text selbst und sind in schon maskiertem
   Text nicht noch einmal zu maskieren. Die gesperrten Einheiten im Zutaten-Dialog sind `disabled` (Ausnahme zu 4.7 Punkt 10: Der Fokus liegt auf der
   gewählten Einheit, der Grund steht mit Schloss daneben und hängt per `aria-describedby` an jeder Einheit).
+
+### 4.11 Ernährungsweisen
+
+Zehn Ernährungsweisen (Keto, Low Carb, Low Fat, High Protein, Vegetarisch, Vegan, Paleo, Mediterran, Low GI, Vollwert) sind Profile der Gruppe
+`ernaehrung` in `daten/profile.js` – sie laufen durch dieselbe Regel-Engine wie Allergien und Unverträglichkeiten und lassen sich mit ihnen frei
+kombinieren. Die Felder (`weise`, `kriterium`, `quelle`, `ziele`, `zielArten`, `ohneTausch`) erklärt der Dateikopf.
+
+- **Einordnung nur aus Daten:** Merkmale der Zutaten (`ZUTATEN[].m`, `.w`, geschätzter `gi`) und Kennwerte des ganzen Rezepts (`kennwerte()`:
+  Anteile an der Energie). Jede Ernährungsweise nennt ihr Kriterium und dessen Grundlage in der Ansicht. Schwellen stehen in `RICHTWERTE`.
+- **Drei Auskünfte je Rezept:** `ursprung` (`geeignet` = passt, wie es im Rezept steht · `anpassen` = passt erst mit Tausch · `nein`), `stufe` und
+  `unsicher`. Unsicher ist eine Einordnung, wenn sie auf einer Schätzung beruht (GI), knapp an der Schwelle liegt oder Angaben fehlen (eigene
+  Zutaten) – dann heißt die Marke „unsicher“, nie „passt“.
+- **Tausch:** Für Zahlen-Kriterien sucht `bewerten()` die kleinste Auswahl an Tauscharten (`zielArten`), mit der das Rezept das Kriterium erfüllt,
+  und rechnet Nährwerte und Kennwerte mit den getauschten Zutaten neu. Getauscht wird nur, was das Rezept freigibt (`anpassung.<art>.ok`) und
+  was zu allen eingeschalteten Profilen passt (bei Nussallergie keine Mandeln, bei Paleo kein Erythrit). Eigene Rezepte haben keine Freigaben –
+  dort bleibt es beim Vorschlag „nicht erprobt“.
+- **Zubereitung:** `schrittHinweise()` legt den Hinweis des Rezepts an den ersten Schritt mit der getauschten Zutat und wiederholt seine Sätze zum
+  Ofen beim Backschritt. Nennen sie „N Grad kühler“, liefert `ofenAnpassung()` die Temperatur für den Ofen des Nutzers (größte Absenkung, nie die
+  Summe; am Gasherd „eine halbe Stufe“). Sie steht auch beim Schritt, der den Ofen vorheizt (`{temp}`), im Rezeptkopf, im Backmodus, im
+  Tagesablauf des Backplans und am Demo-Ofen – überall dieselbe Zahl. Die Schritt-Texte selbst bleiben beim Original und hängen
+  „Getauscht: Statt … nimmst du …“ an.
+- **Widersprüche:** `KONFLIKTE` (Regeln wie Keto × Low Fat, doppelte Schalter, Hinweise wie Zöliakie × Mandelmehl) und zusätzlich die Probe, ob
+  überhaupt noch ein Rezept übrig bleibt. Die Ansicht bietet an, einen der Schalter auszuschalten.
+- **Grenzen der Aussage:** Die Einordnung beschreibt das Gebäck, nicht den Menschen. Keine Sätze wie „geeignet bei …“, „gesünder“, „hilft beim
+  Abnehmen“; der Test `ernaehrung.test.mjs` sucht in allen erzeugten Texten nach solchen Wörtern. Bei Zöliakie nennt die App bei gemahlenen
+  Nüssen, Stärke, Mohn, Kokosblütenzucker und Hafer die mögliche Kreuzkontamination – auch wenn die Zutat erst durch einen Tausch ins Rezept kommt.
+  Der Scanner prüft nur Allergene und sagt das, sobald ein Profil mehr verlangt.
+- **Neue Ernährungsweise oder Tauschart:** Profil bzw. `TAUSCH`-Eintrag in `daten/profile.js`, bei einer neuen Art zusätzlich `ANPASSUNGEN` in
+  `rechnen/pruefen.js` und die Freigaben je Rezept (`anpassung`), dann `node tools/erzeugen.mjs`, `node tools/pruefe-daten.mjs` und die Tests.

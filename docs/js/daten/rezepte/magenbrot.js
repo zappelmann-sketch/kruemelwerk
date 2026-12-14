@@ -92,6 +92,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen und eine Zartbitterschokolade mit dem Hinweis „vegan“ nehmen.' },
     zuckerarm: { ok: false, hinweis: 'Honig und Zuckersirup sind Süße, Bindung und Glasur zugleich. Erythrit kocht nicht zu einem Sirup ein, der trocknet und glänzt.' },
     eifrei: { ok: true, hinweis: 'Das Ei durch 3 Esslöffel Wasser ersetzen. Honigteig hält auch ohne Ei; das Magenbrot wird etwas fester.' },
+    nussmehl: { ok: false, hinweis: 'Magenbrot braucht die Stärke im Mehl, die den Honig bindet und mit Triebmittel eine weiche, lockere Krume gibt. Mit gemahlenen Mandeln laufen die Rollen breit und gehen nicht auf.' },
+    vollkorn: { ok: true, hinweis: 'Dinkelvollkornmehl passt gut zu Honig und Gewürz, das Magenbrot wird kerniger und etwas fester. Lass den Teig über Nacht ruhen und nimm die Rollen lieber eine Minute früher heraus.' },
+    natursuess: { ok: true, hinweis: 'Im Teig gelingt Kokosblütenzucker gut. Die Schokoladenglasur trocknet damit langsamer und bleibt leicht klebrig; lass die Rauten über Nacht trocknen, bevor sie in die Dose kommen.' },
+    olivenoel: { ok: true, hinweis: 'Das bisschen Butter ersetzt du durch mildes Olivenöl und rührst es unter die warme Honigmasse. Bei so kräftigem Gewürz merkst du kaum einen Unterschied.' },
   },
   hinweise: [
     'Honig ist für Babys unter einem Jahr nicht geeignet, auch nicht gebacken.',

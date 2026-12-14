@@ -81,6 +81,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Der Teig wird weicher: über Nacht kühlen und nur in kleinen Portionen rollen.' },
     zuckerarm: { ok: false, hinweis: 'Im Teig ginge fein gemahlenes Erythrit, doch der Hagelzucker ist das Kennzeichen der Kränze und lässt sich nicht ersetzen.' },
     eifrei: { ok: false, hinweis: 'Gekochtes und rohes Eigelb sind das Geheimnis dieses Teigs. Ohne sie wird er weder zart noch formbar.' },
+    nussmehl: { ok: false, hinweis: 'Die bleistiftdünnen Stränge brauchen den Halt des Mehls. Mit gemahlenen Mandeln brechen sie beim Formen, und der butterreiche Teig zerläuft im Ofen.' },
+    vollkorn: { ok: false, hinweis: 'Berlinerkranser leben von hellem, zartem Butterteig. Mit Dinkelvollkornmehl werden sie dunkel und kernig, und die dünnen Stränge reißen beim Legen der Ringe.' },
+    natursuess: { ok: false, hinweis: 'Die Kränze sollen hell bleiben und weißen Hagelzucker tragen. Kokosblütenzucker schmilzt obenauf, wird braun und klebrig, und auch der Teig bräunt zu früh.' },
+    olivenoel: { ok: false, hinweis: 'Der Teig wird nur durch kalte Butter fest genug für die dünnen Stränge, und Butter ist hier der Geschmack. Mit Olivenöl bleibt er weich, und die Kränze zerlaufen.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'festlich'],
 };

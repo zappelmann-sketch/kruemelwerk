@@ -93,6 +93,9 @@ export default {
     zuckerarm: { ok: false, hinweis: 'Honig und Zucker sind Süße, Bindung und Kruste zugleich und lassen sich nicht durch Erythrit ersetzen.' },
     alkoholfrei: { ok: true, hinweis: 'Das Kirschwasser durch die gleiche Menge Orangensaft ersetzen und die Pottasche darin auflösen. Der Teig gelingt genauso, nur der typische Kirschduft fehlt.' },
     eifrei: { ok: true, hinweis: 'Basler Läckerli enthalten kein Ei.' },
+    nussmehl: { ok: false, hinweis: 'Der Honigteig braucht Mehl, damit die Pottasche eine feine Krume bilden kann. Mit gemahlenen Mandeln geht die Platte nicht auf, bleibt klebrig und bricht beim Schneiden.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl wird der Honigteig fester und dunkler, die Läckerli werden kerniger. Knete ihn noch warm, gib bei Bedarf einen Esslöffel Wasser dazu und schneide die Platte unbedingt warm.' },
+    natursuess: { ok: false, hinweis: 'Die gekochte Glasur wird nur mit weißem Zucker beim Abkühlen weiß und matt. Mit Kokosblütenzucker bleibt sie braun und klebrig, und die Läckerli haften in der Dose aneinander.' },
   },
   hinweise: [
     'Alkohol verfliegt beim Backen nicht vollständig. Für Kinder, Schwangere und Stillende das Kirschwasser durch Orangensaft ersetzen.',

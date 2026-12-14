@@ -89,6 +89,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen und zum Bestreichen Wasser statt Milch nehmen. In Indonesien backt man Nastar ohnehin oft mit Margarine.' },
     zuckerarm: { ok: false, hinweis: 'Der Zucker lässt die Ananas zu einer festen Füllung einkochen und macht sie haltbar. Mit Erythrit bleibt sie wässrig und kristallisiert beim Abkühlen.' },
     eifrei: { ok: true, hinweis: 'Das Eigelb im Teig durch einen Esslöffel Milch ersetzen und nur mit Milch bestreichen. Die Kugeln glänzen dann weniger.' },
+    nussmehl: { ok: false, hinweis: 'Der dünne Teigmantel muss die Ananasfüllung rundum umschließen. Aus gemahlenen Mandeln wird er so weich und brüchig, dass er beim Formen und im Ofen aufreißt und die Füllung ausläuft.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl wird der Teig brüchiger: Knete einen Teelöffel Milch unter und lass ihn länger ruhen, dann legt er sich ohne Risse um die Füllung. Die Nastar werden dunkler und kerniger.' },
+    natursuess: { ok: true, hinweis: 'Die Füllung wird dunkler und karamellig und setzt leichter an, koche sie gegen Ende bei kleiner Hitze unter ständigem Rühren ein. Der Teig bräunt früher, schau ab der achtzehnten Minute nach.' },
+    olivenoel: { ok: false, hinweis: 'Der mürbe Butterteig muss fest genug sein, um die Füllung zu umhüllen. Mit Olivenöl wird er weich und schmierig, die Kugeln reißen auf und laufen breit.' },
   },
   tags: ['festlich', 'verschenken', 'ohne-ausstecher'],
 };

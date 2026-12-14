@@ -78,7 +78,8 @@
 .ek-mehr[aria-expanded="true"] .icon { transform: rotate(180deg); }
 .ek-loeschen:hover { background: var(--preisel-hauch); color: var(--preisel); }
 
-.ist-im-wagen .ek-name, .ist-im-wagen .ek-preis { opacity: .55; }
+/* Abgehakt: durchgestrichen und in der leiseren Textfarbe. Nicht über Deckkraft – sie drückte den Text unter 4,5:1 (WCAG 1.4.3). */
+.ist-im-wagen .ek-titel, .ist-im-wagen .ek-bedarf b, .ist-im-wagen .ek-summe-artikel { color: var(--tinte-2); }
 .ist-im-wagen .ek-titel { text-decoration: line-through; text-decoration-thickness: 2px; }
 
 /* Aufgeklappte Einzelheiten */

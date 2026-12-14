@@ -87,6 +87,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Den Teig 30 Minuten länger kühlen.' },
     zuckerarm: { ok: true, hinweis: 'Puderzucker in Teig und Glasur durch fein gemahlenes Erythrit ersetzen. Die Glasur trocknet matt und leicht körnig, und die Herzen bräunen kaum: nach Zeit backen.' },
     eifrei: { ok: true, hinweis: 'Die Eigelb durch 2 Esslöffel kalte Milch ersetzen. Der Teig wird noch mürber und bricht leichter.' },
+    nussmehl: { ok: true, hinweis: 'Mit gemahlenen Mandeln statt Mehl wird der Teig weich und brüchig: Rolle ihn zwischen Backpapier 6 mm dick aus und stelle die Herzen vor dem Backen kalt. Sie bräunen schneller und kühlen am besten auf dem Blech aus.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl werden die Herzen kerniger und dunkler, die Zitrone bleibt kräftig. Knete einen Esslöffel kaltes Wasser ein und lass den Teig eine halbe Stunde länger kühlen.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker für Teig und Glasur fein. Die Herzen bräunen schneller, backe sie 10 Grad kühler, und die Zitronenglasur wird hellbraun und braucht länger zum Trocknen.' },
+    olivenoel: { ok: false, hinweis: 'Zum Ausstechen braucht der Mandel-Mürbeteig kalte, feste Butter. Mit Olivenöl wird er weich und ölig, lässt sich nicht sauber ausrollen, und die Herzen verlaufen.' },
   },
   tags: ['ausstecher', 'kinderleicht', 'verschenken'],
 };

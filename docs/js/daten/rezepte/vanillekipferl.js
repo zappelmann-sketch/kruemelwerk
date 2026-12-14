@@ -77,6 +77,10 @@ export default {
     glutenfrei: { ok: true, hinweis: 'Mit glutenfreier Mehlmischung wird der Teig brüchiger: einen Esslöffel kaltes Wasser zugeben und die Kipferl etwas dicker formen.' },
     milchfrei: { ok: true, hinweis: 'Mit pflanzlicher Backmargarine gelingen die Kipferl gut, schmecken aber weniger buttrig. Den Teig 30 Minuten länger kühlen.' },
     zuckerarm: { ok: true, hinweis: 'Erythrit vorher zu feinem Puder mahlen. Der Mantel fühlt sich auf der Zunge leicht kühl an.' },
+    nussmehl: { ok: true, hinweis: 'Mit gemahlenen Mandeln statt Mehl werden die Kipferl noch zarter und warm sehr brüchig. Backe sie 15 Grad kühler, lass sie ganz auf dem Blech auskühlen und bestäube sie dann dick, statt sie zu wälzen.' },
+    vollkorn: { ok: false, hinweis: 'Vanillekipferl leben vom zarten Schmelz und der hellen Farbe. Mit Dinkelvollkornmehl werden sie dunkel und kernig, und die Vanille geht unter.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker fein. Die Kipferl werden etwas dunkler und der Mantel hellbraun und karamellig statt weiß, backe sie 10 Grad kühler, damit die Spitzen nicht verbrennen.' },
+    olivenoel: { ok: false, hinweis: 'Vanillekipferl leben vom Schmelz der kalten Butter. Mit Olivenöl wird der Teig ölig und bröselig, die dünnen Spitzen brechen, und beim warmen Wälzen zerfallen die Kipferl.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'verschenken'],
 };

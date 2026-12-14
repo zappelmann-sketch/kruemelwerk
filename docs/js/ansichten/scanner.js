@@ -224,10 +224,16 @@ export async function zeigen(ort_) {
     const aktiv = (lesen('profil') || {}).aktiv || [];
     const tabelle = profile || PROFILE_ERSATZ;
     const aus = [];
+    // Die Datenbank liefert nur Allergene. Fragt ein Profil nach mehr (Zucker, Fett, Getreide, Alkohol, Tierisches – also auch jede
+    // Ernährungsweise), kann der Scanner das nicht beurteilen: Er sagt es dazu, statt „nichts widerspricht“ zu melden.
+    const offen = [];
+    let geprueft = false;
     for (const id of aktiv) {
       const pr = tabelle[id] || PROFILE_ERSATZ[id];
       if (!pr) continue;
       const name = pr.kurz || pr.name;
+      if ((pr.allergene || []).length || (pr.vorsicht || []).length) geprueft = true;
+      if (pr.weise || pr.ziele || pr.merkmale || pr.achtung || pr.diabetes || pr.herz) offen.push(`„${id === 'diabetes' ? 'Diabetes' : name}“`);
       const streng = (pr.allergene || []).filter((a) => p.allergene.includes(a));
       const vorsicht = (pr.vorsicht || []).filter((a) => p.allergene.includes(a) && !streng.includes(a));
       const spuren = (pr.allergene || []).filter((a) => p.spuren.includes(a));
@@ -238,17 +244,18 @@ export async function zeigen(ort_) {
       }
       if (spuren.length) aus.push({ stufe: 'achtung', text: html`<strong>Kann Spuren von ${liste(spuren)} enthalten</strong> (Profil „${name}“).` });
     }
-    if (aktiv.length && !aus.length) aus.push({ stufe: 'ok', text: html`<strong>Laut Datenbank nichts, was deinem Gesundheitsprofil widerspricht.</strong>` });
+    if (geprueft && !aus.length) aus.push({ stufe: 'ok', text: html`<strong>Laut Datenbank kein Allergen, das deinem Gesundheitsprofil widerspricht.</strong>` });
+    if (offen.length) aus.push({ stufe: 'info', text: html`<strong>Der Scanner prüft nur Allergene.</strong> Ob das Produkt zu ${liste(offen)} passt, sagt er nicht – dafür zählen Zutatenliste und Nährwerte auf der Packung.` });
     return aus;
   }
 
   function allergenHtml(p) {
     const treffer = profilTreffer(p);
     const aktiv = ((lesen('profil') || {}).aktiv || []).length > 0;
-    const sym = { nein: 'kreuz', achtung: 'warnung', ok: 'haken' };
+    const sym = { nein: 'kreuz', achtung: 'warnung', ok: 'haken', info: 'info' };
     return html`<div class="mk-block">
       <h3 class="mk-block-titel">${icon('herzpuls')} Allergene laut Datenbank</h3>
-      ${treffer.length ? html`<div class="stapel stapel--eng">${treffer.map((t) => html`<div class="hinweis hinweis--${t.stufe} mk-profil">${icon(sym[t.stufe])}<p>${t.text}</p></div>`)}</div>` : ''}
+      ${treffer.length ? html`<div class="stapel stapel--eng">${treffer.map((t) => html`<div class="hinweis ${t.stufe === 'info' ? '' : `hinweis--${t.stufe}`} mk-profil">${icon(sym[t.stufe])}<p>${t.text}</p></div>`)}</div>` : ''}
       ${p.allergene.length || p.spuren.length || p.allergeneFremd.length ? html`<ul class="mk-allergene" role="list">
           ${p.allergene.map((a) => html`<li><span class="marke marke--achtung">${icon('warnung')} enthält ${ALLERGEN_KURZ[a]}</span></li>`)}
           ${p.allergeneFremd.map((a) => html`<li><span class="marke">enthält ${a}</span></li>`)}

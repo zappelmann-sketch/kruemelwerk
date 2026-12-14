@@ -78,6 +78,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen; sie lässt sich genauso cremig rühren. Das Butteraroma fehlt etwas, die Vanille trägt den Geschmack.' },
     zuckerarm: { ok: true, hinweis: 'Den Zucker durch fein gemahlenes Erythrit ersetzen. Die Kränze bräunen kaum und werden mürber statt knusprig – nach Zeit backen, nicht nach Farbe.' },
     eifrei: { ok: true, hinweis: 'Das Ei durch 3 Esslöffel Milch ersetzen. Der Teig lässt sich genauso gut drücken, die Kränze werden etwas zarter.' },
+    nussmehl: { ok: false, hinweis: 'Der Teig wird durch Fleischwolf oder Sterntülle gedrückt. Ohne Mehl reißen die Stränge, und die Kränze aus gemahlenen Mandeln laufen im Ofen zu flachen, fettigen Ringen ohne Rillen.' },
+    vollkorn: { ok: false, hinweis: 'Dinkelvollkornmehl macht den ohnehin festen Teig noch fester, sodass er kaum durch Fleischwolf oder Tülle geht, und die Kleie lässt die Rillen ausfransen.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker fein, damit der Teig glatt durch Fleischwolf oder Tülle geht. Die Kränze werden karamellig und bräunen früher, backe sie 10 Grad kühler und nimm sie hellbraun heraus.' },
+    olivenoel: { ok: false, hinweis: 'Vaniljekranse leben von schaumig gerührter Butter, die im Kühlschrank wieder fest wird. Mit Olivenöl verlaufen die Rillen im Ofen, und das buttrige Aroma fehlt.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'verschenken'],
 };

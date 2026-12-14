@@ -88,6 +88,7 @@ export default {
     milchfrei: { ok: true, hinweis: 'Das Rezept kommt ohne Butter und Milch aus. Eine Kuvertüre mit dem Hinweis „vegan“ wählen, viele Sorten enthalten Milchspuren.' },
     zuckerarm: { ok: false, hinweis: 'Die Marzipanrohmasse besteht schon zu rund einem Drittel aus Zucker. Erythrit statt Puderzucker macht die Masse bröselig, und die Hörnchen reißen beim Biegen.' },
     eifrei: { ok: false, hinweis: 'Das Eiweiß bindet die Masse und klebt die Mandeln fest. Ohne Ei laufen die Hörnchen im Ofen breit.' },
+    natursuess: { ok: true, hinweis: 'Mahle den Kokosblütenzucker sehr fein. Die Masse wird bräunlich, etwas weicher und karamellig: Gib das Eiweiß nur sparsam dazu und kühle sie gut, damit die Hörnchen ihre Form behalten.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'verschenken', 'festlich'],
 };

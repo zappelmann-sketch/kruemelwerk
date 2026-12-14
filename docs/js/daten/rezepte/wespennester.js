@@ -78,6 +78,7 @@ export default {
     milchfrei: { ok: true, hinweis: 'Das Rezept kommt ohne Butter und Milch aus. Eine Zartbitterschokolade mit dem Hinweis „vegan“ wählen.' },
     zuckerarm: { ok: false, hinweis: 'Der Zucker macht den Eischnee standfest und das Baiser knusprig. Mit Erythrit fällt die Masse zusammen, und die Nester bleiben klebrig.' },
     eifrei: { ok: false, hinweis: 'Der Eischnee ist das Gerüst der Wespennester und lässt sich nicht ersetzen.' },
+    natursuess: { ok: false, hinweis: 'Wespennester stehen auf einem steifen Baiser. Mit Kokosblütenzucker wird der Eischnee weich, fällt unter Mandeln und Schokolade zusammen, und die Häufchen bleiben braun und klebrig.' },
   },
   hinweise: ['Mandelstifte sind kleine, harte Stücke. Für Kinder unter vier Jahren sind Wespennester wegen der Gefahr des Verschluckens nicht geeignet.'],
   tags: ['ohne-ausstecher', 'resteverwertung', 'verschenken'],

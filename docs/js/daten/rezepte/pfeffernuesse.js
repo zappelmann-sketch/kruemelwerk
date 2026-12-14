@@ -81,6 +81,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Die Pfeffernüsse schmecken kaum anders.' },
     zuckerarm: { ok: false, hinweis: 'Honig ist hier Süße und Bindung zugleich und lässt sich nicht durch Erythrit ersetzen.' },
     eifrei: { ok: true, hinweis: 'Das Ei durch 3 Esslöffel Wasser je Ei ersetzen. Der Honigteig hält auch so; die Pfeffernüsse werden etwas fester.' },
+    nussmehl: { ok: false, hinweis: 'Pfeffernüsse gehen mit Natron zu Kuppeln auf, dafür muss das Mehl den Honig binden. Mit gemahlenen Mandeln bleibt der Teig klebrig, die Kugeln laufen flach und werden ölig.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl wird der Honigteig fester, rolle die Kugeln mit feuchten Händen glatt. Die Pfeffernüsse gehen etwas weniger hoch und werden dunkler und kerniger.' },
+    natursuess: { ok: true, hinweis: 'Der Teig gelingt gut. Die Glasur aus fein gemahlenem Kokosblütenzucker wird hellbraun statt weiß und trocknet langsamer: Lass die Pfeffernüsse über Nacht offen trocknen, bevor sie in die Dose kommen.' },
+    olivenoel: { ok: true, hinweis: 'Mit Olivenöl gelingt der Honigteig gut, die Gewürze überdecken das fehlende Butteraroma. Der Teig bleibt nach dem Ruhen etwas weicher, rolle die Kugeln mit feuchten Händen.' },
   },
   hinweise: [
     'Honig ist für Babys unter einem Jahr nicht geeignet, auch nicht gebacken.',

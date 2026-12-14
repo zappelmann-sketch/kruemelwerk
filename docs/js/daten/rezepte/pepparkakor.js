@@ -79,6 +79,10 @@ export default {
     glutenfrei: { ok: false, hinweis: 'Hauchdünn ausgerollt reißt glutenfreier Teig und zerbricht beim Ausstechen. Mit glutenfreier Mehlmischung gelingen höchstens dickere Kekse von 4 mm, und auch die nicht verlässlich.' },
     milchfrei: { ok: true, hinweis: 'Butter durch Backmargarine aus dem Block ersetzen. Der Teig wird etwas weicher: über Nacht und vor dem Ausrollen gut durchkühlen.' },
     zuckerarm: { ok: false, hinweis: 'Zucker und Sirup machen den Teig formbar und die Kekse glasartig knusprig. Mit Erythrit bleiben sie weich und blass.' },
+    nussmehl: { ok: false, hinweis: 'Pepparkakor werden hauchdünn ausgerollt und sollen glasig knusprig werden. Ohne Mehl reißt der Teig, die Formen lassen sich nicht abheben, und die dünnen Kekse verbrennen sehr schnell.' },
+    vollkorn: { ok: true, hinweis: 'Mit Dinkelvollkornmehl wird der Teig fester und reißt leichter: Rolle ihn zwischen zwei Bögen Backpapier aus. Die Pepparkakor werden kerniger und nicht ganz so glasig, aber kräftig würzig.' },
+    natursuess: { ok: true, hinweis: 'Kokosblütenzucker passt gut zu Ingwer und Nelke, macht die Kekse aber dunkler, und sie verbrennen früher. Backe sie eine Minute kürzer und richte dich nach dem Duft statt nach der Farbe.' },
+    olivenoel: { ok: false, hinweis: 'Der weiche Teig wird nur über Nacht fest, weil die Butter im Kühlschrank erstarrt. Olivenöl bleibt flüssig, der Teig lässt sich nicht hauchdünn ausrollen und ausstechen.' },
   },
   tags: ['klassiker', 'ausstecher', 'lange-haltbar', 'verschenken'],
 };

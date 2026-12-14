@@ -75,6 +75,7 @@ export default {
     milchfrei: { ok: true, hinweis: 'Das Rezept kommt ganz ohne Butter und Milch aus.' },
     zuckerarm: { ok: false, hinweis: 'Der Zucker ist das Gerüst des Baisers. Mit Erythrit fällt die Masse zusammen, und die Windbäckerei wird nicht fest.' },
     eifrei: { ok: false, hinweis: 'Ohne Eiweiß gibt es keinen Eischnee und damit keine Windbäckerei.' },
+    natursuess: { ok: false, hinweis: 'Windbäckerei ist reines Baiser und soll schneeweiß und luftig sein. Mit Kokosblütenzucker wird die Masse braun und weniger standfest und bleibt beim Trocknen klebrig.' },
   },
   tags: ['klassiker', 'ohne-ausstecher', 'festlich', 'resteverwertung'],
 };

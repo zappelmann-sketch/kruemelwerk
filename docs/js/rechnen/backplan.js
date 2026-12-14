@@ -12,7 +12,7 @@
 // so gibt es weder Zeitzonen- noch Sommerzeitfallen. Das heutige Datum kommt immer als Parameter, nie aus new Date().
 // Alle Zeiten stammen aus den Rezepten (zeiten, schritte, ofen, lagerung); geschätzt wird nur, wie sie mit der Menge wachsen.
 import { REZEPT, REZEPTE } from '../daten/rezepte/index.js';
-import { bleche, temperatur, dauer, zahl } from './mengen.js';
+import { bleche, temperatur, temperaturKuehler, dauer, zahl } from './mengen.js';
 
 const TAG_MS = 86400000;
 const MAX_STUECK = 5000;
@@ -219,13 +219,16 @@ const ORDNUNG = { arbeit: 0, vorheizen: 1, ofen: 2, ruhe: 3 };
  * eintraege: [{ id?, rezept: '<id>' | Rezept, stueck, teil?: 'auto'|'ganz'|'backen'|'ansetzen' }]
  *   auto = bei langem Ruhen nur der Teil nach dem Ruhen (Teig ist am Vortag angesetzt), sonst alles.
  *   Gleiche Sorte und gleicher Teil werden zu einem Backgang zusammengefasst.
- * o: { start: '09:00' | Minuten, ofen, gleichzeitig, grad }
+ * o: { start: '09:00' | Minuten, ofen, gleichzeitig, grad, kuehler }
+ *   kuehler: { <Rezept>: Grad } – so viel kühler backt eine Sorte, deren Zutaten fürs Gesundheitsprofil getauscht sind
+ *   (grad aus ofenAnpassung() in eignung.js); ohne Angabe gilt die Temperatur des Rezepts.
  * → { start, bloecke: [{ art, rezept, name, ids, stueck, titel, von, bis, temp?, wie? }], ende, nachlauf, arbeit, ofenzeit,
  *     vorheizen (wie oft aus dem Kalten), temperaturen (Backtemperatur der Sorten in ihrer Reihenfolge), steigend, ansetzen: [Namen] }
  *   Zeiten in Minuten ab Mitternacht. ende = letzte Arbeit oder letztes Blech; nachlauf = auch das letzte Ruhen/Trocknen.
  *   Müsste der Ofen herunterregeln, wird geprüft, ob die kühlere Sorte zuerst backen kann (siehe UMSTELLEN_SPAETER).
  */
-export function tagesablauf(eintraege, { start = '09:00', ofen = 'ober', gleichzeitig = 2, grad = 'C' } = {}) {
+export function tagesablauf(eintraege, { start = '09:00', ofen = 'ober', gleichzeitig = 2, grad = 'C', kuehler = null } = {}) {
+  const absenkung = (r) => (kuehler && Number(kuehler[r.id])) || 0;
   const t0 = typeof start === 'number' && Number.isFinite(start) ? Math.round(start) : minutenAus(start);
   const raster = (t) => t0 + Math.ceil((t - t0) / RASTER - 1e-9) * RASTER;
 
@@ -252,7 +255,7 @@ export function tagesablauf(eintraege, { start = '09:00', ofen = 'ober', gleichz
     g.teil = teil;
     g.kette = teil === 'ansetzen' ? (lr >= 0 ? voll.slice(0, lr) : []) : teil === 'backen' && lr >= 0 ? voll.slice(lr + 1) : voll;
     g.langeRuhe = lr >= 0 ? voll[lr].minuten : 0;
-    g.temp = ofenTemp(g.r, ofen) ?? 0;
+    g.temp = (ofenTemp(g.r, ofen) ?? 0) - absenkung(g.r);
   }
 
   // 2. Durchspielen. sperre: Gruppe → Gruppen, die vorher im Ofen gewesen sein müssen (nur heißere warten auf kühlere,
@@ -289,7 +292,7 @@ export function tagesablauf(eintraege, { start = '09:00', ofen = 'ober', gleichz
       let von = raster(Math.max(w.bereit, ofenZ.frei + wechsel));
       if (warm && von - wechsel - ofenZ.frei > OFEN.ausNach) { wechsel = OFEN.vorheizen; wie = 'kalt'; von = raster(Math.max(w.bereit, ofenZ.frei + wechsel)); }
       if (wechsel > 0) {
-        const t = temperatur(g.r, { ofen, grad });
+        const t = (absenkung(g.r) && temperaturKuehler(g.r, { ofen, grad }, absenkung(g.r))) || temperatur(g.r, { ofen, grad });
         const titel = wie === 'kalt' ? `Ofen vorheizen auf ${t}` : wie === 'hoch' ? `Ofen höher stellen auf ${t}` : `Ofen herunterregeln auf ${t} – Tür kurz öffnen`;
         neu('vorheizen', g, titel, von - wechsel, von, { temp: ziel, wie });
       }
@@ -418,7 +421,7 @@ export function tagesablauf(eintraege, { start = '09:00', ofen = 'ober', gleichz
  *                     ansetzen: [{ id, rezept, stueck, fuer (Backtag), minuten }] }],
  *            ungeplant: [{ id, rezept, stueck, grund }] }
  */
-export function kalender(plan, { heute, ziel = '', tage = [6, 0], minuten = 240, termine = {}, ofen = 'ober', gleichzeitig = 2, start = '09:00' } = {}) {
+export function kalender(plan, { heute, ziel = '', tage = [6, 0], minuten = 240, termine = {}, ofen = 'ober', gleichzeitig = 2, start = '09:00', kuehler = null } = {}) {
   const h = tagNr(heute);
   if (!Number.isFinite(h)) throw new Error('kalender(): „heute“ fehlt oder ist kein Datum');
   const s = saison(heute);
@@ -426,7 +429,7 @@ export function kalender(plan, { heute, ziel = '', tage = [6, 0], minuten = 240,
   const Z = tagNr(zielD);
   const limit = Number(minuten) > 0 ? Math.round(Number(minuten)) : 240;
   const wtage = new Set((Array.isArray(tage) ? tage : []).map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n <= 6));
-  const opt = { ofen, gleichzeitig, start };
+  const opt = { ofen, gleichzeitig, start, kuehler };
   const warnungen = [];
   const ungeplant = [];
   if (Z < h) warnungen.push(`Das Zieldatum (${datumText(Z)}) liegt in der Vergangenheit – wähl ein neues.`);

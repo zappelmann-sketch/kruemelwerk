@@ -85,6 +85,10 @@ export default {
     milchfrei: { ok: true, hinweis: 'Butter in Teig und Creme durch Backmargarine aus dem Block ersetzen. Der Teig wird weicher: 10 Minuten länger kühlen.' },
     zuckerarm: { ok: true, hinweis: 'Puderzucker in Teig und Creme durch fein gemahlenes Erythrit ersetzen. Die Creme fühlt sich dann auf der Zunge kühl an.' },
     eifrei: { ok: true, hinweis: 'Melting Moments enthalten von Haus aus kein Ei.' },
+    nussmehl: { ok: false, hinweis: 'Der sehr weiche Butterteig braucht das Mehl, um Form zu halten. Mit gemahlenen Mandeln laufen die Kugeln breit, bräunen statt hell zu bleiben und zerbrechen beim Zusammensetzen.' },
+    vollkorn: { ok: false, hinweis: 'Ihr Reiz ist die helle Farbe und der zarte Schmelz, der ihnen den Namen gibt. Dinkelvollkornmehl macht sie dunkler, kerniger und fester, damit wären es keine Melting Moments mehr.' },
+    natursuess: { ok: false, hinweis: 'Die Plätzchen sollen hell und zart bleiben, mit Kokosblütenzucker bräunen sie früh. Die ungebackene Zitronencreme wird braun, leicht körnig und schmeckt nach Karamell statt frisch nach Zitrone.' },
+    olivenoel: { ok: false, hinweis: 'Teig und Zitronencreme leben von fester, schaumig geschlagener Butter. Olivenöl lässt sich nicht aufschlagen: Die Kugeln zerlaufen im Ofen, und die Creme wird nie fest.' },
   },
   tags: ['ohne-ausstecher', 'kinderleicht', 'verschenken'],
 };
