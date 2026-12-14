@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krümelwerk – Projektseite zur Abgabe</title>
+<meta name="description" content="Krümelwerk – Die Plätzchen-Werkstatt: Web-App für den Contest Ship It Adventure, Aufgabe 3. Ergebnis, KI-Nachweis, Werkzeuge und Vorgehen auf einer Seite.">
+<meta name="theme-color" content="#14503f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Krümelwerk – Projektseite zur Abgabe">
+<meta property="og:description" content="36 Weihnachtsplätzchen aus 13 Ländern, umgerechnet auf jede Stückzahl. Ergebnis, KI-Nachweis, Werkzeuge und Vorgehen.">
+<meta property="og:image" content="https://zappelmann-sketch.github.io/kruemelwerk/bilder/vorschau.jpg">
+<link rel="icon" href="bilder/icon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Fraunces";src:url("fonts/fraunces-latin-opsz-normal.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Fraunces";src:url("fonts/fraunces-latin-wght-italic.woff2") format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+@font-face{font-family:"Inter";src:url("fonts/inter-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+:root{color-scheme:light;--grund:#faf5ea;--grund-2:#f2e9d6;--flaeche:#fffdf8;--linie:#e4d7bf;--tinte:#23180f;--tinte-2:#5a4838;--tanne:#14503f;--tanne-tief:#0c3329;--tanne-hauch:#e2efe7;--auf-tanne:#fdf8ee;--gold:#f3d98a;--gold-tief:#7d5a0c;--gold-hauch:#f8ecc9;--preisel:#a3202f;--fokus:#0c3329;--fokus-hof:#f3c95f;--schatten:0 2px 4px rgba(64,42,18,.08),0 18px 40px -16px rgba(64,42,18,.3)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:4.5rem}
+body{margin:0;background:var(--grund);color:var(--tinte);font:1rem/1.6 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--tanne);text-underline-offset:.16em}
+a:hover{color:var(--tanne-tief)}
+:focus-visible{outline:3px solid var(--fokus);outline-offset:3px;box-shadow:0 0 0 6px var(--fokus-hof);border-radius:6px}
+.sprung{position:absolute;left:1rem;top:-5rem;background:var(--flaeche);color:var(--tinte);padding:.7rem 1rem;border-radius:10px;z-index:20;font-weight:700}
+.sprung:focus{top:1rem}
+.innen{max-width:72rem;margin:0 auto;padding-inline:1.25rem}
+.leiste{position:sticky;top:0;z-index:10;background:var(--tanne-tief);color:var(--auf-tanne);border-bottom:1px solid rgba(255,255,255,.14)}
+.leiste .innen{display:flex;align-items:center;gap:.25rem 1.25rem;flex-wrap:wrap;padding-block:.35rem}
+.marke{display:inline-flex;align-items:center;gap:.6rem;font:600 1.25rem/1 "Fraunces",Georgia,serif;color:var(--auf-tanne);text-decoration:none;min-height:2.75rem;margin-right:auto}
+.marke img{width:1.9rem;height:1.9rem}
+.leiste-links{display:flex;gap:0 .25rem;flex-wrap:wrap}
+.leiste-links a{color:var(--auf-tanne);text-decoration:none;font-weight:600;font-size:.95rem;display:inline-flex;align-items:center;min-height:2.75rem;padding-inline:.6rem;border-radius:999px}
+.leiste-links a:hover{background:rgba(255,255,255,.12);color:var(--auf-tanne)}
+.leiste :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
+.kopf{background:radial-gradient(60rem 30rem at 70% -10%,#1f7359 0%,rgba(31,115,89,0) 60%),linear-gradient(160deg,var(--tanne),var(--tanne-tief));color:var(--auf-tanne);padding-block:3.5rem 0;overflow:hidden}
+.kopf .ober,.ober{margin:0;font-size:.8rem;letter-spacing:.13em;text-transform:uppercase;font-weight:700}
+.kopf .ober{color:var(--gold)}
+.ober{color:var(--gold-tief)}
+h1{font:600 clamp(2.2rem,6vw,4rem)/1.05 "Fraunces",Georgia,serif;margin:.5rem 0 .2rem;letter-spacing:-.01em}
+h1 em{color:var(--gold);font-style:italic;font-weight:500}
+.kopf .lead{font-size:1.15rem;max-width:44rem;margin:1rem 0 0;color:var(--auf-tanne)}
+.knoepfe{display:flex;gap:.75rem;flex-wrap:wrap;margin:1.75rem 0 2.5rem}
+.knopf{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:.6rem 1.4rem;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid transparent}
+.knopf--gold{background:linear-gradient(135deg,#f6dc8f,#d9ad45 55%,#f3d98a);color:#2a1d05}
+.knopf--gold:hover{color:#2a1d05;filter:brightness(1.05)}
+.knopf--rand{border-color:rgba(253,248,238,.7);color:var(--auf-tanne)}
+.knopf--rand:hover{background:rgba(255,255,255,.12);color:var(--auf-tanne)}
+.kopf :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
+.buehne{margin:0;border-radius:18px 18px 0 0;overflow:hidden;box-shadow:0 -10px 60px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);border-bottom:0}
+section{padding-block:3.5rem}
+section + section{border-top:1px solid var(--linie)}
+h2{font:600 clamp(1.6rem,3.6vw,2.3rem)/1.15 "Fraunces",Georgia,serif;margin:.3rem 0 .6rem;color:var(--tanne-tief)}
+h3{font:600 1.25rem/1.25 "Fraunces",Georgia,serif;margin:0 0 .4rem;color:var(--tanne-tief)}
+.intro{max-width:46rem;color:var(--tinte-2);font-size:1.05rem;margin:0}
+.raster{display:grid;gap:1.25rem;margin-top:1.75rem}
+.r2{grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
+.r3{grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
+.karte{background:var(--flaeche);border:1px solid var(--linie);border-radius:18px;padding:1.4rem;box-shadow:0 1px 2px rgba(64,42,18,.07)}
+.karte p{margin:.4rem 0 0;color:var(--tinte-2)}
+.karte ul{margin:.6rem 0 0;padding-left:1.15rem;color:var(--tinte-2)}
+.karte li + li{margin-top:.25rem}
+.pflicht{border-color:var(--tanne);border-width:2px}
+.schild{display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.25rem .7rem;border-radius:999px;background:var(--gold-hauch);color:var(--gold-tief);margin-bottom:.8rem}
+.pflicht .schild{background:var(--tanne);color:var(--auf-tanne)}
+.links{list-style:none;padding:0!important;margin:.8rem 0 0!important;display:flex;flex-direction:column;gap:.1rem}
+.links a{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:700}
+.zahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.75rem;margin:1.75rem 0 0;padding:0;list-style:none}
+.zahlen li{background:var(--flaeche);border:1px solid var(--linie);border-radius:14px;padding:.8rem 1rem;color:var(--tinte-2);font-size:.92rem}
+.zahlen b{display:block;font:600 1.7rem/1.15 "Fraunces",Georgia,serif;color:var(--tanne-tief);font-variant-numeric:tabular-nums}
+.bildkarte{background:var(--flaeche);border:1px solid var(--linie);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(64,42,18,.07)}
+.bildkarte figure{margin:0;border-bottom:1px solid var(--linie);background:var(--grund-2)}
+.bildkarte .text{padding:1.2rem 1.4rem 1.4rem;display:flex;flex-direction:column;flex:1}
+.bildkarte p{margin:.2rem 0 0;color:var(--tinte-2)}
+.bildkarte .mehr{margin-top:auto;padding-top:.6rem}
+.bildkarte .mehr a{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:700}
+.demo{display:inline-block;font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:.15rem .55rem;border-radius:999px;background:var(--gold-hauch);color:var(--gold-tief);vertical-align:middle;margin-left:.35rem}
+.handys{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:1.25rem;margin-top:1.75rem}
+.handys figure{margin:0}
+.handys img{border-radius:22px;border:6px solid var(--tanne-tief);box-shadow:var(--schatten);width:100%}
+.handys figcaption{font-size:.9rem;color:var(--tinte-2);margin-top:.6rem;text-align:center}
+.haken{list-style:none;padding:0;margin:1.25rem 0 0;display:grid;gap:.6rem}
+.haken li{padding-left:1.9rem;position:relative;color:var(--tinte-2)}
+.haken li::before{content:"";position:absolute;left:.15rem;top:.42rem;width:1rem;height:.55rem;border-left:3px solid var(--tanne);border-bottom:3px solid var(--tanne);transform:rotate(-45deg)}
+.haken b{color:var(--tinte)}
+.schritte{list-style:none;counter-reset:s;padding:0;margin:1.75rem 0 0;display:grid;gap:1rem}
+.schritte li{counter-increment:s;background:var(--flaeche);border:1px solid var(--linie);border-radius:16px;padding:1.1rem 1.3rem 1.1rem 4.2rem;position:relative;color:var(--tinte-2)}
+.schritte li::before{content:counter(s);position:absolute;left:1.1rem;top:1.05rem;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--tanne);color:var(--auf-tanne);font:600 1.1rem/2.2rem "Fraunces",Georgia,serif;text-align:center}
+.schritte b{color:var(--tinte);display:block;font-size:1.05rem}
+.tabelle{overflow-x:auto;background:var(--flaeche);border:1px solid var(--linie);border-radius:16px;padding:.3rem 1rem;margin-top:1.5rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+caption{text-align:left;font-weight:700;padding:.7rem .6rem .3rem;color:var(--tinte)}
+th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--linie);vertical-align:top}
+thead th{color:var(--tinte-2);font-size:.86rem}
+tbody tr:last-child>*{border-bottom:0}
+.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.klein{font-size:.9rem;color:var(--tinte-2)}
+details.prompt{background:var(--flaeche);border:1px solid var(--linie);border-left:.4rem solid var(--tanne);border-radius:14px;margin-top:1.5rem}
+details.prompt summary{cursor:pointer;padding:1rem 1.2rem;min-height:2.75rem;font-weight:700;color:var(--tanne-tief)}
+details.prompt summary span{display:block;font-weight:400;color:var(--tinte-2);font-size:.9rem}
+details.prompt blockquote{margin:0;padding:0 1.2rem 1.2rem;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--tinte)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--gold-hauch);border-radius:5px;padding:.05em .3em}
+footer{background:var(--tanne-tief);color:var(--auf-tanne);padding-block:2rem;font-size:.95rem}
+footer a{color:var(--auf-tanne);display:inline-flex;align-items:center;min-height:2.75rem}
+footer .innen{display:flex;gap:.25rem 1.5rem;flex-wrap:wrap;align-items:center}
+footer p{margin:0 auto 0 0}
+footer :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (prefers-color-scheme:dark){
+  :root{color-scheme:dark;--grund:#15110d;--grund-2:#1b1611;--flaeche:#1f1913;--linie:#3b3024;--tinte:#f4ecdf;--tinte-2:#cdbfa9;--tanne:#8fd1b5;--tanne-tief:#b9e6d2;--tanne-hauch:#17342b;--gold-tief:#f0d48a;--gold-hauch:#3a2f14;--fokus:#f4ecdf;--fokus-hof:#7d5a0c}
+  .leiste,footer{background:#0c3329}
+  .kopf{background:linear-gradient(160deg,#14503f,#0c3329)}
+  .pflicht .schild,.schritte li::before{background:#14503f;color:#fdf8ee}
+  .handys img{border-color:#3b3024}
+}
+@media print{.leiste,.knoepfe,.sprung{display:none}.kopf{background:none;color:#000;padding-top:0}.kopf .ober,.kopf .lead,h1 em{color:#000}section{padding-block:1.5rem}}
+</style>
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<nav class="leiste" aria-label="Krümelwerk und Abschnitte dieser Seite"><div class="innen">
+  <a class="marke" href="index.html" aria-label="Krümelwerk – zur App"><img src="bilder/icon.svg" alt="" width="30" height="30">Krümelwerk</a>
+  <div class="leiste-links">
+    <a href="#abgabe">Abgabe</a><a href="#funktionen">Funktionen</a><a href="#barrierefrei">Barrierefreiheit</a><a href="#entstehung">Entstehung</a><a href="#prompts">Prompt</a><a href="#technik">Technik</a>
+  </div>
+</div></nav>
+
+<header class="kopf"><div class="innen">
+  <p class="ober">Ship It Adventure · Advent 2026 · Aufgabe 3 „Web-App: Kochen &amp; Backen“</p>
+  <h1>Krümelwerk <em>Die Plätzchen-Werkstatt</em></h1>
+  <p class="lead">36 Weihnachtsplätzchen aus 13 Ländern – aufs Gramm genau umgerechnet für 20, 100 oder 1000 Stück. Mit Einkaufsliste und Preisen, Backplan, Backwecker, Ofenkamera, Gesundheitsprofilen und Krümel, der Schritt für Schritt durchs Rezept führt. Läuft im Browser am Rechner und am Handy, ohne Installation und ohne Konto.</p>
+  <div class="knoepfe">
+    <a class="knopf knopf--gold" href="index.html">App öffnen</a>
+    <a class="knopf knopf--rand" href="nachweis/protokoll.html">KI-Nachweis</a>
+    <a class="knopf knopf--rand" href="https://github.com/zappelmann-sketch/kruemelwerk">Quelltext auf GitHub</a>
+  </div>
+  <figure class="buehne"><img src="bilder/projekt/start.webp" width="1280" height="800" alt="Startseite von Krümelwerk: grüner Kopf mit der Frage „Was duftet heute aus deinem Ofen?“, Suchfeld, Zähler der Tage bis Heiligabend und darunter die Rezeptkarten mit Fotos."></figure>
+</div></header>
+
+<main id="inhalt">
+<section id="abgabe"><div class="innen">
+  <p class="ober">Abgabe auf einen Blick</p>
+  <h2>Was die Aufgabe verlangt und wo es steht</h2>
+  <p class="intro">Gefragt war eine Web-App zum Thema Kochen und Backen an Weihnachten: direkt im Browser nutzbar, ohne etwas zu installieren, mit Eingaben und einem Ergebnis – und mit KI gebaut. Der Abgabe-Post braucht ein Ergebnis und einen KI-Nachweis.</p>
+  <div class="raster r2">
+    <div class="karte pflicht">
+      <span class="schild">Pflicht 1 · Ergebnis</span>
+      <h3>Die App, direkt nutzbar</h3>
+      <p>Link öffnen, Rezept wählen, Stückzahl eingeben – Zutaten, Zeiten, Bleche, Kosten und Einkaufsliste stehen sofort da. Funktioniert am Rechner, auf dem iPhone und auf Android.</p>
+      <ul class="links">
+        <li><a href="index.html">App öffnen</a></li>
+        <li><a href="#funktionen">Alle Funktionen mit Bild</a></li>
+      </ul>
+    </div>
+    <div class="karte pflicht">
+      <span class="schild">Pflicht 2 · KI-Nachweis</span>
+      <h3>Der KI-Nachweis</h3>
+      <p>Der erste Prompt im Wortlaut, mit dem alles angefangen hat, dazu die Zahlen der ganzen Arbeit und alle Agenten mit ihren Aufgaben.</p>
+      <ul class="links">
+        <li><a href="nachweis/protokoll.html">KI-Nachweis öffnen</a></li>
+        <li><a href="#prompts">Der erste Prompt im Wortlaut</a></li>
+      </ul>
+    </div>
+    <div class="karte">
+      <span class="schild">Freiwillig · Werkzeuge</span>
+      <h3>Womit gebaut wurde</h3>
+      <ul>
+        <li>Claude Code in VS Code, Modell Claude Fable 5.2 als Leitung</li>
+        <li><span data-z="agenten">22</span> Agenten mit Claude Sonnet 5.5 und Claude Opus 5.5, nie mehr als vier gleichzeitig</li>
+        <li>reines HTML, CSS und JavaScript – kein Framework, kein Build-Schritt</li>
+        <li>Node.js und Microsoft Edge im kopflosen Betrieb für Tests, axe-core für die Barriere-Prüfung</li>
+        <li>GitHub Pages zum Ausliefern</li>
+      </ul>
+    </div>
+    <div class="karte">
+      <span class="schild">Freiwillig · Vorgehen</span>
+      <h3>In drei Sätzen</h3>
+      <p>Ein einziger eingesprochener Prompt hat die Richtung vorgegeben. Die KI hat recherchiert, ein Handbuch und den Rechenkern geschrieben, Rezepte und Ansichten mit Agenten gebaut und alles in einem Code-Review und im kopflosen Browser geprüft. Den eigenen Verbrauch hat sie dabei selbst gemessen und sich für das nächste Zeitfenster selbst geweckt. <a href="#entstehung">Mehr dazu</a></p>
+    </div>
+  </div>
+</div></section>
+
+<section id="app"><div class="innen">
+  <p class="ober">Die Idee</p>
+  <h2>Ein Rezept ist eine Rechnung</h2>
+  <p class="intro">In Krümelwerk steht in keinem Rezept ein ausgerechneter Wert. Jedes Rezept nennt nur Zutaten und Mengen für eine Grundmenge. Alles andere entsteht daraus: die Mengen für jede Stückzahl, die Zahlen mitten in den Schritt-Texten, Nährwerte, Allergene, Broteinheiten, Bleche, Kosten, Einkaufsliste und der Zeitplan für den Backtag. Deshalb stimmt die Rechnung für 20 Stück genauso wie für 1000.</p>
+  <ul class="zahlen">
+    <li><b>36</b>Rezepte mit Foto</li>
+    <li><b>13</b>Länder</li>
+    <li><b>87</b>Zutaten mit Nährwerten</li>
+    <li><b>17</b>Gesundheitsprofile</li>
+    <li><b>8</b>Handelsketten mit Richtpreisen</li>
+    <li><b>16</b>Orden, zwei davon geheim</li>
+  </ul>
+</div></section>
+
+<section id="funktionen"><div class="innen">
+  <p class="ober">Funktionen</p>
+  <h2>Was die App kann</h2>
+  <p class="intro">Jede Karte führt direkt an die passende Stelle der App. Was nur vorgeführt wird, ist als Demo gekennzeichnet – in der App genauso wie hier.</p>
+  <div class="raster r3">
+    <article class="bildkarte">
+      <figure><img src="bilder/projekt/rezept.webp" width="1280" height="800" loading="lazy" alt="Rezeptseite Zimtsterne mit Foto, Kennzahlen für Arbeitszeit, Ruhezeit, Backzeit und Temperatur und dem Mengenrechner."></figure>
+      <div class="text"><h3>Rezept und Mengenrechner</h3><p>Stückzahl von 1 bis 5000 eingeben: Zutaten in Gramm und Küchenmaßen, ganze und halbe Eier, Bleche, Kosten und Nährwerte rechnen sofort mit. Dazu Lagerung, Verpackung und ein Oma-Trick je Rezept.</p><p class="mehr"><a href="index.html#/rezept/zimtsterne">Zimtsterne ansehen</a></p></div>
+    </article>
+    <article class="bildkarte">
+      <figure><img src="bilder/projekt/backmodus.webp" width="1280" height="800" loading="lazy" alt="Backmodus: Liste „Alles bereit?“ mit Zutaten und Geräten zum Abhaken vor dem ersten Schritt."></figure>
+      <div class="text"><h3>Backmodus mit Krümel</h3><p>Ein Schritt je Bildschirm, große Schrift, der Bildschirm bleibt wach. Krümel liest vor, stellt den Wecker zum Schritt und versteht „weiter“, „zurück“ und „Wecker“.</p><p class="mehr"><a href="index.html#/rezept/zimtsterne/backen">Backmodus starten</a></p></div>
+    </article>
+    <article class="bildkarte">
+      <figure><img src="bilder/projekt/plan.webp" width="1280" height="800" loading="lazy" alt="Backplan mit drei Sorten, Stückzahlen, Blechen, Arbeitszeit und Kosten sowie der Summe für den ganzen Backtag."></figure>
+      <div class="text"><h3>Backplan</h3><p>Mehrere Sorten sammeln und zusammenrechnen: Stück, Bleche, Arbeitszeit, Zutaten und Strom. Der Backkalender verteilt die Sorten so auf die Adventstage, dass zum Fest alles durchgezogen ist – auch als Kalenderdatei.</p><p class="mehr"><a href="index.html#/plan">Zum Backplan</a></p></div>
+    </article>
+    <article class="bildkarte">
+      <figure><img src="bilder/projekt/ablauf.webp" width="1280" height="800" loading="lazy" alt="Tagesablauf für den Backtag mit Uhrzeiten, Kennzahlen und einer Zeitleiste für Arbeit, Ruhen und Ofen."></figure>
+      <div class="text"><h3>Tagesablauf</h3><p>Aus dem Plan wird ein Ablauf mit Uhrzeiten: erst die Teige, die ruhen müssen, dann der Ofen in der Reihenfolge der Temperaturen. Zum Ausdrucken für die Küchentür.</p><p class="mehr"><a href="index.html#/plan?teil=ablauf">Zum Tagesablauf</a></p></div>
+    </article>
+    <article class="bildkarte">
+      <figure><img src="bilder/projekt/einkauf.webp" width="1280" height="800" loading="lazy" alt="Einkaufszettel nach Regalen sortiert mit Mengen und Richtpreisen, daneben der Preisvergleich der Handelsketten."></figure>
+      <div class="text"><h3>Einkaufszettel mit Preisen</h3><p>Nach Regalen sortiert, mit Vorrat zum Abhaken, Richtpreisen für acht Ketten und der Summe an der Kasse. Aufs Handy per QR-Code, Teilen, Kopieren oder als Textdatei.</p><p class="mehr"><a href="index.html#/einkauf">Zum Einkaufszettel</a></p></div>
+    </article>
+    <article class="bildkarte">
+      <figure><img src="bilder/projekt/scanner.webp" width="1280" height="800" loading="lazy" alt="Strichcode-Scanner mit einem Beispiel-Strichcode und der Schaltfläche „Kamera starten“."></figure>
+      <div class="text"><h3>Scanner und Märkte in der Nähe</h3><p>Der Scanner liest Strichcodes mit der Handykamera, erkennt die Zutat, zeigt die Allergene aus der Produktdatenbank und merkt sich deinen Preis. Die Marktsuche zeigt Läden rund um Standort oder Adresse – beides erst nach deiner Zustimmung.</p><p class="mehr"><a href="index.html#/einkauf/maerkte">Märkte suchen</a></p></div>
+    </article>
+    <article class="bildkarte">
+      <figure><img src="bilder/projekt/lieferung.webp" width="1280" height="800" loading="lazy" alt="Liefer-Demo „Krümel-Express“ mit Warenkorb, Schritten bis zur Bestätigung und dem Hinweis, dass nichts bestellt wird."></figure>
+      <div class="text"><h3>Liefern lassen <span class="demo">Demo</span></h3><p>Der Krümel-Express spielt eine Bestellung durch: Warenkorb, Zeitfenster, Bezahlart, Bestätigung. Es wird nichts bestellt und nichts bezahlt; daneben stehen echte Lieferdienste als Hinweis.</p><p class="mehr"><a href="index.html#/einkauf/lieferung">Demo ansehen</a></p></div>
+    </article>
+    <article class="bildkarte">
+      <figure><img src="bilder/projekt/ofen.webp" width="1280" height="800" loading="lazy" alt="Ansicht „Wecker und Ofen“ mit der animierten Weckeruhr, neuen Weckern und dem Bräunungswächter."></figure>
+      <div class="text"><h3>Backwecker und Ofen</h3><p>Mehrere Wecker gleichzeitig, mit einer Uhr, die bimmelt und wackelt – auch wenn du gerade woanders in der App bist. Der Ofen daneben ist eine Vorführung <span class="demo">Demo</span>.</p><p class="mehr"><a href="index.html#/ofen">Zum Wecker</a></p></div>
+    </article>
+    <article class="bildkarte">
+      <figure><img src="bilder/projekt/kamera.webp" width="1280" height="800" loading="lazy" alt="Ofenkamera: Auswahl des Rezepts, Zielbräunung in Stufen und die Schaltflächen für Kamera, Probelauf und Foto."></figure>
+      <div class="text"><h3>Ofenkamera</h3><p>Handy vor die Ofenscheibe stellen: Die App misst die Bräunung im Kamerabild und meldet sich, wenn die Plätzchen so weit sind. Das Bild bleibt auf dem Gerät.</p><p class="mehr"><a href="index.html#/ofen/kamera">Kamera ausprobieren</a></p></div>
+    </article>
+    <article class="bildkarte">
+      <figure><img src="bilder/projekt/profil.webp" width="1280" height="800" loading="lazy" alt="Gesundheitsprofil mit Schaltern für Allergien und Ernährungsweisen und einer Übersicht, wie viele Rezepte dazu passen."></figure>
+      <div class="text"><h3>Backen, das dir bekommt</h3><p>Diabetes, Zöliakie, Laktose, Nüsse, vegan und mehr: Die App zeigt je Rezept, was passt, was mit einem Tausch passt und warum. Nährwerte je Stück, Broteinheiten, Allergene nach LMIV – als Information, nicht als ärztlicher Rat.</p><p class="mehr"><a href="index.html#/profil">Zum Profil</a></p></div>
+    </article>
+    <article class="bildkarte">
+      <figure><img src="bilder/projekt/familie.webp" width="1280" height="800" loading="lazy" alt="Familien-Bestellservice: drei Schritte von der Theke über den Link bis zur Bestellung, darunter „Ich backe“ und „Ich möchte bestellen“."></figure>
+      <div class="text"><h3>Bestellservice für die Familie</h3><p>Oma öffnet ihre Theke und schickt einen Link. Die Enkel wählen Sorten und Mengen, die Bestellung kommt als Link zurück, liegt im Eingang und wandert von dort in den Backplan – ganz ohne Server.</p><p class="mehr"><a href="index.html#/familie">Zur Theke</a></p></div>
+    </article>
+    <article class="bildkarte">
+      <figure><img src="bilder/projekt/einstellungen.webp" width="1280" height="800" loading="lazy" alt="Einstellungen: Farbthema hell, dunkel oder kontrastreich, Schrift und Schriftgröße mit Vorschau."></figure>
+      <div class="text"><h3>Einstellungen und Tagebuch</h3><p>Thema, Schrift und Schriftgröße, Bewegung, Töne, Stimme und Tempo, die eigene Küche (Ober-/Unterhitze, Umluft oder Gas, Celsius oder Fahrenheit) und die Datensicherung. Das Backtagebuch merkt sich, was aus dem Ofen kam, mit Sternen, Notizen und Orden.</p><p class="mehr"><a href="index.html#/einstellungen">Zu den Einstellungen</a></p></div>
+    </article>
+  </div>
+
+  <h3 style="margin-top:3rem">Am Handy</h3>
+  <p class="intro">Dieselbe App, dieselbe Adresse. Die Navigation wandert nach unten, die Mengenleiste bleibt beim Scrollen stehen.</p>
+  <div class="handys">
+    <figure><img src="bilder/projekt/handy-start.webp" width="520" height="1040" loading="lazy" alt="Startseite am Handy mit Suchfeld und Rezeptkarten."><figcaption>Start</figcaption></figure>
+    <figure><img src="bilder/projekt/handy-rezept.webp" width="520" height="1040" loading="lazy" alt="Rezeptseite Zimtsterne am Handy mit Foto und Kennzahlen."><figcaption>Rezept</figcaption></figure>
+    <figure><img src="bilder/projekt/handy-backmodus.webp" width="520" height="1040" loading="lazy" alt="Backmodus am Handy mit der Liste zum Abhaken."><figcaption>Backmodus</figcaption></figure>
+    <figure><img src="bilder/projekt/handy-einkauf.webp" width="520" height="1040" loading="lazy" alt="Einkaufszettel am Handy mit Mengen und Preisen."><figcaption>Einkaufszettel</figcaption></figure>
+    <figure><img src="bilder/projekt/handy-ofen.webp" width="520" height="1040" loading="lazy" alt="Wecker und Ofen am Handy mit der Weckeruhr."><figcaption>Wecker</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="barrierefrei"><div class="innen">
+  <p class="ober">Für alle</p>
+  <h2>Barrierefreiheit und Datenschutz</h2>
+  <p class="intro">Ziel ist WCAG 2.2, Stufe AA. Geprüft wurde jede Ansicht automatisch und mit der Tastatur; die ehrliche Erklärung mit den bekannten Grenzen steht in der App.</p>
+  <div class="raster r2">
+    <div class="karte">
+      <h3>Barrierefreiheit</h3>
+      <ul class="haken">
+        <li><b>Tastatur:</b> alles ohne Maus bedienbar, sichtbarer Fokus, Sprunglink, Tastenkürzel (abschaltbar).</li>
+        <li><b>Drei Themen:</b> hell, dunkel und kontrastreich; Schrift bis 160 %, dazu eine besonders gut lesbare Schrift.</li>
+        <li><b>Trefferflächen:</b> mindestens 44 × 44 Pixel, auf Wunsch größer.</li>
+        <li><b>Screenreader:</b> Landmarks, Überschriften, Live-Ansagen, echte Dialoge.</li>
+        <li><b>Ruhe:</b> Bewegung lässt sich abschalten, die Systemeinstellung wird beachtet.</li>
+        <li><b>Vorlesen:</b> Zutaten und Schritte mit der Stimme des Geräts.</li>
+      </ul>
+      <ul class="links"><li><a href="index.html#/barrierefreiheit">Erklärung zur Barrierefreiheit</a></li></ul>
+    </div>
+    <div class="karte">
+      <h3>Datenschutz</h3>
+      <ul class="haken">
+        <li><b>Alles bleibt im Browser:</b> kein Konto, keine Cookies, keine Tracker, keine Werbung.</li>
+        <li><b>Dienste nur mit Zustimmung:</b> Adresssuche, Marktsuche, Produktdaten und Online-Stimmen werden einzeln freigegeben.</li>
+        <li><b>Standort gerundet:</b> vor der Marktsuche auf etwa 100 Meter.</li>
+        <li><b>Kamera bleibt lokal:</b> Scanner und Ofenkamera werten das Bild auf dem Gerät aus.</li>
+        <li><b>Familienbestellung ohne Server:</b> Die Bestellung steckt im Link.</li>
+      </ul>
+      <ul class="links"><li><a href="index.html#/datenschutz">Datenschutzerklärung</a></li></ul>
+    </div>
+    <div class="karte">
+      <h3>So wurde geprüft</h3>
+      <ul class="haken">
+        <li><b>773 Tests</b> für den Rechenkern: Mengen, Nährwerte, Eignung, Einkauf, Kosten, Backplan.</li>
+        <li><b>Rezeptprüfer:</b> Felder, Platzhalter, Teigbilanz – 36 Rezepte ohne Fehler.</li>
+        <li><b>Rundgang:</b> 28 Adressen in sechs Varianten (Desktop, Handy, dunkel, Kontrast, Schrift 160 %, 320 Pixel) – 168 Seitenaufrufe ohne Befund, mit axe-core.</li>
+        <li><b>Tastaturprüfung:</b> 20 Abläufe von Sprunglink bis Dialog.</li>
+        <li><b>Nicht automatisch prüfbar:</b> Kamera, Standort, Vorlesen, Ton und Sprachbefehle brauchen ein echtes Gerät.</li>
+      </ul>
+    </div>
+    <div class="karte" id="ostereier">
+      <h3>Easter Eggs</h3>
+      <p>Krümel hat ein paar Überraschungen versteckt. Zwei der 16 Orden im Backtagebuch sind geheim. Ein paar Hinweise:</p>
+      <ul class="haken">
+        <li>Krümel ist kitzlig.</li>
+        <li>Ein Gewürz mit vier Buchstaben, auf der Tastatur getippt, lässt es schneien. Am Handy hilft dreimal Antippen des Sterns oben links.</li>
+        <li>Wer fleißig backt und Tagebuch führt, sammelt die übrigen Orden von „Erstes Blech“ bis „Tausendsassa“.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="entstehung"><div class="innen">
+  <p class="ober">KI-Einsatz</p>
+  <h2>So ist es entstanden</h2>
+  <p class="intro">Die App wurde vollständig mit Claude Code gebaut. Der Nutzer hat die Richtung eingesprochen und der KI das Feld überlassen; die Zahlen unten kommen direkt aus den Sitzungsprotokollen.</p>
+  <ul class="zahlen">
+    <li><b data-z="prompts">3</b>Eingaben des Nutzers</li>
+    <li><b data-z="agenten">22</b>Agenten</li>
+    <li><b data-z="anfragen">1.910</b>Anfragen an die KI</li>
+    <li><b data-z="werkzeuge">2.688</b>Werkzeugaufrufe</li>
+    <li><b data-z="ausgabe">3,8 Mio.</b>Token geschrieben</li>
+    <li><b data-z="kosten">234 $</b>rechnerische Kosten</li>
+  </ul>
+  <ol class="schritte">
+    <li><b>Ein Prompt</b>Am 13. Dezember um 19:16 Uhr spricht der Nutzer seinen Auftrag ein: eine professionelle Plätzchen-App mit Rechner, Einkaufsliste, Wecker, Gesundheitsfiltern, Maskottchen und Barrierefreiheit. Ein Nachtrag erlaubt Agenten, höchstens vier gleichzeitig.</li>
+    <li><b>Recherche</b>Agenten suchen frei lizenzierte Fotos ohne Menschen, Richtpreise, Nährwerte und Allergene, Regeln für Gesundheitsangaben sowie Liefer- und Ofendienste. Was sich nicht belegen ließ, kam nicht in die App.</li>
+    <li><b>Fundament und Handbuch</b>Die Leitung schreibt den Zustandsspeicher, die Vorlagen, den Router, die Gestaltung und den Rechenkern – und ein Handbuch, das festlegt, wie Rezepte und Ansichten aussehen müssen.</li>
+    <li><b>Rezepte</b>Drei Agenten schreiben je zwölf Rezepte nach dem Handbuch, zwei Lektorate lesen gegen. Ein Prüfer rechnet bei jedem Rezept nach, ob Teigmenge, Stückzahl und Platzhalter zusammenpassen.</li>
+    <li><b>Ansichten</b>Start, Rezept, Backmodus, Wecker und Krümel baut die Leitung; Einkauf, Märkte, Ofen, Familie, Backplan, Einstellungen und die Rechtstexte entstehen parallel bei Agenten.</li>
+    <li><b>Code-Review und Prüfung</b>Vier Agenten lesen den ganzen Code gegen und beheben mehrere Dutzend Fehler. Danach läuft jede Ansicht im kopflosen Edge durch sechs Varianten, bis es keinen Befund mehr gibt.</li>
+    <li><b>Haushalten</b>Der Nutzer hatte ein Budget je Fünf-Stunden-Fenster vorgegeben. Die KI hat ihren Verbrauch selbst gemessen, rechtzeitig pausiert und sich per Wecker für das nächste Fenster selbst geweckt.</li>
+  </ol>
+  <div class="tabelle" tabindex="0" role="region" aria-labelledby="kosten-titel">
+    <table id="kosten">
+      <caption id="kosten-titel">Verbrauch nach Leitung und Agenten</caption>
+      <thead><tr><th scope="col">Wer</th><th scope="col">Modell</th><th scope="col" class="r">Anfragen</th><th scope="col" class="r">Ausgabe (Token)</th><th scope="col" class="r">Kosten</th></tr></thead>
+      <tbody><tr><td colspan="5">Die Tabelle wird aus <a href="nachweis/zahlen.json">nachweis/zahlen.json</a> geladen. Dieselben Zahlen stehen im <a href="nachweis/protokoll.html">KI-Nachweis</a>.</td></tr></tbody>
+    </table>
+  </div>
+  <p class="klein">„Kosten“ ist der Listenpreis der Anthropic-API für genau diesen Verbrauch. Gearbeitet wurde in Claude Code über das Abo des Nutzers; der Betrag zeigt, was dieselbe Arbeit über die API gekostet hätte.</p>
+</div></section>
+
+<section id="prompts"><div class="innen">
+  <p class="ober">KI-Nachweis</p>
+  <h2>Der erste Prompt</h2>
+  <p class="intro">Eingesprochen und unverändert, mit allen Eigenheiten der Spracherkennung („Cloud“ meint Claude). Entfernt wurden nur E-Mail-Adressen und Benutzernamen in Pfaden.</p>
+  <div id="promptliste"><p class="klein" style="margin-top:1.5rem">Der Prompt steht im <a href="nachweis/protokoll.html">KI-Nachweis</a>.</p></div>
+</div></section>
+
+<section id="technik"><div class="innen">
+  <p class="ober">Unter der Haube</p>
+  <h2>Technik und Lizenzen</h2>
+  <div class="raster r2">
+    <div class="karte">
+      <h3>Aufbau</h3>
+      <ul>
+        <li>ES-Module ohne Framework und ohne Build-Schritt; <code>docs/</code> wird unverändert ausgeliefert</li>
+        <li>Hash-Router, jede Ansicht lädt ihr Skript und ihre Gestaltung erst bei Bedarf</li>
+        <li>Zustand in <code>localStorage</code>, Abgleich zwischen offenen Fenstern, Sicherung als Datei</li>
+        <li>Rechenkern ohne DOM – läuft auch in Node, deshalb die vielen Tests</li>
+        <li>Strichcodes mit dem <code>BarcodeDetector</code> des Browsers, Vorlesen mit der <code>SpeechSynthesis</code>, Wecker-Ton mit der Web Audio API</li>
+        <li>Inhalts-Sicherheitsrichtlinie: Verbindungen nur zu den vier Diensten, denen man zustimmen kann</li>
+      </ul>
+    </div>
+    <div class="karte">
+      <h3>Lizenzen und Quellen</h3>
+      <ul>
+        <li>Symbole: Lucide (ISC-Lizenz), dazu eigene Küchen-Symbole</li>
+        <li>QR-Code: qrcode-generator von Kazuhiko Arase (MIT-Lizenz)</li>
+        <li>Schriften Fraunces, Inter und Atkinson Hyperlegible (SIL Open Font License 1.1)</li>
+        <li>Fotos: frei lizenziert, überwiegend von Wikimedia Commons, ohne Menschen; Urheber und Lizenz stehen bei jedem Bild</li>
+        <li>Dienste nach Zustimmung: Photon, Overpass (OpenStreetMap), Open Food Facts, Open Prices</li>
+        <li>Preise sind Richtpreise aus eigener Recherche, keine Tagespreise der genannten Händler</li>
+      </ul>
+      <ul class="links"><li><a href="index.html#/bildnachweise">Alle Bildnachweise</a></li><li><a href="https://github.com/zappelmann-sketch/kruemelwerk">Quelltext auf GitHub</a></li></ul>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="innen">
+  <p>Krümelwerk – ein privates, nicht kommerzielles Projekt für den Contest „Ship It Adventure“ 2026.</p>
+  <a href="index.html">Zur App</a><a href="index.html#/datenschutz">Datenschutz</a><a href="index.html#/impressum">Impressum</a><a href="index.html#/barrierefreiheit">Barrierefreiheit</a>
+</div></footer>
+
+<script type="module">
+  // Die Zahlen und der Prompt kommen aus tools/protokoll.mjs (nachweis/zahlen.json). Ohne sie bleibt die Seite vollständig lesbar.
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const n = (v) => Math.round(v).toLocaleString('de-DE');
+  const geld = (v) => (v == null ? '–' : v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $');
+  try {
+    const z = await (await fetch('nachweis/zahlen.json', { cache: 'no-store' })).json();
+    const setzen = (kennung, text) => { for (const b of document.querySelectorAll(`[data-z="${kennung}"]`)) b.textContent = text; };
+    setzen('prompts', n(z.promptAnzahl ?? z.prompts.length));
+    setzen('agenten', n(z.agenten.length));
+    setzen('anfragen', n(z.anfragen));
+    setzen('werkzeuge', n(z.werkzeugaufrufe));
+    setzen('ausgabe', z.token.ausgabe >= 1e6 ? (z.token.ausgabe / 1e6).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' Mio.' : n(z.token.ausgabe));
+    setzen('kosten', n(z.kosten.usd) + ' $');
+
+    const rumpf = document.querySelector('#kosten tbody');
+    rumpf.textContent = '';
+    const zeile = (zellen, summe) => {
+      const tr = el('tr');
+      zellen.forEach((c, i) => { const zelle = el(i === 0 ? 'th' : 'td', i > 1 ? 'r' : '', c); if (i === 0) zelle.scope = 'row'; if (summe) zelle.style.fontWeight = '700'; tr.append(zelle); });
+      rumpf.append(tr);
+    };
+    for (const l of z.kosten.zeilen) if (l.usd != null) zeile([l.wer, l.modell, n(l.anfragen), n(l.ausgabe), geld(l.usd)]);
+    zeile(['Summe', '', n(z.anfragen), n(z.token.ausgabe), geld(z.kosten.usd)], true);
+
+    const liste = document.getElementById('promptliste');
+    const p = z.prompts[0];
+    if (p) {
+      liste.textContent = '';
+      const d = el('details', 'prompt');
+      const s = el('summary');
+      s.append('Der erste Prompt', el('span', '', `${p.zeit} Uhr · ${p.text.length.toLocaleString('de-DE')} Zeichen · zum Aufklappen`));
+      d.append(s, el('blockquote', '', p.text));
+      liste.append(d);
+    }
+  } catch { /* die festen Zahlen im Text bleiben stehen */ }
+</script>
+</body>
+</html>

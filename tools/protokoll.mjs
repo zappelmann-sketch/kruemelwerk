@@ -1,7 +1,7 @@
 // Erzeugt die Nachweise für die Abgabe aus den Sitzungsprotokollen von Claude Code:
 //   abgabe/03-web-app/prompts.md   der erste Prompt des Nutzers, wörtlich
 //   abgabe/03-web-app/kosten.md    Token-Verbrauch und rechnerische Kosten
-//   docs/nachweis/protokoll.html    Kurzprotokoll (erster Prompt, Zahlen der Sitzung, Agenten) – über die Spielseite erreichbar
+//   docs/nachweis/protokoll.html    Kurzprotokoll (erster Prompt, Zahlen der Sitzung, Agenten) – über die Projektseite erreichbar
 //   docs/nachweis/zahlen.json       dieselben Zahlen für die Projektseite (docs/projekt.html), dazu nur der erste Prompt
 //
 // Aufruf:  node tools/protokoll.mjs [--quelle <Ordner mit .jsonl>] [--ziel abgabe/03-web-app] [--web docs/nachweis]
@@ -213,7 +213,13 @@ function main() {
   }
   events.sort((a, b) => new Date(a.ts) - new Date(b.ts));
   agents.sort((a, b) => new Date(a.from) - new Date(b.from));
-  for (const a of agents) usage['Agent „' + a.name + '“'] = a.usage;
+  // Zwei Agenten können denselben Namen tragen (erst Recherche, später Bau) – beide zählen, der spätere bekommt eine Nummer.
+  const gesehen = {};
+  for (const a of agents) {
+    gesehen[a.name] = (gesehen[a.name] || 0) + 1;
+    if (gesehen[a.name] > 1) a.name = `${a.name} ${gesehen[a.name]}`;
+    usage['Agent „' + a.name + '“'] = a.usage;
+  }
   if (NUR_KOSTEN) {
     let usdSum = 0, outSum = 0;
     const parts = [];
@@ -238,7 +244,7 @@ function main() {
     'Automatisch aus dem Sitzungsprotokoll von Claude Code erzeugt (`node tools/protokoll.mjs`). Der Text ist unverändert,',
     'einschließlich Tippfehlern und Diktat-Eigenheiten. Entfernt wurden nur E-Mail-Adressen und Benutzernamen in Pfaden.', '',
     `Mit diesem Prompt hat am ${zeit(p1.ts)} Uhr alles angefangen. Bis ${zeit(last.ts)} Uhr kamen ${prompts.length - 1} weitere Eingaben dazu`,
-    '(Auswahl der Idee, Wünsche, Korrekturen); sie sind hier nicht abgedruckt.', '',
+    '(Nachträge und Wünsche); sie sind hier nicht abgedruckt.', '',
     `## Prompt · ${zeit(p1.ts)} Uhr`, '', ...p1.text.split('\n').map((l) => '> ' + l), ''];
   fs.writeFileSync(path.join(ZIEL, 'prompts.md'), pm.join('\n'), 'utf8');
 
@@ -270,41 +276,74 @@ function main() {
 
   // ── protokoll.html ── (Kurzprotokoll: der erste Prompt, die Zahlen der ganzen Sitzung, die Agenten)
   const toolCount = events.filter((e) => e.kind === 'tool').length + agents.reduce((a, x) => a + x.tools, 0);
-  const agentRows = agents.map((a) => `<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.description)}</td><td>${zeit(a.from)} – ${uhr(a.to)}</td><td class="r">${num(a.tools)}</td></tr>`).join('\n');
+  const modelle = (u) => Object.keys(u).filter((m) => PREISE[m]).map((m) => PREISE[m].name.replace('Claude ', '')).join(', ') || '–';
+  const jeModell = {};
+  for (const a of agents) for (const m of Object.keys(a.usage)) if (PREISE[m]) jeModell[PREISE[m].name] = (jeModell[PREISE[m].name] || 0) + 1;
+  const modellSatz = Object.entries(jeModell).map(([n, z]) => `${z} mit ${n}`).join(', ');
+  const agentRows = agents.map((a) => `<tr><th scope="row">${esc(a.name)}</th><td>${esc(a.description)}</td><td>${modelle(a.usage)}</td><td class="z">${zeit(a.from)} – ${uhr(a.to)}</td><td class="r">${num(a.tools)}</td></tr>`).join('\n');
   const html = `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KI-Nachweis – Nikolaus-Marathon</title>
+<title>KI-Nachweis – Krümelwerk</title>
+<meta name="description" content="So ist Krümelwerk entstanden: der erste Prompt im Wortlaut, die Zahlen der Sitzung und die Agenten.">
 <link rel="icon" href="../bilder/icon.svg" type="image/svg+xml">
 <style>
-:root{--night:#0a1024;--panel:#111a3a;--line:rgba(255,255,255,.12);--cream:#f7eeda;--muted:#a9b4d6;--gold:#ffcf6b;--red:#e23a3a}
-*{box-sizing:border-box}body{margin:0;background:var(--night);color:var(--cream);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:60em;margin:0 auto;padding:1.5em 1em 4em}h1{font-size:1.9em;margin:.2em 0}h2{margin:2em 0 .6em;color:var(--gold);font-size:1.25em}
-.lead{color:var(--muted)}.stats{display:flex;flex-wrap:wrap;gap:.6em;margin:1em 0}.stats div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.5em .9em}
-.stats b{display:block;font-size:1.3em;color:var(--gold)}.msg{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.7em 1em;margin:.7em 0;overflow-wrap:anywhere}
-.msg header{display:flex;gap:.8em;align-items:baseline;flex-wrap:wrap;font-size:.85em;color:var(--muted);margin-bottom:.2em}
-.msg.human{border-color:var(--gold);background:#1a2247}.msg.human header b{color:var(--gold)}
-.msg p{margin:.45em 0}.msg ul{margin:.4em 0;padding-left:1.3em}code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:rgba(0,0,0,.35);border-radius:5px;padding:.05em .3em}
-.ref{color:var(--gold)}a{color:var(--gold)}nav{display:flex;gap:1.2em;flex-wrap:wrap;margin-bottom:1.2em;font-size:.95em}
-.tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.3em .9em}
-table{border-collapse:collapse;width:100%;font-size:.95em}th,td{text-align:left;padding:.5em .6em;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--muted);font-weight:600;font-size:.88em}tr:last-child td{border-bottom:0}.r{text-align:right;white-space:nowrap}td:nth-child(3){white-space:nowrap;color:var(--muted)}
-</style></head><body><main>
-<nav><a href="../index.html">Zum Spiel</a><a href="../projekt.html">Zur Projektseite</a></nav>
-<p class="lead">Ship It Adventure · Aufgabe 2 „Minigame, Thema Nikolaus“</p>
-<h1>KI-Nachweis: So ist der Nikolaus-Marathon entstanden</h1>
-<p class="lead">Das Spiel wurde vollständig mit Claude Code gebaut: Claude Fable 5.2 als Leitung, dazu ${agents.length} Agenten mit Claude Opus 5.5.
-Unten steht der erste Prompt des Nutzers im Wortlaut; mit ihm hat alles angefangen. Die Zahlen fassen die ganze Arbeit zusammen.
-Automatisch erzeugt mit <code>tools/protokoll.mjs</code> aus den Sitzungsprotokollen von Claude Code; entfernt wurden nur E-Mail-Adressen und Benutzernamen in Pfaden.</p>
-<div class="stats"><div><b>${prompts.length}</b>Prompts des Nutzers</div><div><b>${num(sum.n)}</b>Anfragen an die KI</div><div><b>${num(toolCount)}</b>Werkzeugaufrufe</div><div><b>${agents.length}</b>Agenten</div><div><b>${num(sum.out)}</b>Token geschrieben</div><div><b>${zeit(first.ts)} – ${zeit(last.ts)}</b>Zeitraum</div></div>
+@font-face{font-family:"Fraunces";src:url("../fonts/fraunces-latin-opsz-normal.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Inter";src:url("../fonts/inter-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--grund:#faf5ea;--flaeche:#fffdf8;--linie:#e4d7bf;--tinte:#23180f;--tinte-2:#5a4838;--tanne:#14503f;--tanne-tief:#0c3329;--auf-tanne:#fdf8ee;--gold:#f3d98a;--gold-tief:#7d5a0c;--gold-hauch:#f8ecc9}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--grund);color:var(--tinte);font:1rem/1.6 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+header.kopf{background:linear-gradient(160deg,var(--tanne),var(--tanne-tief));color:var(--auf-tanne)}
+.innen{max-width:62rem;margin:0 auto;padding:1.5rem 1rem}
+main.innen{padding-bottom:4rem}
+nav{display:flex;gap:.5rem 1.5rem;flex-wrap:wrap;margin-bottom:1.5rem}
+nav a{color:var(--auf-tanne);display:inline-flex;align-items:center;min-height:2.75rem;font-weight:600}
+.ober{margin:0;font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:700}
+h1{font:600 clamp(1.7rem,4.5vw,2.6rem)/1.15 "Fraunces",Georgia,serif;margin:.3rem 0 .8rem}
+h2{font:600 1.5rem/1.2 "Fraunces",Georgia,serif;margin:2.5rem 0 .6rem;color:var(--tanne-tief)}
+.kopf .lead{color:var(--auf-tanne);max-width:48rem;margin:.6rem 0 0}
+.lead{color:var(--tinte-2);max-width:48rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.75rem;margin:1.5rem 0 0;padding:0;list-style:none}
+.stats li{background:var(--flaeche);border:1px solid var(--linie);border-radius:14px;padding:.7rem 1rem;color:var(--tinte-2);font-size:.9rem}
+.stats b{display:block;font:600 1.45rem/1.2 "Fraunces",Georgia,serif;color:var(--tanne-tief);font-variant-numeric:tabular-nums}
+.stats li.breit{grid-column:1/-1}.stats li.breit b{font-size:1.15rem}
+.msg{background:var(--flaeche);border:1px solid var(--linie);border-left:.4rem solid var(--tanne);border-radius:14px;padding:1rem 1.2rem;margin:.8rem 0;overflow-wrap:anywhere}
+.msg header{display:flex;gap:.8rem;align-items:baseline;flex-wrap:wrap;font-size:.88rem;color:var(--tinte-2);margin-bottom:.3rem}
+.msg header b{color:var(--tanne-tief)}
+.msg p{margin:.6rem 0}.msg ul{margin:.5rem 0;padding-left:1.3rem}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--gold-hauch);border-radius:5px;padding:.05em .3em}
+a{color:var(--tanne);text-underline-offset:.15em}a:hover{color:var(--tanne-tief)}
+:focus-visible{outline:3px solid var(--tanne-tief);outline-offset:3px;box-shadow:0 0 0 6px #f3c95f;border-radius:4px}
+.kopf :focus-visible{outline-color:var(--auf-tanne);box-shadow:none}
+.tablewrap{overflow-x:auto;background:var(--flaeche);border:1px solid var(--linie);border-radius:14px;padding:.3rem .9rem}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--linie);vertical-align:top}
+thead th{color:var(--tinte-2);font-weight:600;font-size:.88rem}tbody th{font-weight:700}
+tbody tr:last-child>*{border-bottom:0}.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.z{white-space:nowrap;color:var(--tinte-2)}
+footer{border-top:1px solid var(--linie);color:var(--tinte-2);font-size:.9rem}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--grund:#15110d;--flaeche:#1f1913;--linie:#3b3024;--tinte:#f4ecdf;--tinte-2:#cdbfa9;--tanne:#8fd1b5;--tanne-tief:#b9e6d2;--gold-hauch:#3a2f14}
+header.kopf{background:linear-gradient(160deg,#14503f,#0c3329)}.kopf :focus-visible{outline-color:#fdf8ee}.msg{border-left-color:#8fd1b5}}
+@media print{header.kopf{background:none;color:#000}nav{display:none}.kopf .lead,.ober{color:#000}}
+</style></head><body>
+<header class="kopf"><div class="innen">
+<nav aria-label="Krümelwerk"><a href="../index.html">Zur App</a><a href="../projekt.html">Zur Projektseite</a></nav>
+<p class="ober">Ship It Adventure · Aufgabe 3 „Web-App, Thema Kochen und Backen an Weihnachten“</p>
+<h1>KI-Nachweis: So ist Krümelwerk entstanden</h1>
+<p class="lead">Die App wurde vollständig mit Claude Code gebaut: Claude Fable 5.2 als Leitung, dazu ${agents.length} Agenten (${modellSatz}).
+Unten steht der erste Prompt des Nutzers im Wortlaut; mit ihm hat alles angefangen. Die Zahlen fassen die ganze Arbeit zusammen.</p>
+</div></header>
+<main class="innen">
+<ul class="stats"><li><b>${prompts.length}</b>Eingaben des Nutzers</li><li><b>${num(sum.n)}</b>Anfragen an die KI</li><li><b>${num(toolCount)}</b>Werkzeugaufrufe</li><li><b>${agents.length}</b>Agenten</li><li><b>${num(sum.out)}</b>Token geschrieben</li><li class="breit"><b>${zeit(first.ts)} – ${zeit(last.ts)} Uhr</b>Zeitraum</li></ul>
 <h2>Der erste Prompt</h2>
-<article class="msg human"><header><b>Nutzer</b><time>${zeit(p1.ts)} Uhr</time></header>${md(p1.text)}</article>
-<p class="lead">Darauf hat die KI vier Spielideen vorgeschlagen; gewählt wurde der „Nikolaus-Marathon“. Wie es danach weiterging, steht auf der <a href="../projekt.html#entstehung">Projektseite</a>.</p>
+<article class="msg"><header><b>Nutzer</b><time datetime="${p1.ts}">${zeit(p1.ts)} Uhr</time></header>${md(p1.text)}</article>
+<p class="lead">Der Prompt wurde eingesprochen und steht unverändert da, mit allen Eigenheiten der Spracherkennung („Cloud“ meint Claude). Im Prompt heißt es noch, die KI solle allein bauen; in einem Nachtrag wenige Minuten später hat der Nutzer Agenten erlaubt, höchstens vier gleichzeitig. Wie es danach weiterging, steht auf der <a href="../projekt.html#entstehung">Projektseite</a>.</p>
 <h2>Die Agenten</h2>
-<p class="lead">Die Leitung hat ${agents.length} Agenten mit je einem eigenen Auftrag gestartet: vier beim Bau, die übrigen für die Wünsche nach dem Probespielen.</p>
-<div class="tablewrap"><table><thead><tr><th>Agent</th><th>Aufgabe</th><th>Zeitraum</th><th class="r">Werkzeugaufrufe</th></tr></thead><tbody>
+<p class="lead">Die Leitung hat ${agents.length} Agenten mit je einem eigenen Auftrag gestartet, nie mehr als vier gleichzeitig: für Recherche, Rezepte und Lektorat, für einzelne Ansichten und zuletzt für das Code-Review.</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabelle der Agenten"><table><thead><tr><th scope="col">Agent</th><th scope="col">Aufgabe</th><th scope="col">Modell</th><th scope="col">Zeitraum</th><th scope="col" class="r">Werkzeugaufrufe</th></tr></thead><tbody>
 ${agentRows}
 </tbody></table></div>
-</main></body></html>`;
+</main>
+<footer><div class="innen">Automatisch erzeugt mit <code>tools/protokoll.mjs</code> aus den Sitzungsprotokollen von Claude Code. Entfernt wurden nur E-Mail-Adressen und Benutzernamen in Pfaden. Verbrauch und rechnerische Kosten stehen in <a href="https://github.com/zappelmann-sketch/kruemelwerk/blob/main/abgabe/03-web-app/kosten.md">kosten.md</a>.</div></footer>
+</body></html>`;
   fs.writeFileSync(path.join(WEB, 'protokoll.html'), html, 'utf8');
 
   // ── zahlen.json (für die Projektseite) ──

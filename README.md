@@ -2,7 +2,7 @@
 
 Eine Web-App rund ums Plätzchenbacken an Weihnachten, gebaut für den Community-Contest „Ship It Adventure“ (Advent 2026, Aufgabe 3: Web-App zum Thema Kochen und Backen). Sie läuft im Browser, am Rechner und am Handy, ohne Installation, ohne Anmeldung und ohne Konto.
 
-**[Zur App](https://zappelmann-sketch.github.io/kruemelwerk/)**
+**[Zur App](https://zappelmann-sketch.github.io/kruemelwerk/)** · [Projektseite mit allen Abgabe-Punkten](https://zappelmann-sketch.github.io/kruemelwerk/projekt.html) · [KI-Nachweis](https://zappelmann-sketch.github.io/kruemelwerk/nachweis/protokoll.html)
 
 ![Krümelwerk – Die Plätzchen-Werkstatt](docs/bilder/vorschau.jpg)
 
@@ -44,14 +44,15 @@ node tools/server.mjs --port 8080     alle Systeme
 
 ```
 docs/                 die App, so wie GitHub Pages sie ausliefert
-  index.html          Einstieg, Vorspann
+  index.html          Einstieg, Vorspann       projekt.html   Projektseite zur Abgabe
   js/kern/            Zustand, Vorlagen, Router, Einstellungen, Symbole
   js/daten/           Zutaten, Rezepte (eine Datei je Rezept), Preise, Profile, Bildnachweise
   js/rechnen/         Rechenkern ohne DOM: Mengen, Nährwerte, Eignung, Einkauf, Kosten, Backplan
   js/ansichten/       eine Datei je Seite der App
   js/teile/           Wecker, Krümel, Vorlesen, Tastenkürzel, QR-Code
   css/                Design-Tokens, Bausteine, je Ansicht eine Datei
-tools/                Prüfer für die Rezepte, Tests, Rundgang im kopflosen Browser, Webserver
+  nachweis/           KI-Nachweis (erster Prompt, Zahlen der Sitzung)
+tools/                Prüfer für die Rezepte, Tests, Rundgang im kopflosen Browser, Protokoll-Erzeuger, Webserver
 konzept/handbuch.md   das Handbuch, nach dem Leitung und Agenten gebaut haben
 abgabe/03-web-app/    Unterlagen für den Abgabe-Post
 ```
@@ -70,6 +71,14 @@ node tools/tastatur.mjs                 Sprunglink, Tastenkürzel, Dialoge
 ## So ist es entstanden
 
 Die App wurde mit Claude Code gebaut. Der Nutzer hat mit einem gesprochenen Prompt die Richtung vorgegeben; Claude Fable 5.2 hat als Leitung das Fundament, den Rechenkern und das Handbuch geschrieben und für Recherche, Rezepte, einzelne Ansichten und das Code-Review Agenten eingesetzt (Claude Sonnet 5.5 und Claude Opus 5.5, nie mehr als vier gleichzeitig). Geprüft wurde durchgehend im kopflosen Edge.
+
+- [Der erste Prompt im Wortlaut](abgabe/03-web-app/prompts.md)
+- [Verbrauch und rechnerische Kosten](abgabe/03-web-app/kosten.md)
+- [KI-Nachweis](https://zappelmann-sketch.github.io/kruemelwerk/nachweis/protokoll.html) mit dem ersten Prompt, den Zahlen der Sitzung und den Agenten (Quelle: `docs/nachweis/protokoll.html`, erzeugt mit `node tools/protokoll.mjs`)
+
+## Abgabe
+
+Alles für den Abgabe-Post steht in [abgabe/03-web-app](abgabe/03-web-app/README.md): Ergebnis, KI-Nachweis, Werkzeuge, Vorgehen und der Text für Discord.
 
 ## Lizenzen und Quellen
 
