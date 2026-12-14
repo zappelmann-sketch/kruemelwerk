@@ -16,6 +16,7 @@
 //   node tools/rundgang.mjs --bericht C:/pfad/datei.json alle Befunde als JSON
 //   node tools/rundgang.mjs --ziel 44                    zusätzlich: bedienbare Elemente unter 44 × 44 Pixel melden
 //   node tools/rundgang.mjs --ohne-axe                   ohne Barriere-Prüfung (schneller)
+//   node tools/rundgang.mjs --basis https://…/kruemelwerk/  die veröffentlichte App prüfen statt der Dateien aus docs/
 //   node tools/rundgang.mjs --name a --port 9390         eigene Kennung und eigener Port, wenn mehrere Rundgänge gleichzeitig laufen
 //
 // axe-core liegt nicht im Projekt (eigene Lizenz, MPL 2.0). Für die Barriere-Prüfung die Datei axe.min.js aus dem
@@ -142,14 +143,14 @@ function schalter() {
   return o;
 }
 
-async function variantePruefen(name, v, { routen, axeQuelle, bilder, port, kennung, ziel }) {
+async function variantePruefen(name, v, { routen, axeQuelle, bilder, port, kennung, ziel, basis = '' }) {
   const befunde = [];
   const b = await launch({ name: `${kennung}-${name}`, port, width: v.b, height: v.h, mobile: !!v.mobil });
   const { page } = b;
   try {
     // Der Beispielzustand wird auf einer Seite ohne App gesetzt (gleiche Herkunft, also derselbe Speicher). Auf der App-Seite
     // selbst könnte ihr erstes Speichern ihn gleich wieder überschreiben.
-    await page.goto('vendor/QRCODE-LICENSE.txt');
+    await page.goto(basis + 'vendor/QRCODE-LICENSE.txt');
     await page.waitFor("document.readyState === 'complete'", 30000);
     await page.eval(`localStorage.setItem('kruemelwerk.v1', ${JSON.stringify(JSON.stringify(zustand(v.einstellungen)))})`);
     let nr = 0;
@@ -159,7 +160,7 @@ async function variantePruefen(name, v, { routen, axeQuelle, bilder, port, kennu
       let info = null, axe = [];
       try {
         // Die wechselnde Frage vor dem # erzwingt ein echtes Neuladen: Jede Ansicht wird als Einstiegsseite geprüft.
-        await page.goto(`index.html?rundgang=${++nr}${route}`);
+        await page.goto(`${basis}index.html?rundgang=${++nr}${route}`);
         await page.waitFor('window.__ready && window.__kw && window.__kw.bereit', 30000);
         await page.sleep(450);
         info = await page.eval(SEITE);
@@ -218,8 +219,11 @@ async function main() {
   if (o.bilder) fs.mkdirSync(o.bilder, { recursive: true });
   const notbremse = setTimeout(() => { console.error('Notbremse: Der Rundgang dauert zu lange.'); process.exit(3); }, Number(o.max) || 900000);
   const alle = [];
+  // --basis https://…/kruemelwerk/ prüft die veröffentlichte App statt der Dateien aus docs/
+  const basis = o.basis ? String(o.basis).replace(/\/?$/, '/') : '';
+  if (basis) console.log(`Geprüft wird ${basis}`);
   let port = Number(o.port) || 9380;
-  for (const name of varianten) alle.push(...await variantePruefen(name, VARIANTEN[name], { routen, axeQuelle, bilder: o.bilder, port: port++, kennung: o.name || 'rundgang', ziel: Number(o.ziel) || 0 }));
+  for (const name of varianten) alle.push(...await variantePruefen(name, VARIANTEN[name], { routen, axeQuelle, bilder: o.bilder, port: port++, kennung: o.name || 'rundgang', ziel: Number(o.ziel) || 0, basis }));
   clearTimeout(notbremse);
   const mit = alle.filter((b) => b.probleme.length);
   if (o.bericht) { fs.mkdirSync(path.dirname(path.resolve(o.bericht)), { recursive: true }); fs.writeFileSync(o.bericht, JSON.stringify(alle, null, 1)); }
