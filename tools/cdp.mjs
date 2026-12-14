@@ -95,6 +95,10 @@ export async function launch(o = {}) {
 
   const stale = edgePids(token);
   if (stale.length) { console.log(`[cdp] räume ${stale.length} alte Edge-Prozesse (${token}) weg`); cleanup(token); }
+  // Jeder Lauf beginnt mit leerem Profil. Sonst liefert der Zwischenspeicher eines früheren Laufs alte Dateien: GitHub Pages
+  // erlaubt dem Browser, sie 10 Minuten zu behalten – eine frisch veröffentlichte Seite sähe dann aus wie die alte.
+  try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 }); } catch { /* noch belegt: mit dem alten Ordner weiter */ }
+  fs.mkdirSync(profile, { recursive: true });
 
   const { server, port: httpPort } = await serve(o.root || DOCS, Number(o.http) || 0);
   const baseUrl = `http://127.0.0.1:${httpPort}/`;
