@@ -4,8 +4,8 @@ export const APP = {
   name: 'Krümelwerk',
   unterzeile: 'Die Plätzchen-Werkstatt',
   version: '1.0.0',
-  stand: '2026-12-14',            // Datum der letzten inhaltlichen Änderung (JJJJ-MM-TT)
-  standText: '14. Dezember 2026',
+  stand: '2026-12-15',            // Datum der letzten inhaltlichen Änderung (JJJJ-MM-TT)
+  standText: '15. Dezember 2026',
   anlass: 'Beitrag zum Wettbewerb „Ship It Adventure“ 2026, Woche 3: Web-App zum Thema Kochen und Backen an Weihnachten',
 };
 
@@ -28,8 +28,8 @@ export const ANBIETER = {
 
 // Womit die Barrierefreiheit geprüft wurde – die Erklärung in der App liest diese Angaben.
 export const PRUEFUNG = {
-  datum: '2026-12-14',
-  datumText: '14. Dezember 2026',
+  datum: '2026-12-15',
+  datumText: '15. Dezember 2026',
   ziel: 'WCAG 2.2, Stufe AA',
   art: 'Selbstbewertung der Entwicklung, keine Prüfung durch eine unabhängige Stelle',
   werkzeuge: ['Microsoft Edge (Bedienung nur mit der Tastatur)', 'axe-core (automatische Prüfung jeder Ansicht)', 'eigene Messung der Trefferflächen (mindestens 44 Pixel)'],

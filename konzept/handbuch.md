@@ -4,7 +4,7 @@ Verbindliche Regeln für alle, die an der App bauen (Leitung und Agenten). Erst 
 
 ## 1. Was Krümelwerk ist
 
-Eine Web-App rund ums Plätzchenbacken: 101 Rezepte aus 31 Ländern und beliebig viele eigene über eine Eingabemaske, auf jede Stückzahl umrechenbar, mit Nährwerten, Gesundheitsprofilen, Einkaufsliste mit Preisen, Backplan, Backwecker, Ofenkamera, Vorlesen, Schritt-für-Schritt-Backmodus mit dem Maskottchen Krümel und einem Bestellservice für die Familie. Sie läuft ohne Installation, ohne Konto und ohne eigenen Server im Browser (Rechner, Android, iOS) und wird über GitHub Pages aus `docs/` ausgeliefert. Es gibt keinen Build-Schritt.
+Eine Web-App rund ums Plätzchenbacken: 143 Rezepte aus 32 Ländern und beliebig viele eigene über eine Eingabemaske, auf jede Stückzahl umrechenbar, mit Nährwerten, Gesundheitsprofilen, Einkaufsliste mit Preisen, Backplan, Backwecker, Ofenkamera, Vorlesen, Schritt-für-Schritt-Backmodus mit dem Maskottchen Krümel und einem Bestellservice für die Familie. Sie läuft ohne Installation, ohne Konto und ohne eigenen Server im Browser (Rechner, Android, iOS) und wird über GitHub Pages aus `docs/` ausgeliefert. Es gibt keinen Build-Schritt.
 
 Leitlinien: professionell statt kitschig, barrierefrei (WCAG 2.2 AA als Ziel), datensparsam (alles bleibt im Browser; Dienste außerhalb nur nach ausdrücklicher Zustimmung), ehrlich (Richtpreise heißen Richtpreise, Gesundheitsangaben ersetzen keinen ärztlichen Rat).
 
@@ -349,7 +349,9 @@ kombinieren. Die Felder (`weise`, `kriterium`, `quelle`, `ziele`, `zielArten`, `
   Tagesablauf des Backplans und am Demo-Ofen – überall dieselbe Zahl. Die Schritt-Texte selbst bleiben beim Original und hängen
   „Getauscht: Statt … nimmst du …“ an.
 - **Widersprüche:** `KONFLIKTE` (Regeln wie Keto × Low Fat, doppelte Schalter, Hinweise wie Zöliakie × Mandelmehl) und zusätzlich die Probe, ob
-  überhaupt noch ein Rezept übrig bleibt. Die Ansicht bietet an, einen der Schalter auszuschalten.
+  überhaupt noch ein Rezept übrig bleibt (Art `leer`). Die Ansicht bietet an, einen der Schalter auszuschalten. **Eine Regel behauptet nur, was
+  die Sammlung hält:** Seit es sehr eiweißreiche Sorten gibt, erfüllen einzelne Rezepte Keto und Low Fat zugleich – die Regel ist deshalb eine
+  `spannung` („verträgt sich schlecht“), kein `widerspruch`. Ein Test prüft, dass zu keiner Regel der Art `widerspruch` ein Rezept passt.
 - **Grenzen der Aussage:** Die Einordnung beschreibt das Gebäck, nicht den Menschen. Keine Sätze wie „geeignet bei …“, „gesünder“, „hilft beim
   Abnehmen“; der Test `ernaehrung.test.mjs` sucht in allen erzeugten Texten nach solchen Wörtern. Bei Zöliakie nennt die App bei gemahlenen
   Nüssen, Stärke, Mohn, Kokosblütenzucker und Hafer die mögliche Kreuzkontamination – auch wenn die Zutat erst durch einen Tausch ins Rezept kommt.

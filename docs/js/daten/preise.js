@@ -143,4 +143,8 @@ export const PREISE = {
   'apfel': { menge: 1000, preis: 1.99, sicher: 1, off: ['en:apples'] },
   'ananas': { menge: 340, preis: 1.19, sicher: 1, off: ['en:canned-pineapples', 'en:pineapples-in-juice'] },
   'eierlikoer': { menge: 700, preis: 5.99, sicher: 1, marke: 9.99, off: ['en:advocaat', 'en:egg-liqueurs'] },
+  'proteinpulver': { menge: 500, preis: 9.99, sicher: 1, marke: 17.99, off: ['en:protein-powders', 'en:whey-proteins'] },
+  'mandelmehl-entoelt': { menge: 250, preis: 2.95, sicher: 1, off: ['en:almond-flours'] },
+  'tahin': { menge: 250, preis: 2.95, sicher: 1, marke: 4.49, off: ['en:tahini', 'en:sesame-pastes'] },
+  'weisswein': { menge: 750, preis: 2.99, sicher: 1, off: ['en:white-wines'] },
 };

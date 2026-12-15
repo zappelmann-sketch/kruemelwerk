@@ -40,6 +40,7 @@ const ROUTEN = [
   '#/rezept/vanillekipferl', '#/rezept/vanillekipferl/backen',                             // ein Rezept mit Freigaben für jede Anpassung
   '#/rezept/chokladbollar', '#/rezept/chokladbollar/backen',                               // ein Rezept ohne Backen
   '#/rezept/baerentatzen',                                                                 // ein Rezept mit KI-Bild statt Foto
+  '#/rezept/mandel-eiweiss-makronen', '#/rezept/mandel-eiweiss-makronen/backen',           // eine Sorte für Ernährungsweisen (Erythrit, entöltes Mandelmehl)
   '#/rezept/mein-omas-nusskipferl', '#/rezept/mein-omas-nusskipferl/backen',               // ein eigenes Rezept (siehe beispiel-eigenes.mjs)
   '#/eigene', '#/eigene/neu', '#/eigene/mein-omas-nusskipferl',
   '#/plan', '#/plan?teil=kalender', '#/plan?teil=ablauf',

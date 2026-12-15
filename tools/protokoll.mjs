@@ -248,16 +248,45 @@ function main() {
     `## Prompt · ${zeit(p1.ts)} Uhr`, '', ...p1.text.split('\n').map((l) => '> ' + l), ''];
   fs.writeFileSync(path.join(ZIEL, 'prompts.md'), pm.join('\n'), 'utf8');
 
-  // ── Zweite KI: ChatGPT für 19 Rezeptbilder ──
-  // Diese Zahlen stehen nicht in den Protokollen von Claude Code. Sie stammen aus der Auswertung, die ChatGPT (Codex) am
-  // 14.12.2026 selbst aus seinem Sitzungsprotokoll erstellt hat: abgabe/03-web-app/ki-nachweis/chatgpt-plaetzchenbilder.md
+  // ── Zweite KI: ChatGPT für die Rezeptbilder ──
+  // Diese Zahlen stehen nicht in den Protokollen von Claude Code. Sie stammen aus den Auswertungen, die ChatGPT (Codex)
+  // selbst aus seinem Sitzungsprotokoll erstellt hat: abgabe/03-web-app/ki-nachweis/chatgpt-plaetzchenbilder.md (erster
+  // Auftrag, 14.12.2026) und chatgpt-plaetzchenbilder-2.md (zweiter Auftrag, Nacht zum 15.12.2026). Liegt zu einem
+  // Auftrag keine Auswertung vor (gemessen: false), zählt der Nachweis dort nur die Bilder und sagt das dazu.
+  const CHATGPT_ORDNER = 'https://github.com/zappelmann-sketch/kruemelwerk/blob/main/abgabe/03-web-app/ki-nachweis/';
+  const CHATGPT_LAEUFE = [
+    { name: 'Erster Auftrag', dativ: 'ersten Auftrag', wann: '14.12.2026', datei: 'chatgpt-plaetzchenbilder.md', gemessen: true, bilder: 19,
+      auftraege: 1, anfragen: 81, modellanfragen: 46, bildaufrufe: 35, wiederholungen: 16,
+      werkzeugaufrufe: 104, ausgabeToken: 3767, tokenGesamt: 3406699, tokenAusCache: 3263104, usdOhneBilder: 0.64 },
+    { name: 'Zweiter Auftrag', dativ: 'zweiten Auftrag', wann: 'Nacht zum 15.12.2026', datei: 'chatgpt-plaetzchenbilder-2.md', gemessen: false, bilder: 42 },
+  ];
+  const CG_FELDER = ['auftraege', 'anfragen', 'modellanfragen', 'bildaufrufe', 'wiederholungen', 'werkzeugaufrufe', 'ausgabeToken', 'tokenGesamt', 'tokenAusCache', 'usdOhneBilder'];
+  const cgGemessen = CHATGPT_LAEUFE.filter((l) => l.gemessen);
+  const cgOffen = CHATGPT_LAEUFE.filter((l) => !l.gemessen);
+  const cgSumme = Object.fromEntries(CG_FELDER.map((f) => [f, cgGemessen.reduce((a, l) => a + l[f], 0)]));
+  cgSumme.usdOhneBilder = Math.round(cgSumme.usdOhneBilder * 100) / 100;
   const CHATGPT = {
-    quelle: 'Auswertung von ChatGPT (Codex) aus dem eigenen Sitzungsprotokoll, 14.12.2026',
+    quelle: 'Auswertungen von ChatGPT (Codex) aus dem eigenen Sitzungsprotokoll',
     modell: 'GPT-6.2 Sol', bildwerkzeug: 'in Codex eingebauter Bildgenerator (image_gen)',
-    auftraege: 1, agenten: 1, anfragen: 81, modellanfragen: 46, bildaufrufe: 35, bilder: 19, wiederholungen: 16,
-    werkzeugaufrufe: 104, ausgabeToken: 3767, tokenGesamt: 3406699, tokenAusCache: 3263104, usdOhneBilder: 0.64,
+    bilder: CHATGPT_LAEUFE.reduce((a, l) => a + l.bilder, 0), vollstaendig: cgOffen.length === 0,
+    laeufe: CHATGPT_LAEUFE, summeGemessen: cgSumme,
   };
-  const CHATGPT_DATEI = 'https://github.com/zappelmann-sketch/kruemelwerk/blob/main/abgabe/03-web-app/ki-nachweis/chatgpt-plaetzchenbilder.md';
+  // Eine Tabellenzeile je Kennzahl: je Auftrag eine Spalte, dazu die Summe (nur wenn alle Aufträge ausgewertet sind).
+  const CG_ZEILEN = [
+    ['Bilder', (l) => num(l.bilder), num(CHATGPT.bilder)],
+    ['Arbeitsaufträge des Nutzers', 'auftraege'], ['Anfragen an die KI', 'anfragen'],
+    ['davon an das Sprachmodell', 'modellanfragen'], ['davon an den Bildgenerator', 'bildaufrufe'],
+    ['Wiederholte Bilder', 'wiederholungen'], ['Werkzeugaufrufe', 'werkzeugaufrufe'],
+    ['Ausgabe (Token)', 'ausgabeToken'], ['Eingabe und Ausgabe zusammen (Token)', 'tokenGesamt'],
+    ['davon aus dem Zwischenspeicher (Token)', 'tokenAusCache'], ['Rechnerische Kosten des Sprachmodells', 'usdOhneBilder', usd],
+  ].map(([titel, f, fmt = num]) => (typeof f === 'function'
+    ? [titel, ...CHATGPT_LAEUFE.map(f), fmt]
+    : [titel, ...CHATGPT_LAEUFE.map((l) => (l.gemessen ? fmt(l[f]) : 'nicht ausgewertet')), CHATGPT.vollstaendig ? fmt(cgSumme[f]) : '–']));
+  const cgAnzahl = ['', 'einem', 'zwei', 'drei', 'vier'][CHATGPT_LAEUFE.length] ?? num(CHATGPT_LAEUFE.length);
+  const cgAuftraege = CHATGPT_LAEUFE.map((l) => `${num(l.bilder)} Bilder (${l.wann})`).join(' und ');
+  const cgOffenSatz = cgOffen.length
+    ? `Zum ${cgOffen.map((l) => l.dativ).join(' und zum ')} lag bei der Veröffentlichung noch keine Auswertung von ChatGPT vor; von ihm sind hier nur die Bilder gezählt.`
+    : '';
 
   // ── kosten.md ──
   const rows = [], lines = [];
@@ -283,20 +312,15 @@ function main() {
     'Preise je Million Token (US-Dollar, Stand der mit Claude Code gelieferten Preisliste vom 03.11.2026):', '',
     '| Modell | Eingabe | Ausgabe | Cache lesen | Cache schreiben (5 min) | Cache schreiben (1 h) |', '|---|---:|---:|---:|---:|---:|',
     ...Object.values(PREISE).map((p) => `| ${p.name} | ${p.in} | ${p.out} | ${p.read} | ${p.w5m} | ${p.w1h} |`), '',
-    '## Zweite KI: ChatGPT für 19 Rezeptbilder', '',
-    'Nicht in der Tabelle oben enthalten. Für 19 Sorten gab es kein frei lizenziertes Foto; die Bilder hat ChatGPT (OpenAI, Desktop-App mit Codex)',
-    'nach einer Auftragsdatei von Claude erzeugt. Die Zahlen stammen aus der Auswertung, die ChatGPT selbst aus seinem Sitzungsprotokoll erstellt hat:',
-    '[ki-nachweis/chatgpt-plaetzchenbilder.md](ki-nachweis/chatgpt-plaetzchenbilder.md).', '',
-    '| Kennzahl | Wert |', '|---|---:|',
-    `| Modell | ${CHATGPT.modell}, Bilder: ${CHATGPT.bildwerkzeug} |`,
-    `| Arbeitsaufträge des Nutzers | ${num(CHATGPT.auftraege)} |`,
-    `| Agenten | ${num(CHATGPT.agenten)} (keine Unteragenten) |`,
-    `| Anfragen an die KI | ${num(CHATGPT.anfragen)} (${num(CHATGPT.modellanfragen)} an das Sprachmodell, ${num(CHATGPT.bildaufrufe)} an den Bildgenerator) |`,
-    `| Bildaufrufe | ${num(CHATGPT.bildaufrufe)} (${num(CHATGPT.bilder)} Bilder, ${num(CHATGPT.wiederholungen)} Wiederholungen) |`,
-    `| Werkzeugaufrufe | ${num(CHATGPT.werkzeugaufrufe)} |`,
-    `| Ausgabe | ${num(CHATGPT.ausgabeToken)} Token |`,
-    `| Eingabe und Ausgabe zusammen | ${num(CHATGPT.tokenGesamt)} Token, davon ${num(CHATGPT.tokenAusCache)} aus dem Zwischenspeicher |`,
-    `| Rechnerische Kosten | ${usd(CHATGPT.usdOhneBilder)} für das Sprachmodell; die ${num(CHATGPT.bildaufrufe)} Bildaufrufe lassen sich aus dem Protokoll nicht berechnen |`, ''];
+    `## Zweite KI: ChatGPT für ${num(CHATGPT.bilder)} Rezeptbilder`, '',
+    `Nicht in der Tabelle oben enthalten. Für ${num(CHATGPT.bilder)} Sorten gab es kein frei lizenziertes Foto; die Bilder hat ChatGPT (OpenAI, Desktop-App mit Codex)`,
+    `nach Auftragsdateien von Claude erzeugt, in ${cgAnzahl} Aufträgen: ${cgAuftraege}. Die Zahlen stammen aus den Auswertungen,`,
+    'die ChatGPT selbst aus seinem Sitzungsprotokoll erstellt hat: ' + cgGemessen.map((l) => `[ki-nachweis/${l.datei}](ki-nachweis/${l.datei})`).join(' und ') + '.',
+    ...(cgOffenSatz ? [cgOffenSatz] : []), '',
+    `| Kennzahl | ${CHATGPT_LAEUFE.map((l) => l.name).join(' | ')} | Zusammen |`, `|---|${'---:|'.repeat(CHATGPT_LAEUFE.length + 1)}`,
+    ...CG_ZEILEN.map((z) => `| ${z.join(' | ')} |`), '',
+    `Modell: ${CHATGPT.modell} für Steuerung und Bildprüfung, Bilder: ${CHATGPT.bildwerkzeug}. Je Auftrag ein Agent, keine Unteragenten.`,
+    'Was die Aufrufe des Bildgenerators kosten, lässt sich aus dem Protokoll nicht berechnen; sie fehlen in den rechnerischen Kosten.', ''];
   fs.writeFileSync(path.join(ZIEL, 'kosten.md'), km.join('\n'), 'utf8');
 
   // ── protokoll.html ── (Kurzprotokoll: der erste Prompt, die Zahlen der ganzen Sitzung, die Agenten)
@@ -371,11 +395,14 @@ Unten steht der erste Prompt des Nutzers im Wortlaut; mit ihm hat alles angefang
 ${agentRows}
 </tbody></table></div>
 <h2>Zweite KI: ChatGPT für ${num(CHATGPT.bilder)} Rezeptbilder</h2>
-<p class="lead">Für ${num(CHATGPT.bilder)} Sorten gab es kein frei lizenziertes Foto ohne Menschen und Marken. Claude hat dafür eine Auftragsdatei mit einem Bildprompt je Sorte geschrieben; der Nutzer hat sie der ChatGPT-Desktop-App (Codex) von OpenAI übergeben. In der App tragen diese Bilder das Kennzeichen „KI-Bild“. Die Zahlen hat ChatGPT selbst aus seinem Sitzungsprotokoll ausgewertet; in den Zahlen oben sind sie nicht enthalten.</p>
-<ul class="stats"><li><b>${num(CHATGPT.auftraege)}</b>Arbeitsauftrag des Nutzers</li><li><b>${num(CHATGPT.anfragen)}</b>Anfragen an die KI</li><li><b>${num(CHATGPT.werkzeugaufrufe)}</b>Werkzeugaufrufe</li><li><b>${num(CHATGPT.agenten)}</b>Agent</li><li><b>${num(CHATGPT.ausgabeToken)}</b>Token geschrieben</li><li class="breit"><b>${num(CHATGPT.bildaufrufe)} Bildaufrufe</b>${num(CHATGPT.bilder)} Bilder und ${num(CHATGPT.wiederholungen)} Wiederholungen</li></ul>
-<p class="lead">Modell: ${CHATGPT.modell} für Steuerung und Bildprüfung, die Bilder mit dem ${CHATGPT.bildwerkzeug}. Von den ${num(CHATGPT.anfragen)} Anfragen gingen ${num(CHATGPT.modellanfragen)} an das Sprachmodell und ${num(CHATGPT.bildaufrufe)} an den Bildgenerator. Ein- und Ausgabe zusammen: ${num(CHATGPT.tokenGesamt)} Token, davon ${num(CHATGPT.tokenAusCache)} aus dem Zwischenspeicher. Rechnerische Kosten: ${usd(CHATGPT.usdOhneBilder)} für das Sprachmodell; was die Bildaufrufe kosten, lässt sich aus dem Protokoll nicht berechnen. Die <a href="${CHATGPT_DATEI}">Auswertung im Wortlaut</a> liegt im Repository.</p>
+<p class="lead">Für ${num(CHATGPT.bilder)} Sorten gab es kein frei lizenziertes Foto ohne Menschen und Marken. Claude hat dafür Auftragsdateien mit einem Bildprompt je Sorte geschrieben; der Nutzer hat sie der ChatGPT-Desktop-App (Codex) von OpenAI übergeben, in ${cgAnzahl} Aufträgen: ${cgAuftraege}. In der App tragen diese Bilder das Kennzeichen „KI-Bild“. Die Zahlen hat ChatGPT selbst aus seinem Sitzungsprotokoll ausgewertet; in den Zahlen oben sind sie nicht enthalten.${cgOffenSatz ? ' ' + cgOffenSatz : ''}</p>
+<ul class="stats"><li><b>${num(CHATGPT.bilder)}</b>Rezeptbilder</li><li><b>${num(CHATGPT_LAEUFE.length)}</b>Arbeitsaufträge des Nutzers</li>${CHATGPT.vollstaendig ? `<li><b>${num(cgSumme.anfragen)}</b>Anfragen an die KI</li><li><b>${num(cgSumme.werkzeugaufrufe)}</b>Werkzeugaufrufe</li><li><b>${num(cgSumme.ausgabeToken)}</b>Token geschrieben</li><li class="breit"><b>${num(cgSumme.bildaufrufe)} Bildaufrufe</b>${num(CHATGPT.bilder)} Bilder und ${num(cgSumme.wiederholungen)} Wiederholungen</li>` : ''}</ul>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Tabelle der Aufträge an ChatGPT"><table><thead><tr><th scope="col">Kennzahl</th>${CHATGPT_LAEUFE.map((l) => `<th scope="col" class="r">${l.name}</th>`).join('')}<th scope="col" class="r">Zusammen</th></tr></thead><tbody>
+${CG_ZEILEN.map((z) => `<tr><th scope="row">${z[0]}</th>${z.slice(1).map((w) => `<td class="r">${w}</td>`).join('')}</tr>`).join('\n')}
+</tbody></table></div>
+<p class="lead">Modell: ${CHATGPT.modell} für Steuerung und Bildprüfung, die Bilder mit dem ${CHATGPT.bildwerkzeug}. Je Auftrag ein Agent, keine Unteragenten. Was die Aufrufe des Bildgenerators kosten, lässt sich aus dem Protokoll nicht berechnen; sie fehlen in den rechnerischen Kosten. Die Auswertungen im Wortlaut liegen im Repository: ${cgGemessen.map((l) => `<a href="${CHATGPT_ORDNER}${l.datei}">${l.name}</a>`).join(', ')}.</p>
 </main>
-<footer><div class="innen">Automatisch erzeugt mit <code>tools/protokoll.mjs</code> aus den Sitzungsprotokollen von Claude Code. Entfernt wurden nur E-Mail-Adressen und Benutzernamen in Pfaden. Der Abschnitt zu ChatGPT beruht auf dessen eigener Auswertung. Verbrauch und rechnerische Kosten stehen in <a href="https://github.com/zappelmann-sketch/kruemelwerk/blob/main/abgabe/03-web-app/kosten.md">kosten.md</a>.</div></footer>
+<footer><div class="innen">Automatisch erzeugt mit <code>tools/protokoll.mjs</code> aus den Sitzungsprotokollen von Claude Code. Entfernt wurden nur E-Mail-Adressen und Benutzernamen in Pfaden. Der Abschnitt zu ChatGPT beruht auf dessen eigenen Auswertungen. Verbrauch und rechnerische Kosten stehen in <a href="https://github.com/zappelmann-sketch/kruemelwerk/blob/main/abgabe/03-web-app/kosten.md">kosten.md</a>.</div></footer>
 </body></html>`;
   fs.writeFileSync(path.join(WEB, 'protokoll.html'), html, 'utf8');
 

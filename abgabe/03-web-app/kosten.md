@@ -2,11 +2,11 @@
 
 Automatisch aus den Sitzungsprotokollen von Claude Code erzeugt (`node tools/protokoll.mjs`).
 
-Zeitraum: 13.12.2026, 19:16 bis 14.12.2026, 22:09 Uhr
+Zeitraum: 13.12.2026, 19:16 bis 15.12.2026, 02:38 Uhr
 
 | Wer | Modell | Anfragen | Eingabe | Cache geschrieben | Cache gelesen | Ausgabe | Kosten |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Leitung | Claude Fable 5.2 | 1.092 | 2.242 | 5.909.403 | 252.190.695 | 2.524.617 | 245,99 $ |
+| Leitung | Claude Fable 5.2 | 1.301 | 2.696 | 6.845.662 | 296.531.614 | 2.936.920 | 286,34 $ |
 | Agent „bilder“ | Claude Sonnet 5.5 | 95 | 190 | 191.019 | 12.142.173 | 40.976 | 2,10 $ |
 | Agent „preise“ | Claude Sonnet 5.5 | 51 | 102 | 236.222 | 7.719.533 | 64.223 | 2,00 $ |
 | Agent „gesundheit“ | Claude Sonnet 5.5 | 12 | 24 | 128.697 | 878.159 | 24.590 | 0,66 $ |
@@ -47,7 +47,21 @@ Zeitraum: 13.12.2026, 19:16 bis 14.12.2026, 22:09 Uhr
 | Agent „tausch-a2“ | Claude Opus 5.5 | 12 | 24 | 278.473 | 897.298 | 66.814 | 2,91 $ |
 | Agent „tausch-a3“ | Claude Opus 5.5 | 10 | 20 | 251.695 | 849.319 | 53.300 | 2,49 $ |
 | Agent „tausch-a4“ | Claude Opus 5.5 | 9 | 18 | 249.899 | 638.807 | 55.689 | 2,49 $ |
-| **Summe** | | **3.407** | **6.962** | **21.072.040** | **686.014.904** | **7.426.997** | **492,22 $** |
+| Agent „such-keto“ | Claude Sonnet 5.5 | 10 | 22 | 97.522 | 713.219 | 15.831 | 0,47 $ |
+| Agent „such-protein“ | Claude Sonnet 5.5 | 7 | 16 | 96.757 | 448.808 | 15.529 | 0,44 $ |
+| Agent „such-paleo“ | Claude Sonnet 5.5 | 6 | 14 | 91.722 | 349.572 | 15.439 | 0,42 $ |
+| Agent „such-vegan“ | Claude Sonnet 5.5 | 9 | 20 | 125.303 | 738.602 | 27.193 | 0,66 $ |
+| Agent „beleg-keto“ | Claude Sonnet 5.5 | 11 | 22 | 110.601 | 791.567 | 20.295 | 0,56 $ |
+| Agent „beleg-protein“ | Claude Sonnet 5.5 | 16 | 32 | 123.983 | 1.324.942 | 30.124 | 0,74 $ |
+| Agent „beleg-paleo“ | Claude Sonnet 5.5 | 12 | 24 | 109.114 | 881.791 | 20.889 | 0,57 $ |
+| Agent „beleg-misch“ | Claude Sonnet 5.5 | 16 | 32 | 118.084 | 1.431.114 | 31.847 | 0,76 $ |
+| Agent „autor-protein“ | Claude Opus 5.5 | 75 | 152 | 339.957 | 16.288.910 | 130.458 | 7,57 $ |
+| Agent „autor-paleo“ | Claude Opus 5.5 | 71 | 142 | 313.186 | 14.277.713 | 118.968 | 6,80 $ |
+| Agent „autor-keto“ | Claude Opus 5.5 | 61 | 122 | 318.979 | 11.848.171 | 113.684 | 6,24 $ |
+| Agent „autor-misch“ | Claude Opus 5.5 | 67 | 134 | 491.900 | 13.987.405 | 142.991 | 8,12 $ |
+| Agent „lektor-e“ | Claude Opus 5.5 | 65 | 130 | 308.291 | 13.141.943 | 72.128 | 5,61 $ |
+| Agent „lektor-f“ | Claude Opus 5.5 | 74 | 148 | 338.382 | 15.862.220 | 88.830 | 6,64 $ |
+| **Summe** | | **4.116** | **8.426** | **24.992.080** | **822.441.800** | **8.683.506** | **578,16 $** |
 
 Alle Zahlen sind Token. „Kosten“ ist der Listenpreis der Anthropic-API für genau diesen Verbrauch – gearbeitet wurde in Claude Code,
 abgerechnet wird dort über das Abo des Nutzers, nicht nach dieser Tabelle. Der Betrag zeigt, was dieselbe Arbeit über die API gekostet hätte.
@@ -60,20 +74,26 @@ Preise je Million Token (US-Dollar, Stand der mit Claude Code gelieferten Preisl
 | Claude Opus 5.5 | 4 | 20 | 0.2 | 5 | 8 |
 | Claude Sonnet 5.5 | 2 | 10 | 0.1 | 2.5 | 4 |
 
-## Zweite KI: ChatGPT für 19 Rezeptbilder
+## Zweite KI: ChatGPT für 61 Rezeptbilder
 
-Nicht in der Tabelle oben enthalten. Für 19 Sorten gab es kein frei lizenziertes Foto; die Bilder hat ChatGPT (OpenAI, Desktop-App mit Codex)
-nach einer Auftragsdatei von Claude erzeugt. Die Zahlen stammen aus der Auswertung, die ChatGPT selbst aus seinem Sitzungsprotokoll erstellt hat:
-[ki-nachweis/chatgpt-plaetzchenbilder.md](ki-nachweis/chatgpt-plaetzchenbilder.md).
+Nicht in der Tabelle oben enthalten. Für 61 Sorten gab es kein frei lizenziertes Foto; die Bilder hat ChatGPT (OpenAI, Desktop-App mit Codex)
+nach Auftragsdateien von Claude erzeugt, in zwei Aufträgen: 19 Bilder (14.12.2026) und 42 Bilder (Nacht zum 15.12.2026). Die Zahlen stammen aus den Auswertungen,
+die ChatGPT selbst aus seinem Sitzungsprotokoll erstellt hat: [ki-nachweis/chatgpt-plaetzchenbilder.md](ki-nachweis/chatgpt-plaetzchenbilder.md).
+Zum zweiten Auftrag lag bei der Veröffentlichung noch keine Auswertung von ChatGPT vor; von ihm sind hier nur die Bilder gezählt.
 
-| Kennzahl | Wert |
-|---|---:|
-| Modell | GPT-6.2 Sol, Bilder: in Codex eingebauter Bildgenerator (image_gen) |
-| Arbeitsaufträge des Nutzers | 1 |
-| Agenten | 1 (keine Unteragenten) |
-| Anfragen an die KI | 81 (46 an das Sprachmodell, 35 an den Bildgenerator) |
-| Bildaufrufe | 35 (19 Bilder, 16 Wiederholungen) |
-| Werkzeugaufrufe | 104 |
-| Ausgabe | 3.767 Token |
-| Eingabe und Ausgabe zusammen | 3.406.699 Token, davon 3.263.104 aus dem Zwischenspeicher |
-| Rechnerische Kosten | 0,64 $ für das Sprachmodell; die 35 Bildaufrufe lassen sich aus dem Protokoll nicht berechnen |
+| Kennzahl | Erster Auftrag | Zweiter Auftrag | Zusammen |
+|---|---:|---:|---:|
+| Bilder | 19 | 42 | 61 |
+| Arbeitsaufträge des Nutzers | 1 | nicht ausgewertet | – |
+| Anfragen an die KI | 81 | nicht ausgewertet | – |
+| davon an das Sprachmodell | 46 | nicht ausgewertet | – |
+| davon an den Bildgenerator | 35 | nicht ausgewertet | – |
+| Wiederholte Bilder | 16 | nicht ausgewertet | – |
+| Werkzeugaufrufe | 104 | nicht ausgewertet | – |
+| Ausgabe (Token) | 3.767 | nicht ausgewertet | – |
+| Eingabe und Ausgabe zusammen (Token) | 3.406.699 | nicht ausgewertet | – |
+| davon aus dem Zwischenspeicher (Token) | 3.263.104 | nicht ausgewertet | – |
+| Rechnerische Kosten des Sprachmodells | 0,64 $ | nicht ausgewertet | – |
+
+Modell: GPT-6.2 Sol für Steuerung und Bildprüfung, Bilder: in Codex eingebauter Bildgenerator (image_gen). Je Auftrag ein Agent, keine Unteragenten.
+Was die Aufrufe des Bildgenerators kosten, lässt sich aus dem Protokoll nicht berechnen; sie fehlen in den rechnerischen Kosten.

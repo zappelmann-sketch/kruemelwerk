@@ -109,6 +109,7 @@ export const ZUTATEN = {
 
   // ── Nüsse & Trockenfrüchte ──
   'mandeln-gemahlen': z('Mandeln, gemahlen', 'nuss', 'g', [611, 53.0, 4.2, 5.7, 4.5, 11.4, 22.0, 0.02], { al: ['nuss'], nuss: 'Mandeln', mass: { el: 8, tl: 3 } }),
+  'mandelmehl-entoelt': z('Mandelmehl, teilentölt', 'nuss', 'g', [385, 12.0, 1.3, 8.0, 6.0, 16.0, 50.0, 0.05], { al: ['nuss'], nuss: 'Mandeln', mass: { el: 8, tl: 3 }, tipp: 'Nicht mit gemahlenen Mandeln verwechseln: Teilentöltes Mandelmehl ist fein wie Mehl, enthält viel weniger Fett und bindet deutlich mehr Flüssigkeit. Die Nährwerte schwanken je nach Hersteller.' }),
   'mandeln-ganz': z('Mandeln, ganz', 'nuss', 'g', [611, 53.0, 4.2, 5.7, 4.5, 11.4, 22.0, 0.02], { al: ['nuss'], nuss: 'Mandeln', m: ['stueckig'] }),
   'mandeln-gehobelt': z('Mandeln, gehobelt', 'nuss', 'g', [611, 53.0, 4.2, 5.7, 4.5, 11.4, 22.0, 0.02], { al: ['nuss'], nuss: 'Mandeln', mass: { el: 6 } }),
   'mandeln-gehackt': z('Mandeln, gehackt', 'nuss', 'g', [611, 53.0, 4.2, 5.7, 4.5, 11.4, 22.0, 0.02], { al: ['nuss'], nuss: 'Mandeln', m: ['stueckig'], mass: { el: 9 } }),
@@ -123,7 +124,9 @@ export const ZUTATEN = {
   'erdnussbutter': z('Erdnussbutter (cremig)', 'aufstrich', 'g', [610, 50.0, 9.0, 13.0, 7.5, 6.5, 25.0, 1.0], { al: ['erdnuss'], spur: ['nuss'], m: ['zucker'], mass: { el: 18, tl: 6 }, tipp: 'Die klassische, leicht gesüßte Sorte nehmen. Reines Erdnussmus ohne Zusätze macht den Teig bröseliger.' }),
   'pinienkerne': z('Pinienkerne', 'nuss', 'g', [690, 68.0, 4.9, 7.0, 3.6, 3.7, 14.0, 0.01], { spur: ['nuss'], m: ['stueckig'], mass: { el: 10 }, tipp: 'Zählen rechtlich nicht zu den Schalenfrüchten, können aber ebenfalls Allergien auslösen.' }),
   'sesam': z('Sesam, geschält', 'nuss', 'g', [590, 50.0, 7.0, 10.0, 0.5, 11.0, 18.0, 0.03], { al: ['sesam'], mass: { el: 9, tl: 3 } }),
+  'tahin': z('Tahin (Sesammus)', 'aufstrich', 'g', [665, 60.0, 9.7, 2.9, 1.0, 9.0, 24.3, 0.02], { al: ['sesam'], mass: { el: 16, tl: 5 }, tipp: 'Vor dem Abmessen gut durchrühren, das Öl setzt sich oben ab. Helles Tahin aus geschältem Sesam schmeckt milder als dunkles.' }),
   'mohn': z('Blaumohn', 'back', 'g', [480, 42.0, 4.5, 4.2, 3.0, 20.5, 20.0, 0.05], { mass: { el: 9, tl: 3 }, tipp: 'Gemahlen oder im Blitzhacker angequetscht entfaltet er sein Aroma. Angebrochenen Mohn bald verbrauchen, er wird schnell ranzig.' }),
+  'proteinpulver': z('Proteinpulver (Milcheiweiß, neutral)', 'back', 'g', [385, 5.5, 3.3, 6.0, 5.0, 0, 78.0, 0.6], { al: ['milch'], spur: ['soja'], lak: 5, m: ['tier'], mass: { el: 9, tl: 3 }, tipp: 'Steht bei der Sportnahrung im Drogerie- oder Supermarkt. Zum Backen eignet sich neutrales oder Vanille-Pulver aus Molke und Casein; reines Molkenpulver macht Gebäck schneller trocken. Die Nährwerte schwanken je nach Hersteller – Packung prüfen.' }),
   'kokosraspel': z('Kokosraspel', 'nuss', 'g', [650, 63.0, 56.0, 6.5, 6.5, 15.0, 6.5, 0.05], { mass: { el: 6 } }),
   'marzipanrohmasse': z('Marzipanrohmasse', 'back', 'g', [490, 30.0, 2.5, 42.0, 40.0, 6.0, 11.0, 0.02], { al: ['nuss'], nuss: 'Mandeln', m: ['zucker'] }),
   'datteln': z('Datteln, entsteint', 'nuss', 'g', [290, 0.5, 0.1, 66.0, 64.0, 8.5, 2.0, 0.02], { m: ['fruktose'] }),
@@ -186,6 +189,7 @@ export const ZUTATEN = {
   'rum': z('Rum (40 % vol.)', 'getraenk', 'ml', [243, 0, 0, 0, 0, 0, 0], { gJe: 0.95, m: ['alkohol', 'histamin'], mass: FLUESSIG }),
   'weinbrand': z('Weinbrand', 'getraenk', 'ml', [237, 0, 0, 0.5, 0.5, 0, 0], { gJe: 0.95, m: ['alkohol', 'histamin'], mass: FLUESSIG }),
   'kirschwasser': z('Kirschwasser', 'getraenk', 'ml', [243, 0, 0, 0, 0, 0, 0], { gJe: 0.95, m: ['alkohol', 'histamin'], mass: FLUESSIG }),
+  'weisswein': z('Weißwein, trocken', 'getraenk', 'ml', [82, 0, 0, 2.6, 1.0, 0, 0.1], { gJe: 0.99, al: ['sulfit'], spur: ['milch', 'ei'], m: ['alkohol', 'histamin'], mass: FLUESSIG, tipp: 'Ein einfacher trockener Weißwein genügt. Manche Weine werden mit Milch- oder Hühnereiweiß, Gelatine oder Fischblase geklärt: Wer vegan backt oder Milch und Ei meidet, achtet auf die Angabe „vegan“ auf dem Etikett.' }),
   'eierlikoer': z('Eierlikör', 'getraenk', 'ml', [255, 6.7, 2.0, 25.5, 24.5, 0, 3.7, 0.05], { gJe: 1.1, al: ['ei'], spur: ['milch'], m: ['alkohol', 'zucker', 'tier'], mass: FLUESSIG }),
 
   // ── Zu Hause vorhanden ──
@@ -205,7 +209,7 @@ const KURZ = {
   'zitronenschale': 'Zitronenschale', 'orangenschale': 'Orangenschale', 'orangensaft': 'Orangensaft', 'rum': 'Rum', 'johannisbeergelee': 'Johannisbeergelee',
   'maisgriess': 'Maisgrieß', 'blaetterteig': 'Blätterteig', 'puddingpulver-vanille': 'Vanille-Puddingpulver', 'kondensmilch-gezuckert': 'gezuckerte Kondensmilch',
   'frischkaese': 'Frischkäse', 'schmand': 'Schmand', 'joghurt': 'Joghurt', 'mandeln-gestiftelt': 'Mandelstifte', 'pekannuesse': 'Pekannüsse', 'erdnuesse': 'Erdnüsse',
-  'erdnussbutter': 'Erdnussbutter', 'sesam': 'Sesam', 'mohn': 'Mohn', 'feigen-getrocknet': 'getrocknete Feigen', 'aprikosen-getrocknet': 'getrocknete Aprikosen',
+  'erdnussbutter': 'Erdnussbutter', 'sesam': 'Sesam', 'tahin': 'Tahin', 'proteinpulver': 'Proteinpulver', 'mandelmehl-entoelt': 'entöltes Mandelmehl', 'weisswein': 'Weißwein', 'mohn': 'Mohn', 'feigen-getrocknet': 'getrocknete Feigen', 'aprikosen-getrocknet': 'getrocknete Aprikosen',
   'cranberrys': 'Cranberrys', 'weisse-kuvertuere': 'weiße Kuvertüre', 'nougat': 'Nougat', 'schokostreusel': 'Schokostreusel', 'piment': 'Piment', 'apfel': 'Äpfel',
   'ananas': 'Ananasstücke', 'kaffee': 'kalter Kaffee', 'dinkelvollkornmehl': 'Dinkelvollkornmehl', 'olivenoel': 'Olivenöl',
 };
@@ -229,8 +233,8 @@ const EINORDNUNG = {
     'erdnussbutter', 'eierlikoer'],
   auszug: MEHL_HELL,
   verarbeitet: ['margarine', 'erythrit', 'puddingpulver-vanille', 'bittermandelaroma', 'zuckerstreusel', 'belegkirschen', 'butterkekse', 'cornflakes', 'blaetterteig',
-    'kondensmilch-gezuckert', 'dulce-de-leche', 'nougat', 'glutenfreie-mehlmischung', 'backoblaten-gf', 'eierlikoer'],
-  basis: [...NUESSE, 'olivenoel', 'erdnuesse', 'sesam', 'mohn', 'datteln', 'rosinen', 'feigen-getrocknet', 'aprikosen-getrocknet', 'kichererbsenmehl',
+    'kondensmilch-gezuckert', 'dulce-de-leche', 'nougat', 'glutenfreie-mehlmischung', 'backoblaten-gf', 'eierlikoer', 'proteinpulver'],
+  basis: [...NUESSE, 'olivenoel', 'erdnuesse', 'sesam', 'tahin', 'mohn', 'datteln', 'rosinen', 'feigen-getrocknet', 'aprikosen-getrocknet', 'kichererbsenmehl',
     'dinkelvollkornmehl', 'haferflocken', 'apfel', 'ananas', 'zitrone', 'zitronensaft', 'zitronenschale', 'orange', 'orangensaft', 'orangenschale'],
 };
 for (const [merkmal, ids] of Object.entries(EINORDNUNG)) for (const id of ids) ZUTATEN[id].w = [...(ZUTATEN[id].w || []), merkmal];
@@ -246,8 +250,8 @@ const GI = {
   'weizenmehl-405': 70, 'weizenmehl-550': 70, 'dinkelmehl-630': 70, 'roggenmehl-1150': 65, 'dinkelvollkornmehl': 65, 'glutenfreie-mehlmischung': 75,
   'speisestaerke': 85, 'hartweizengriess': 60, 'haferflocken': 55, 'kichererbsenmehl': 40, 'reismehl': 85, 'maisgriess': 70, 'filoteig': 70, 'blaetterteig': 60,
   'backoblaten-50': 75, 'backoblaten-70': 75, 'backoblaten-gf': 80, 'butterkekse': 60, 'cornflakes': 81, 'puddingpulver-vanille': 85, 'backpulver': 85,
-  'milch': 31, 'haferdrink': 60, 'sahne': 30, 'quark': 30, 'frischkaese': 30, 'schmand': 30, 'joghurt': 35,
-  ...Object.fromEntries(NUESSE.map((id) => [id, 15])), 'erdnuesse': 14, 'erdnussbutter': 25, 'sesam': 35, 'mohn': 35, 'kokosraspel': 40, 'marzipanrohmasse': 60,
+  'milch': 31, 'haferdrink': 60, 'sahne': 30, 'quark': 30, 'frischkaese': 30, 'schmand': 30, 'joghurt': 35, 'proteinpulver': 30,
+  ...Object.fromEntries(NUESSE.map((id) => [id, 15])), 'mandelmehl-entoelt': 15, 'erdnuesse': 14, 'erdnussbutter': 25, 'sesam': 35, 'tahin': 35, 'mohn': 35, 'kokosraspel': 40, 'marzipanrohmasse': 60,
   'datteln': 50, 'rosinen': 64, 'feigen-getrocknet': 61, 'aprikosen-getrocknet': 31, 'cranberrys': 64, 'zitronat': 68, 'orangeat': 68, 'belegkirschen': 68,
   'zartbitterschokolade': 25, 'zartbitterkuvertuere': 25, 'vollmilchkuvertuere': 42, 'weisse-kuvertuere': 44, 'vollmilchschokolade': 42, 'nougat': 45,
   'schokostreusel': 40, 'kakao': 20,
@@ -262,7 +266,7 @@ for (const [id, wert] of Object.entries(GI)) ZUTATEN[id].gi = wert;
 export const BEUGUNG = {
   'brauner Zucker': ['braunen Zucker', 'braunem Zucker'], 'gemahlener Ingwer': ['gemahlenen Ingwer', 'gemahlenem Ingwer'], 'weißer Pfeffer': ['weißen Pfeffer', 'weißem Pfeffer'],
   'glutenfreie Mehlmischung': [null, 'glutenfreier Mehlmischung'], 'laktosefreie Butter': [null, 'laktosefreier Butter'],
-  'gemahlene Mandeln': [null, 'gemahlenen Mandeln'], 'ganze Mandeln': [null, 'ganzen Mandeln'], 'gehobelte Mandeln': [null, 'gehobelten Mandeln'], 'gehackte Mandeln': [null, 'gehackten Mandeln'],
+  'gemahlene Mandeln': [null, 'gemahlenen Mandeln'], 'entöltes Mandelmehl': [null, 'entöltem Mandelmehl'], 'ganze Mandeln': [null, 'ganzen Mandeln'], 'gehobelte Mandeln': [null, 'gehobelten Mandeln'], 'gehackte Mandeln': [null, 'gehackten Mandeln'],
   'gemahlene Haselnüsse': [null, 'gemahlenen Haselnüssen'], 'gehackte Haselnüsse': [null, 'gehackten Haselnüssen'], 'Haselnusskerne': [null, 'Haselnusskernen'], 'Walnusskerne': [null, 'Walnusskernen'],
   'gemahlene Nelken': [null, 'gemahlenen Nelken'], 'Zuckerstreusel': [null, 'Zuckerstreuseln'], 'Kokosraspel': [null, 'Kokosraspeln'],
   'Eier': [null, 'Eiern'], 'glutenfreie Backoblate': [null, 'glutenfreier Backoblate'], 'glutenfreie Backoblaten': [null, 'glutenfreien Backoblaten'],

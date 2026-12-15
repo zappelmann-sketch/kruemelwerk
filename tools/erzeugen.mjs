@@ -24,13 +24,14 @@ const REIHENFOLGE = [
   'terrassenplaetzchen', 'baerentatzen', 'schwaebische-butter-s', 'nougat-taler', 'berliner-brot', 'magenbrot',
   'nussstangen', 'wespennester', 'zitronenherzen', 'schneefloeckchen', 'vanillebrezeln', 'schokoladenbrot',
   'dattelmakronen', 'ochsenaugen', 'frankfurter-brenten', 'marzipankartoffeln', 'rumkugeln', 'mandelsplitter',
+  'russisch-brot', 'vollkorn-honigtaler', 'vollkorn-gewuerzschnitten', 'vollkorn-fruechtebrot-schnitten', 'vollkorn-aprikosenkissen',
   // Österreich und Schweiz
   'ischler-toertchen', 'windbaeckerei', 'basler-brunsli', 'basler-laeckerli', 'mailaenderli', 'chraebeli', 'totenbeinli',
   // Italien, Frankreich, Spanien
-  'cantuccini', 'amaretti', 'ricciarelli', 'baci-di-dama', 'canestrelli', 'brutti-ma-buoni', 'cuccidati',
-  'macarons', 'madeleines', 'palmiers', 'sables-bretons', 'polvorones',
+  'cantuccini', 'amaretti', 'ricciarelli', 'baci-di-dama', 'canestrelli', 'brutti-ma-buoni', 'cuccidati', 'savoiardi',
+  'macarons', 'madeleines', 'palmiers', 'sables-bretons', 'polvorones', 'roscos-de-vino',
   // Griechenland, Orient und Nordafrika
-  'kourabiedes', 'melomakarona', 'baklava', 'maamoul', 'sekerpare', 'barazek', 'nan-e-nokhodchi', 'nankhatai',
+  'kourabiedes', 'melomakarona', 'koulourakia-nistisima', 'baklava', 'maamoul', 'sekerpare', 'barazek', 'tahin-sesam-kekse', 'nan-e-nokhodchi', 'nankhatai',
   'ghriba', 'gazellenhoernchen',
   // Norden
   'pepparkakor', 'joulutorttu', 'vaniljekranse', 'brunkager', 'serinakaker', 'berlinerkranser', 'droemmar', 'havreflarn',
@@ -40,7 +41,16 @@ const REIHENFOLGE = [
   'kolaczki', 'zserbo', 'paprenjaci',
   // Amerika, Asien, Ozeanien
   'alfajores', 'schoko-crinkles', 'chocolate-chip-cookies', 'snickerdoodles', 'erdnussbutter-cookies', 'rugelach',
-  'nanaimo-bars', 'hochzeitskekse', 'brigadeiros', 'nastar', 'anzac-biscuits', 'melting-moments',
+  'nanaimo-bars', 'hochzeitskekse', 'brigadeiros', 'nastar', 'chinesische-erdnusskekse', 'anzac-biscuits', 'melting-moments',
+  // Für die Ernährungsweisen: wenig Kohlenhydrate (Nussmehl und Erythrit statt Mehl und Zucker)
+  'mandel-schneekugeln', 'haselnuss-taler', 'walnuss-zimt-kugeln', 'mohn-mandel-taler', 'zitronen-mandel-plaetzchen',
+  'lebkuchen-gewuerzbaellchen', 'pekan-butterkekse', 'kakao-mandel-taler', 'kakao-trueffelkugeln', 'kokos-tannenbaeumchen',
+  // … viel Eiweiß (Eiweiß, Magerquark, Proteinpulver)
+  'sesam-mohn-eiweisstaler', 'mandel-eiweiss-makronen', 'protein-mandelplaetzchen', 'protein-haferflocken-cookies', 'schoko-protein-taler',
+  'quark-zitronen-taler', 'erdnuss-protein-cookies', 'protein-lebkuchenstangen', 'protein-zimtkugeln', 'quark-lebkuchenkugeln', 'quark-kokos-baellchen',
+  // … ohne Getreide, Milch und Zucker (Nüsse, Trockenfrüchte, Honig)
+  'mandel-honig-makronen', 'mandel-ahorn-taler', 'pekannuss-haeufchen', 'aprikosen-mandel-schnitten', 'schoko-walnuss-kekse',
+  'kokos-dattel-konfekt', 'dattel-walnuss-kugeln', 'lebkuchen-dattelkugeln', 'haselnuss-kakao-trueffel', 'feigen-pistazien-konfekt', 'aprikosen-mandel-kugeln',
 ];
 // Zweite Welle: Diese Rezepte entstehen gerade – sie kommen erst in den Index, wenn sie geprüft sind.
 const ZURUECKGEHALTEN = new Set([]);   // Kennungen, die schon als Datei da sind, aber noch nicht in die App sollen

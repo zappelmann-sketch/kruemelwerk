@@ -824,17 +824,40 @@ describe('Ernährungsweisen: Widersprüche', () => {
     assert.deepEqual(widersprueche(p([])), []);
     assert.deepEqual(widersprueche(p(['vegetarisch'])), []);
   });
-  test('Keto + Low Fat: Widerspruch nach Regel und in der Sammlung', () => {
+  test('Keto + Low Fat: nach Regel eine Spannung – in der Sammlung erfüllen es nur sehr eiweißreiche Sorten', () => {
     const k = konflikte(['keto', 'lowfat']);
     assert.equal(k.length, 1);
-    assert.equal(k[0].art, 'widerspruch');
-    assert.equal(k[0].titel, 'Widerspruch: Keto und Low Fat');
+    assert.equal(k[0].art, 'spannung');
+    assert.equal(k[0].titel, 'Verträgt sich schlecht: Keto und Low Fat');
     assert.deepEqual(k[0].profile, ['keto', 'lowfat']);
+    assert.match(k[0].text, /nur ganz wenige, sehr eiweißreiche Sorten/);
     const w = widersprueche(p(['keto', 'lowfat']));
+    assert.deepEqual(w.map((x) => x.art), ['spannung'], 'kein „leer“: Es gibt Rezepte, die beides erfüllen');
+    const u = uebersicht(p(['keto', 'lowfat']));
+    const bleibt = [...u.stufen.ok, ...u.stufen.tausch, ...u.stufen.achtung].map((x) => x.rezept);
+    assert.ok(bleibt.length >= 1 && bleibt.length <= 5, `wenige Ausnahmen, gefunden: ${bleibt.length}`);
+    assert.equal(u.zahlen.nein, REZEPTE.length - bleibt.length);
+    // Der Regeltext behauptet: Das gelingt nur über Eiweiß. Also muss jedes dieser Rezepte auch High Protein erfüllen.
+    for (const r of bleibt) assert.notEqual(bewerten(r, p(['keto', 'lowfat', 'highprotein'])).stufe, 'nein', r.id);
+  });
+  test('Low Carb + Low Fat: ebenfalls nur über Eiweiß – keine Regel behauptet mehr, als die Sammlung hält', () => {
+    assert.equal(konflikte(['lowcarb', 'lowfat'])[0].art, 'spannung');
+    const u = uebersicht(p(['lowcarb', 'lowfat']));
+    const bleibt = [...u.stufen.ok, ...u.stufen.tausch, ...u.stufen.achtung].map((x) => x.rezept);
+    assert.ok(bleibt.length >= 1 && bleibt.length <= 8, `wenige Sorten, gefunden: ${bleibt.length}`);
+    for (const r of bleibt) assert.notEqual(bewerten(r, p(['lowcarb', 'lowfat', 'highprotein'])).stufe, 'nein', r.id);
+    // Wo eine Regel „Widerspruch“ sagt, darf kein Rezept passen; wo Rezepte passen, darf sie es nicht sagen.
+    for (const regel of KONFLIKTE) {
+      if (regel.art !== 'widerspruch') continue;
+      for (const x of regel.a) for (const y of regel.b) assert.equal(uebersicht(p([x, y])).zahlen.nein, REZEPTE.length, `${x} × ${y}`);
+    }
+  });
+  test('Low Fat + Paleo: kein Rezept übrig – die Probe an der Sammlung meldet es vor der Regel', () => {
+    const w = widersprueche(p(['lowfat', 'paleo']));
     assert.equal(w[0].art, 'leer');
-    assert.match(w[0].text, /Schon Keto mit Low Fat lässt kein Rezept übrig/);
-    assert.equal(w[1].art, 'widerspruch');
-    assert.equal(uebersicht(p(['keto', 'lowfat'])).zahlen.nein, REZEPTE.length);
+    assert.match(w[0].text, /Schon Low Fat mit Paleo lässt kein Rezept übrig/);
+    assert.equal(w[1].art, 'spannung');
+    assert.equal(uebersicht(p(['lowfat', 'paleo'])).zahlen.nein, REZEPTE.length);
   });
   test('doppelte Schalter, Spannungen und Hinweise werden unterschieden – das Schwerste zuerst', () => {
     assert.equal(konflikte(['vegan', 'vegetarisch'])[0].art, 'doppelt');
@@ -842,7 +865,7 @@ describe('Ernährungsweisen: Widersprüche', () => {
     assert.equal(konflikte(['paleo', 'vollwert'])[0].art, 'spannung');
     assert.equal(konflikte(['nuss', 'keto'])[0].art, 'spannung');
     const viele = konflikte(['keto', 'lowcarb', 'lowfat', 'glutenfrei']);
-    assert.deepEqual(viele.map((x) => x.art), ['widerspruch', 'widerspruch', 'hinweis', 'doppelt']);
+    assert.deepEqual(viele.map((x) => x.art), ['spannung', 'spannung', 'hinweis', 'doppelt']);
     assert.equal(viele[2].titel, 'Zu beachten: Glutenfrei mit Keto und Low Carb');
   });
   test('Zöliakie und Diabetes bekommen einen Hinweis, kein Urteil', () => {

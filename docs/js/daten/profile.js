@@ -194,7 +194,7 @@ export const PROFILE = [
   },
   {
     id: 'highprotein', name: 'High Protein', kurz: 'High Protein', gruppe: 'ernaehrung', icon: 'hantel', weise: true,
-    text: 'Viel Eiweiß. Plätzchen bestehen vor allem aus Fett und Zucker – Krümelwerk zeigt, welche wenigstens als Proteinquelle gelten, und rechnet mit gemahlenen Mandeln und Erythrit nach.',
+    text: 'Viel Eiweiß. Die meisten Plätzchen bestehen vor allem aus Fett und Zucker – Krümelwerk zeigt die Sorten, die mit Eiklar, Quark oder Proteinpulver viel Eiweiß mitbringen, und welche wenigstens als Proteinquelle gelten.',
     kriterium: 'Mindestens 20 % der Energie aus Eiweiß („hoher Proteingehalt“). Ab 12 % gilt ein Lebensmittel als Proteinquelle – das zeigt Krümelwerk als „mit Vorsicht“.',
     quelle: 'Nährwertbezogene Angaben nach der Verordnung (EG) Nr. 1924/2006: „Proteinquelle“ ab 12 %, „hoher Proteingehalt“ ab 20 % des Brennwerts.',
     ziele: [{ kennzahl: 'eiweiss', min: 20, fast: 12, fastTitel: 'nur Proteinquelle' }], zielArten: ['zuckerarm', 'nussmehl'],
@@ -328,6 +328,10 @@ export const TAUSCH = {
         { zu: 'wasser', faktor: 1, wort: 'Wasser', grund: 'Wasser statt Kirschwasser, in gleicher Menge.' },
         { zu: 'orangensaft', faktor: 1, wort: 'Orangensaft', grund: 'Orangensaft statt Kirschwasser, in gleicher Menge.' },
       ],
+      weisswein: [
+        { zu: 'orangensaft', faktor: 1, wort: 'Orangensaft', grund: 'Orangensaft statt Weißwein, in gleicher Menge.' },
+        { zu: 'wasser', faktor: 1, wort: 'Wasser', grund: 'Wasser statt Weißwein, in gleicher Menge.' },
+      ],
     },
   },
   eifrei: {
@@ -391,12 +395,14 @@ export const TAUSCH = {
  * Kombinationen, die sich widersprechen, doppeln oder reiben. Jede Regel gilt für jedes Paar aus `a` und `b`.
  * art: 'widerspruch' (schließt sich aus) · 'spannung' (geht, lässt aber kaum Rezepte übrig) · 'doppelt' (ein Schalter genügt) ·
  *      'hinweis' (zu beachten). Ausgewertet in rechnen/ernaehrung.js (konflikte()).
+ * Zurzeit trägt keine Regel die Art 'widerspruch': Seit es sehr eiweißreiche Sorten gibt, erfüllen einzelne Rezepte auch Keto und
+ * Low Fat zugleich. Eine Regel darf nur behaupten, was die Sammlung hält – bleibt wirklich nichts übrig, meldet das die Probe an
+ * den Rezepten (widersprueche() in rechnen/eignung.js, Art 'leer').
  */
 const KOHLENHYDRATARM = ['keto', 'lowcarb', 'lowgi', 'highprotein'];
 export const KONFLIKTE = [
-  { a: ['keto'], b: ['lowfat'], art: 'widerspruch', text: 'Keto lebt von viel Fett, Low Fat begrenzt es auf 30 % der Energie. Beides zugleich ließe für Eiweiß mindestens 60 % übrig – das erfüllt kein Gebäck.' },
-  { a: ['lowcarb'], b: ['lowfat'], art: 'widerspruch', text: 'Wenig Kohlenhydrate und wenig Fett zugleich: Dann müssten mindestens 44 % der Energie aus Eiweiß kommen. Das schafft kein Plätzchen.' },
-  { a: ['keto'], b: ['vollwert'], art: 'widerspruch', text: 'Die Vollwert-Küche baut auf Vollkorn und lehnt Zuckeraustauschstoffe ab, Keto lässt kaum Kohlenhydrate zu. Bei Gebäck schließt sich das praktisch aus.' },
+  { a: ['keto'], b: ['lowfat'], art: 'spannung', text: 'Keto lebt von viel Fett, Low Fat begrenzt es auf 30 % der Energie. Beides zugleich gelingt nur, wenn der größte Teil der Energie aus Eiweiß kommt – das schaffen nur ganz wenige, sehr eiweißreiche Sorten.' },
+  { a: ['lowcarb'], b: ['lowfat'], art: 'spannung', text: 'Wenig Kohlenhydrate und wenig Fett zugleich: Dann muss ein großer Teil der Energie aus Eiweiß kommen. Das schaffen nur wenige, sehr eiweißreiche Sorten.' },
   { a: ['keto'], b: ['lowcarb'], art: 'doppelt', text: 'Keto ist die strengere Form von Low Carb. Was zu Keto passt, passt auch zu Low Carb – ein Schalter genügt.' },
   { a: ['vegan'], b: ['vegetarisch'], art: 'doppelt', text: 'Vegan schließt vegetarisch ein – der Schalter „Vegetarisch“ ändert dann nichts mehr.' },
   { a: ['paleo'], b: ['vollwert'], art: 'spannung', text: 'Paleo verzichtet auf Getreide, die Vollwert-Küche setzt auf Vollkorn. Gemeinsam bleiben nur Rezepte ganz ohne Mehl.' },
