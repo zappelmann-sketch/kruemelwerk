@@ -195,7 +195,7 @@ function impressum() {
         <li><strong>Externe Links:</strong> Für Inhalte fremder Seiten, auf die diese App verweist, sind allein deren Betreiber verantwortlich. Zum Zeitpunkt der Verlinkung waren keine Rechtsverstöße erkennbar. Wenn dir etwas auffällt, gib bitte Bescheid.</li>
       </ul>` },
     { id: 'entstehung', titel: 'Wie Krümelwerk entstanden ist', inhalt: html`
-      <p>Texte, Code und Grafiken sind mit <strong>KI-Unterstützung</strong> entstanden (Claude von Anthropic). Die Fotos der Rezepte stammen von <strong>Wikimedia Commons</strong>, einige von <strong>Flickr</strong>; alle stehen unter freien Lizenzen. Wo es kein freies Foto gibt, bleibt die Bildfläche leer. Wer sie gemacht hat, steht in den ${html`<a href="#/bildnachweise">Bildnachweisen</a>`}. Maskottchen, Symbole und Logo sind für dieses Projekt entstanden.</p>` },
+      <p>Texte, Code und Grafiken sind mit <strong>KI-Unterstützung</strong> entstanden (Claude von Anthropic). Die Fotos der Rezepte stammen von <strong>Wikimedia Commons</strong>, einige von <strong>Flickr</strong>; alle stehen unter freien Lizenzen. Wo die App kein freies Foto hat, zeigt sie ein mit KI erzeugtes Bild (ChatGPT von OpenAI) und kennzeichnet es als „KI-Bild“. Wer die Fotos gemacht hat, steht in den ${html`<a href="#/bildnachweise">Bildnachweisen</a>`}. Maskottchen, Symbole und Logo sind für dieses Projekt entstanden.</p>` },
     { id: 'software', titel: 'Verwendete Software und Schriften', inhalt: html`
       <p>Krümelwerk nutzt freie Bausteine. Die Lizenztexte liegen bei der App:</p>
       <ul class="tx-lizenzen">${LIZENZEN.map((l) => html`<li><strong>${l.name}</strong>, ${l.lizenz}. <a href="${l.datei}" target="_blank" rel="noopener noreferrer">Lizenztext<span class="nur-vorlesen"> zu ${l.name} (öffnet in neuem Tab)</span></a>${l.quelle ? html` · ${ext(l.quelle, 'Quelle')}` : ''}</li>`)}</ul>` },
@@ -297,13 +297,13 @@ function bildnachweise() {
   const stimmung = alle.filter(([id]) => id.startsWith('stimmung-'));
   const abschnitte = [
     { id: 'rezeptfotos', titel: `Fotos der Rezepte (${rezepte.length})`, inhalt: html`<ul class="tx-bilder" role="list">${rezepte.map(bildEintrag)}</ul>` },
-    kiBilder.length && { id: 'ki-bilder', titel: `Mit KI erzeugte Bilder (${kiBilder.length})`, inhalt: html`<p>Für diese Sorten gab es kein frei lizenziertes Foto ohne Menschen und ohne Marken. Ihre Bilder sind mit KI erzeugt: Sie zeigen, wie das Gebäck nach dem Rezept aussehen soll, sind aber keine Fotos. In der App tragen sie das Kennzeichen „KI-Bild“.</p><ul class="tx-bilder" role="list">${kiBilder.map(kiEintrag)}</ul>` },
+    kiBilder.length && { id: 'ki-bilder', titel: `Mit KI erzeugte Bilder (${kiBilder.length})`, inhalt: html`<p>Für diese Sorten hat die App kein frei lizenziertes Foto: Für einen Teil fand sich keines ohne Menschen und ohne Marken, für die zuletzt ergänzten Sorten wurde keines mehr gesucht. Ihre Bilder sind mit KI erzeugt: Sie zeigen, wie das Gebäck nach dem Rezept aussehen soll, sind aber keine Fotos. In der App tragen sie das Kennzeichen „KI-Bild“.</p><ul class="tx-bilder" role="list">${kiBilder.map(kiEintrag)}</ul>` },
     stimmung.length && { id: 'stimmungsbilder', titel: `Stimmungsbilder (${stimmung.length})`, inhalt: html`<ul class="tx-bilder" role="list">${stimmung.map(bildEintrag)}</ul>` },
     { id: 'eigene', titel: 'Eigene Grafiken', inhalt: html`<p>Maskottchen Krümel, die Symbole und das Logo sind für dieses Projekt entstanden. Die Lucide-Symbole stehen unter ISC-Lizenz (mehr im ${html`<a href="#/impressum">Impressum</a>`}).</p>` },
   ].filter(Boolean);
   return {
     titel: 'Bildnachweise',
-    einleitung: html`Danke an alle Fotografinnen und Fotografen, die ihre Bilder frei zur Verfügung stellen. Alle Fotos stehen unter freien Lizenzen, keines zeigt Menschen. ${Object.values(BILDER).some((b) => b.ki) ? 'Wo es kein solches Foto gab, zeigt die App ein mit KI erzeugtes Bild und kennzeichnet es.' : 'Für einige Sorten gab es kein solches Foto; sie zeigen das Plätzchen-Zeichen statt eines Bildes.'} Die Bilder wurden zugeschnitten und verkleinert; die bearbeiteten Fassungen stehen unter derselben Lizenz wie das jeweilige Original.`,
+    einleitung: html`Danke an alle Fotografinnen und Fotografen, die ihre Bilder frei zur Verfügung stellen. Alle Fotos stehen unter freien Lizenzen, keines zeigt Menschen. ${Object.values(BILDER).some((b) => b.ki) ? 'Wo die App kein solches Foto hat, zeigt sie ein mit KI erzeugtes Bild und kennzeichnet es.' : 'Für einige Sorten gab es kein solches Foto; sie zeigen das Plätzchen-Zeichen statt eines Bildes.'} Die Bilder wurden zugeschnitten und verkleinert; die bearbeiteten Fassungen stehen unter derselben Lizenz wie das jeweilige Original.`,
     abschnitte,
     ohneVerzeichnis: true,
     ohneNummer: true,

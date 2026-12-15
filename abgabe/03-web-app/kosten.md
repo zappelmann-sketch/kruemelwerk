@@ -2,11 +2,11 @@
 
 Automatisch aus den Sitzungsprotokollen von Claude Code erzeugt (`node tools/protokoll.mjs`).
 
-Zeitraum: 13.12.2026, 19:16 bis 15.12.2026, 02:38 Uhr
+Zeitraum: 13.12.2026, 19:16 bis 15.12.2026, 04:36 Uhr
 
 | Wer | Modell | Anfragen | Eingabe | Cache geschrieben | Cache gelesen | Ausgabe | Kosten |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Leitung | Claude Fable 5.2 | 1.301 | 2.696 | 6.845.662 | 296.531.614 | 2.936.920 | 286,34 $ |
+| Leitung | Claude Fable 5.2 | 1.350 | 2.798 | 7.024.759 | 304.405.953 | 2.998.181 | 293,23 $ |
 | Agent „bilder“ | Claude Sonnet 5.5 | 95 | 190 | 191.019 | 12.142.173 | 40.976 | 2,10 $ |
 | Agent „preise“ | Claude Sonnet 5.5 | 51 | 102 | 236.222 | 7.719.533 | 64.223 | 2,00 $ |
 | Agent „gesundheit“ | Claude Sonnet 5.5 | 12 | 24 | 128.697 | 878.159 | 24.590 | 0,66 $ |
@@ -61,7 +61,7 @@ Zeitraum: 13.12.2026, 19:16 bis 15.12.2026, 02:38 Uhr
 | Agent „autor-misch“ | Claude Opus 5.5 | 67 | 134 | 491.900 | 13.987.405 | 142.991 | 8,12 $ |
 | Agent „lektor-e“ | Claude Opus 5.5 | 65 | 130 | 308.291 | 13.141.943 | 72.128 | 5,61 $ |
 | Agent „lektor-f“ | Claude Opus 5.5 | 74 | 148 | 338.382 | 15.862.220 | 88.830 | 6,64 $ |
-| **Summe** | | **4.116** | **8.426** | **24.992.080** | **822.441.800** | **8.683.506** | **578,16 $** |
+| **Summe** | | **4.165** | **8.528** | **25.171.177** | **830.316.139** | **8.744.767** | **585,06 $** |
 
 Alle Zahlen sind Token. „Kosten“ ist der Listenpreis der Anthropic-API für genau diesen Verbrauch – gearbeitet wurde in Claude Code,
 abgerechnet wird dort über das Abo des Nutzers, nicht nach dieser Tabelle. Der Betrag zeigt, was dieselbe Arbeit über die API gekostet hätte.
@@ -76,24 +76,24 @@ Preise je Million Token (US-Dollar, Stand der mit Claude Code gelieferten Preisl
 
 ## Zweite KI: ChatGPT für 61 Rezeptbilder
 
-Nicht in der Tabelle oben enthalten. Für 61 Sorten gab es kein frei lizenziertes Foto; die Bilder hat ChatGPT (OpenAI, Desktop-App mit Codex)
-nach Auftragsdateien von Claude erzeugt, in zwei Aufträgen: 19 Bilder (14.12.2026) und 42 Bilder (Nacht zum 15.12.2026). Die Zahlen stammen aus den Auswertungen,
-die ChatGPT selbst aus seinem Sitzungsprotokoll erstellt hat: [ki-nachweis/chatgpt-plaetzchenbilder.md](ki-nachweis/chatgpt-plaetzchenbilder.md).
-Zum zweiten Auftrag lag bei der Veröffentlichung noch keine Auswertung von ChatGPT vor; von ihm sind hier nur die Bilder gezählt.
+Nicht in der Tabelle oben enthalten. 61 Rezeptbilder hat ChatGPT (OpenAI, Desktop-App mit Codex)
+nach Auftragsdateien von Claude erzeugt, in zwei Aufträgen: 19 Bilder (14.12.2026) und 42 Bilder (Nacht zum 15.12.2026).
+Für die 19 Sorten des ersten Auftrags gab es kein frei lizenziertes Foto ohne Menschen und Marken; für die 42 Sorten des zweiten wurde auf Wunsch des Nutzers kein Foto mehr gesucht. Die Zahlen stammen aus den Auswertungen,
+die ChatGPT selbst aus seinem Sitzungsprotokoll erstellt hat: [ki-nachweis/chatgpt-plaetzchenbilder.md](ki-nachweis/chatgpt-plaetzchenbilder.md) und [ki-nachweis/chatgpt-plaetzchenbilder-2.md](ki-nachweis/chatgpt-plaetzchenbilder-2.md).
 
 | Kennzahl | Erster Auftrag | Zweiter Auftrag | Zusammen |
 |---|---:|---:|---:|
 | Bilder | 19 | 42 | 61 |
-| Arbeitsaufträge des Nutzers | 1 | nicht ausgewertet | – |
-| Anfragen an die KI | 81 | nicht ausgewertet | – |
-| davon an das Sprachmodell | 46 | nicht ausgewertet | – |
-| davon an den Bildgenerator | 35 | nicht ausgewertet | – |
-| Wiederholte Bilder | 16 | nicht ausgewertet | – |
-| Werkzeugaufrufe | 104 | nicht ausgewertet | – |
-| Ausgabe (Token) | 3.767 | nicht ausgewertet | – |
-| Eingabe und Ausgabe zusammen (Token) | 3.406.699 | nicht ausgewertet | – |
-| davon aus dem Zwischenspeicher (Token) | 3.263.104 | nicht ausgewertet | – |
-| Rechnerische Kosten des Sprachmodells | 0,64 $ | nicht ausgewertet | – |
+| Arbeitsaufträge des Nutzers | 1 | 1 | 2 |
+| Anfragen an die KI | 81 | 158 | 239 |
+| davon an das Sprachmodell | 46 | 75 | 121 |
+| davon an den Bildgenerator | 35 | 83 | 118 |
+| Wiederholte Bilder | 16 | 41 | 57 |
+| Werkzeugaufrufe | 104 | 206 | 310 |
+| Ausgabe (Token) | 3.767 | 3.807 | 7.574 |
+| Eingabe und Ausgabe zusammen (Token) | 3.406.699 | 16.171.810 | 19.578.509 |
+| davon aus dem Zwischenspeicher (Token) | 3.263.104 | 15.869.947 | 19.133.051 |
+| Rechnerische Kosten des Sprachmodells | 0,64 $ | 2,65 $ | 3,29 $ |
 
 Modell: GPT-6.2 Sol für Steuerung und Bildprüfung, Bilder: in Codex eingebauter Bildgenerator (image_gen). Je Auftrag ein Agent, keine Unteragenten.
 Was die Aufrufe des Bildgenerators kosten, lässt sich aus dem Protokoll nicht berechnen; sie fehlen in den rechnerischen Kosten.

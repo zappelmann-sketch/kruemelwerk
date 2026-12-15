@@ -1099,7 +1099,7 @@ export const BILDER = {
     "lizenzUrl": "",
     "quelle": "",
     "aenderung": "zugeschnitten und verkleinert",
-    "farbe": "#b69576",
+    "farbe": "#b29275",
     "alt": "Hauchdünne, goldbraune Taler aus Sesam und Mohn auf hellem Backpapier, zwei lehnen hochkant aneinander"
   },
   "mandel-eiweiss-makronen": {
@@ -1154,7 +1154,7 @@ export const BILDER = {
     "lizenzUrl": "",
     "quelle": "",
     "aenderung": "zugeschnitten und verkleinert",
-    "farbe": "#aa8c69",
+    "farbe": "#a98b68",
     "alt": "Zwölf runde, helle Mandelplätzchen mit einem Hauch Zimt auf einem Backblech, von oben gesehen"
   },
   "protein-haferflocken-cookies": {
@@ -1176,7 +1176,7 @@ export const BILDER = {
     "lizenzUrl": "",
     "quelle": "",
     "aenderung": "zugeschnitten und verkleinert",
-    "farbe": "#8c6f5b",
+    "farbe": "#816454",
     "alt": "Dunkelbraune, rissige Kakao-Taler auf braunem Backpapier, einer ist aufgebrochen"
   },
   "quark-zitronen-taler": {
@@ -1198,7 +1198,7 @@ export const BILDER = {
     "lizenzUrl": "",
     "quelle": "",
     "aenderung": "zugeschnitten und verkleinert",
-    "farbe": "#ba9873",
+    "farbe": "#ae8e6a",
     "alt": "Neun goldbraune Erdnuss-Cookies mit Gittermuster auf Backpapier, von oben gesehen"
   },
   "protein-lebkuchenstangen": {
@@ -1220,7 +1220,7 @@ export const BILDER = {
     "lizenzUrl": "",
     "quelle": "",
     "aenderung": "zugeschnitten und verkleinert",
-    "farbe": "#b58f6c",
+    "farbe": "#a78466",
     "alt": "Rustikale, goldbraune Mandelmakronen auf Backpapier, eine ist aufgebrochen; dahinter ein Glas Honig"
   },
   "kokos-dattel-konfekt": {
@@ -1242,7 +1242,7 @@ export const BILDER = {
     "lizenzUrl": "",
     "quelle": "",
     "aenderung": "zugeschnitten und verkleinert",
-    "farbe": "#8c6e5a",
+    "farbe": "#8b6a52",
     "alt": "Dunkle Dattelkugeln mit je einer Walnusshälfte auf einem runden Holzbrett"
   },
   "lebkuchen-dattelkugeln": {
@@ -1253,7 +1253,7 @@ export const BILDER = {
     "lizenzUrl": "",
     "quelle": "",
     "aenderung": "zugeschnitten und verkleinert",
-    "farbe": "#a4876d",
+    "farbe": "#a1866d",
     "alt": "Hellbraune, in gemahlenen Mandeln gewälzte Gewürzkugeln in einer Holzschale, eine ist halbiert"
   },
   "mandel-ahorn-taler": {
@@ -1275,8 +1275,8 @@ export const BILDER = {
     "lizenzUrl": "",
     "quelle": "",
     "aenderung": "zugeschnitten und verkleinert",
-    "farbe": "#936953",
-    "alt": "Dunkle, in Kakao gewälzte Trüffelkugeln auf Backpapier, zwei sind aufgeschnitten; dahinter Haselnüsse und Kakaopulver"
+    "farbe": "#8b634e",
+    "alt": "Dunkle, in Kakao gewälzte Trüffelkugeln auf Backpapier, eine ist halbiert; dahinter Haselnüsse und Kakaopulver"
   },
   "feigen-pistazien-konfekt": {
     "ki": true,
@@ -1308,7 +1308,7 @@ export const BILDER = {
     "lizenzUrl": "",
     "quelle": "",
     "aenderung": "zugeschnitten und verkleinert",
-    "farbe": "#aa7948",
+    "farbe": "#a97746",
     "alt": "Goldgelbe, rechteckige Schnitten mit orangefarbenen Aprikosenstücken auf einem Holzbrett, dahinter getrocknete Aprikosen"
   },
   "schoko-walnuss-kekse": {
@@ -1341,8 +1341,8 @@ export const BILDER = {
     "lizenzUrl": "",
     "quelle": "",
     "aenderung": "zugeschnitten und verkleinert",
-    "farbe": "#807168",
-    "alt": "Weiß bestäubte Mandelkugeln auf dunklem Holz, eine ist aufgebrochen; dahinter drei Mandeln"
+    "farbe": "#8e7d73",
+    "alt": "Weiß bestäubte Mandelkugeln auf dunklem Holz, eine ist aufgebrochen; dahinter vier Mandeln"
   },
   "haselnuss-taler": {
     "ki": true,
@@ -1352,7 +1352,7 @@ export const BILDER = {
     "lizenzUrl": "",
     "quelle": "",
     "aenderung": "zugeschnitten und verkleinert",
-    "farbe": "#b2967c",
+    "farbe": "#a78466",
     "alt": "Zwölf hellbraune Haselnusstaler mit gewelltem Rand auf Backpapier, von oben gesehen"
   },
   "kakao-trueffelkugeln": {
@@ -1385,7 +1385,7 @@ export const BILDER = {
     "lizenzUrl": "",
     "quelle": "",
     "aenderung": "zugeschnitten und verkleinert",
-    "farbe": "#a89883",
+    "farbe": "#9a8c77",
     "alt": "Runde, helle Taler mit dunklen Mohnsprenkeln auf einem grauen Teller, daneben ein Holzlöffel mit Mohn"
   },
   "zitronen-mandel-plaetzchen": {
@@ -1396,7 +1396,7 @@ export const BILDER = {
     "lizenzUrl": "",
     "quelle": "",
     "aenderung": "zugeschnitten und verkleinert",
-    "farbe": "#ac9670",
+    "farbe": "#a8946d",
     "alt": "Zwölf hellgelbe, ovale Plätzchen mit feinen Rissen auf einem Kuchengitter, dahinter eine Zitrone mit abgeschälter Schale"
   },
   "lebkuchen-gewuerzbaellchen": {
@@ -1418,7 +1418,7 @@ export const BILDER = {
     "lizenzUrl": "",
     "quelle": "",
     "aenderung": "zugeschnitten und verkleinert",
-    "farbe": "#998e8a",
+    "farbe": "#9e9593",
     "alt": "Zehn kleine, dunkelbraune Kegel aus Kokosmasse mit weißen Kokosraspeln an der Spitze auf einem hellen Teller"
   },
   "pekan-butterkekse": {
@@ -1506,7 +1506,7 @@ export const BILDER = {
     "lizenzUrl": "",
     "quelle": "",
     "aenderung": "zugeschnitten und verkleinert",
-    "farbe": "#ad8e6d",
+    "farbe": "#a68764",
     "alt": "Runde, ganz mit Sesam bedeckte Kekse auf einem beigen Teller, einer ist aufgebrochen; dahinter ein Schälchen Sesam"
   },
   "chinesische-erdnusskekse": {
@@ -1528,7 +1528,7 @@ export const BILDER = {
     "lizenzUrl": "",
     "quelle": "",
     "aenderung": "zugeschnitten und verkleinert",
-    "farbe": "#a28a7a",
+    "farbe": "#9f8476",
     "alt": "Kleine, dick mit Puderzucker bestäubte Teigringe auf einem rotbraunen Tonteller, einer ist aufgebrochen; dahinter Aniskörner und Orangenschale"
   },
   "russisch-brot": {

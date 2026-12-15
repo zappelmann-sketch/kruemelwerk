@@ -20,7 +20,7 @@ Der Abgabe-Post braucht zwingend ein Ergebnis und einen KI-Nachweis. Beides steh
 - Dasselbe als Bild für den Post: [discord-bild-2-ki-nachweis.jpg](discord-bild-2-ki-nachweis.jpg); die Tabelle der Agenten als Bild: [ki-nachweis/agenten.jpg](ki-nachweis/agenten.jpg)
 - Der erste Prompt im Wortlaut: [prompts.md](prompts.md)
 - Verbrauch und rechnerische Kosten: [kosten.md](kosten.md)
-- Zweite KI: 61 Rezeptbilder stammen von ChatGPT (OpenAI), erzeugt in zwei Aufträgen (19 und 42 Bilder). Dessen eigene Auswertung des ersten Auftrags mit Modell, Anfragen, Token und Kosten: [ki-nachweis/chatgpt-plaetzchenbilder.md](ki-nachweis/chatgpt-plaetzchenbilder.md) – zum zweiten Auftrag lag bei der Veröffentlichung noch keine Auswertung vor; dieselben Zahlen stehen im KI-Nachweis und auf der Projektseite
+- Zweite KI: 61 Rezeptbilder stammen von ChatGPT (OpenAI), erzeugt in zwei Aufträgen (19 und 42 Bilder). Dessen eigene Auswertungen mit Modell, Anfragen, Token und Kosten: [ki-nachweis/chatgpt-plaetzchenbilder.md](ki-nachweis/chatgpt-plaetzchenbilder.md) (erster Auftrag) und [ki-nachweis/chatgpt-plaetzchenbilder-2.md](ki-nachweis/chatgpt-plaetzchenbilder-2.md) (zweiter Auftrag); dieselben Zahlen stehen im KI-Nachweis und auf der Projektseite
 
 ## Freiwillig – Werkzeuge
 
